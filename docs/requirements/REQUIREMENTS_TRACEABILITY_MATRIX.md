@@ -6,7 +6,8 @@ Actual Membership and ScopeGrant changes now append immutable, minimal school
 permission evidence and one durable source envelope/outbox transactionally.
 School-owner-only inspection includes source action, subject and bounded
 before/after metadata; actor is not inferred, no history is backfilled and
-unsupported notifications remain pending. The focused permission-audit and
+unsupported notifications remain pending by owner-approved D-064 until
+source-specific audiences are defined and tested. The focused permission-audit and
 credential-change cases pass; the complete assignment integration file passes
 23/23, and the cumulative run passes 515 Vitest tests across 57 files plus 207
 Node guards. Exact/fresh 87-migration verification, formatting, lint, typecheck,

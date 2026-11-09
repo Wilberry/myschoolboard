@@ -85,11 +85,12 @@ passed, followed by the complete assignment file and cumulative suite.
 
 - Actor attribution remains absent until a trusted authenticated mutation
   contract is introduced; audit consumers must not infer it.
-- Permission notification delivery remains disabled for this source until an
-  explicit recipient contract exists.
+- Under owner-approved D-064, permission-event outboxes remain pending until an
+  explicit, tested recipient and revocation contract exists.
 - Remaining P10-07 source adapters and full P10-08 acceptance are open.
-- Phase 11 lifecycle events still have no recipient contract and must not be
-  fabricated or inferred from actors.
+- Phase 11 lifecycle events remain pending under D-064 until their actual
+  source-specific recipient contract is defined; actors are not recipients by
+  inference.
 - Full native Chromium, axe accessibility, and integrated Phase 11 lifecycle
   notification acceptance remain open.
 

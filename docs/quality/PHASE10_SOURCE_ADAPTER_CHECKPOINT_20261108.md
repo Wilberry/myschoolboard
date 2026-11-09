@@ -112,11 +112,12 @@ evidence work, with its local verification results, is recorded in the
 
 Operational lifecycle and subscription-boundary events are captured as actual
 source events, and current platform operators can inspect the restricted
-operational evidence. Neither source has an approved school-facing recipient
-contract, particularly for inactive schools; the module worker therefore does
-not deliver those outbox rows. Phase 11 lifecycle notification integration is
-also still gated on an explicit source and audience contract. No actor or
-subject is inferred as a recipient. These product/authorization contracts, plus
+operational evidence. Under owner-approved D-064, these rows remain pending
+until an explicit school-facing recipient contract is defined and tested,
+including inactive-school behavior. Phase 11 lifecycle notification rows are
+likewise held pending until their source and audience contract is defined. No
+actor or subject is inferred as a recipient. These source/authorization
+contracts, plus
 the remaining P10-08 browser, accessibility, privacy, failure/recovery and
 cumulative acceptance gates, keep the full phase partial.
 
@@ -127,7 +128,7 @@ build and dependency audit passed. Representative integrated-browser checks
 passed, but the repository-native Chromium/axe harness was unavailable locally.
 See the linked permission audit checkpoint for exact evidence and limitations.
 
-## Subsequent HTTP boundary corrections (9 November 2026; unverified)
+## Subsequent HTTP boundary corrections (9 November 2026; locally verified)
 
 The module inbox now rejects an explicitly empty cursor rather than silently
 treating it as an absent cursor (`8131609`). Security notification mutation
@@ -137,7 +138,10 @@ The security worker's bounded JSON reader now rejects mismatches between
 declared Content-Length and actual streamed bytes (`c4c4640`). Associated
 integration regressions were added (`245dfe0`, `00017a1`).
 
-These are published source changes, **not passing local test evidence**.
+The cumulative local Phase 10 run passed 207 Node guards and 515 Vitest tests
+across 57 files after these changes. Formatting, ESLint, TypeScript, production
+build, exact/fresh migration verification and the zero-vulnerability dependency
+audit also passed. The native Chromium/axe harness remains unavailable locally.
 Earlier verification counts above must not be attributed to these later commits.
 Run affected security/module integration tests, static checks and cumulative
 P10-08 acceptance before closing the phase. PR #111 remains draft.

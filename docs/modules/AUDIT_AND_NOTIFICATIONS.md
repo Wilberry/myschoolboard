@@ -28,9 +28,10 @@ They supersede the historical no-reader statement for their registered sources.
 Unknown authentication failures belong to restricted platform metadata; personal
 account evidence is not a school disclosure capability. Security event/outbox
 capture, tested password-change evidence/delivery and membership/scope permission
-audit evidence are implemented. Broader credential coverage, permission
-notification delivery and remaining source contracts are open. Whole AUD-REQ-001
-and COM-REQ-001 remain partial.
+audit evidence are implemented. Broader credential coverage and remaining
+source/audience contracts are open. Under owner-approved D-064, permission and
+other unsupported source outboxes remain pending until each recipient contract
+is defined and tested. Whole AUD-REQ-001 and COM-REQ-001 remain partial.
 
 ## Phase 10 membership and scope permission evidence
 
@@ -45,9 +46,10 @@ The source envelope and durable outbox insert in the same transaction as the
 permission event; any capture failure rolls the mutation back. The existing
 school-owner-only audit reader is the only permission evidence reader.
 
-These are audit source events, not notification-recipient contracts. No
-recipient is inferred from actor or subject, so permission-event outbox rows
-remain pending. School deletion cleanup does not write orphan evidence;
+These are audit source events, not notification-recipient contracts. Under
+owner-approved D-064, no recipient is inferred from actor or subject, and
+permission-event outbox rows remain pending until a source-specific contract is
+defined and tested. School deletion cleanup does not write orphan evidence;
 membership deletions cascaded from account deletion are captured while the
 school still exists. Password-change evidence has a passing integration test;
 remaining source/audience contracts and cumulative P10-08 acceptance remain open.

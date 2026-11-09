@@ -5,14 +5,15 @@
 P10-07 now has an additive immutable Membership/ScopeGrant audit adapter,
 source/outbox atomicity and an owner-only metadata projection. Actor remains
 unrecorded where no trusted mutation actor exists; unsupported permission
-notifications remain pending. Credential-change evidence has a passing focused
-integration test. Actual local evidence: 207 guards, 23/23 assignment tests,
+notifications remain pending under owner-approved D-064. Credential-change
+evidence has a passing focused integration test. Actual local evidence: 207
+guards, 23/23 assignment tests,
 515/515 cumulative Vitest tests (57 files), TypeScript, Prisma generation,
 87 exact checksums and fresh bootstrap, formatting, lint, production build and
 zero-vulnerability dependency audit. Integrated-browser checks verified owner
 notice access, read/unread, student visibility filtering and keyboard focus;
 the repository-native Chromium/axe harness remains unavailable locally.
-Remaining source contracts, Phase 11 event integration and full P10-08
+Remaining operational source contracts, Phase 11 event integration and full P10-08
 browser/privacy acceptance remain open. See the
 [permission audit checkpoint](../quality/PHASE10_PERMISSION_AUDIT_20261109.md).
 

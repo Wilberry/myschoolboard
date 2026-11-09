@@ -730,3 +730,15 @@ responses; printing requires fresh access. This preserves Phase 1–7 permission
 ## ADR-046: DB-derived immutable official report composition evidence, with release strictly separate
 
 - **Status: authored / unverified.** Define `PrivateOfficialReportComposition` with same-school composite references to the existing frozen source packet, exact final owner decision, adopted grade scale, adopted aggregation policy and acting owner. BEFORE INSERT invokes `assert_result_publication_readiness` (active school lock; original assigned teacher, independent Head of Section/Principal current section, exact latest source/adoption, current active owner), requires caller-selected exact **current** grade-scale and aggregation rule IDs and SQL recomputes grade evidence with integer NUMERIC basis-point fractions, explicit category method and rounding, adopted category weights, exhaustive school grade bands. SQL resets all academic context, policy version, pupil grade array, student count, internal status and trusted timestamp, rejecting corrupt marks, duplicate pupils/source IDs or missing positive-weight categories. Stored composedStudentCards include private pupil identities, per-category scores, raw/displayed score, school-defined grade labels and internal non-release marker; **no HTTP response selects the JSONB.** SQL UNIQUE per frozen packet and UPDATE/DELETE/TRUNCATE protections preserve old audited versions. No recipient release, portal, PDF, export, parent relationship access or automatic historical recalculation is authorized. D-060.
+
+## ADR-048: Retain protected lifecycle history; expiry is not physical deletion
+
+- Status: Owner-approved policy (D-063); Phase 11 implementation and cumulative acceptance remain separately tracked.
+- Decision: Protected lesson/audit history is retained beyond ordinary expiry. The retention workflow records or preserves `PURGE_BLOCKED`, and does not physically delete, truncate or rewrite the protected history. A future disposition requires a separate explicit owner-approved policy.
+- Consequence: Protected history remains available only through existing authorized projections; this does not add a reader or broaden access.
+
+## ADR-049: Require explicit recipient contracts before lifecycle delivery
+
+- Status: Owner-approved hold policy (D-064); source-specific integration remains open.
+- Decision: Keep membership/scope permission, school/subscription lifecycle and Phase 11 trash lifecycle outboxes pending until each source has a tested recipient, authorization, inactive-school and revocation contract. Never infer recipients from the event actor or subject, broadcast to a school, or mark unsupported events delivered.
+- Consequence: Immutable source/outbox capture remains intact; current explicit adapters are unaffected and no new disclosure capability is introduced.

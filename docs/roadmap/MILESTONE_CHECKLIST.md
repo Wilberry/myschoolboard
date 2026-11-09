@@ -15,6 +15,8 @@
   passed; audit reported zero vulnerabilities.
 - [x] Integrated-browser owner notice, read/unread, student visibility and
   keyboard-focus checks passed.
+- [x] Owner approved D-064: uncontracted permission, operational lifecycle and
+  Phase 11 lifecycle outboxes remain pending; no recipient is inferred.
 - [ ] Complete remaining P10-07 source/audience contracts, Phase 11 event
   integration, and native Chromium/axe plus full P10-08 privacy acceptance.
 
