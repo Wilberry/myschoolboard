@@ -1,5 +1,24 @@
 # Decision Log
 
+## D-P10-010: Capture permission changes from actual rows
+
+**Date:** 2026-11-09. **Status:** development implementation; cumulative
+acceptance remains partial. **Architecture:** ADR-P10-010.
+
+Use an additive immutable ledger for actual Membership and ScopeGrant row
+changes, with no backfill and no fabricated event. Database triggers record
+bounded before/after role, active-state, subject and scope metadata, then insert
+the school source envelope and durable outbox atomically. Legacy/direct mutation
+paths have no trustworthy actor contract: preserve actor as null rather than
+attributing the change to the current audit reader or guessing. Restrict reads
+to the existing school-owner audit permission. Do not deliver permission
+notifications until a source-owned recipient contract exists; leave those
+outbox rows pending. School-cascade cleanup remains non-destructive to policy
+and does not create orphan evidence; account-deletion membership cascades are
+captured while the tenant row remains. This implements the permission-audit
+slice only; credential-change capture and P10-08 acceptance remain open.
+
+
 ## D-P10-009: Separate account and platform-security notification channels
 
 **Date:** 2026-11-08. **Status:** development implementation, partial phase acceptance.

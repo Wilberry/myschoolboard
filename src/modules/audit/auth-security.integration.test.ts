@@ -7,6 +7,7 @@ vi.mock("next/headers", () => ({ headers: async () => ctx.headers }));
 import { auth } from "@/src/lib/auth";
 import { prisma } from "@/src/lib/db";
 import { env } from "@/src/lib/env";
+import { deliverSecurityBatchForActor } from "@/src/modules/notifications/security-inapp";
 import { POST as authPOST } from "@/app/api/auth/[...all]/route";
 import { GET as ownGET } from "@/app/api/account/security-evidence/route";
 import { GET as platformGET } from "@/app/api/platform/security-evidence/route";
@@ -420,6 +421,89 @@ it("paginates over 100 immutable account events with exact cursor ownership and 
       )
     ).status,
   ).toBe(400);
+});
+
+it("captures and delivers actual password credential changes without storing credential material", async () => {
+  const accountBefore = await prisma.account.findFirstOrThrow({
+    where: { userId: users.owner, providerId: "credential" },
+    select: { password: true },
+  });
+  expect(accountBefore.password).not.toBeNull();
+  const changedPassword = "Synthetic-security-updated-" + randomUUID();
+  const failed = await authPOST(
+    request(
+      "/change-password",
+      {
+        currentPassword: "Incorrect synthetic password",
+        newPassword: changedPassword,
+      },
+      cookies.owner,
+    ),
+  );
+  expect(failed.status).not.toBe(200);
+  expect(
+    await prisma.authSecurityEvidence.count({
+      where: { subjectUserId: users.owner, kind: "CREDENTIAL_CHANGED" },
+    }),
+  ).toBe(0);
+
+  const changed = await authPOST(
+    request(
+      "/change-password",
+      { currentPassword: password, newPassword: changedPassword },
+      cookies.owner,
+    ),
+  );
+  expect(changed.status).toBe(200);
+  const accountAfter = await prisma.account.findFirstOrThrow({
+    where: { userId: users.owner, providerId: "credential" },
+    select: { password: true },
+  });
+  expect(accountAfter.password).not.toBe(accountBefore.password);
+
+  const evidence = await prisma.authSecurityEvidence.findFirstOrThrow({
+    where: { subjectUserId: users.owner, kind: "CREDENTIAL_CHANGED" },
+    orderBy: { recordedAt: "desc" },
+  });
+  expect(evidence).toMatchObject({
+    method: "DATABASE_CREDENTIAL",
+    actorUserId: null,
+    sessionRecordId: null,
+  });
+  expect(
+    await prisma.authSecurityOutbox.count({ where: { eventId: evidence.id } }),
+  ).toBe(1);
+  vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+  vi.stubEnv("PHASE10_SECURITY_INAPP_ENABLED", "true");
+  try {
+    await expect(
+      deliverSecurityBatchForActor(users.operator, evidence.id),
+    ).resolves.toMatchObject({ delivered: 1 });
+    expect(
+      await prisma.securityDelivery.count({
+        where: { eventId: evidence.id, recipientUserId: users.owner },
+      }),
+    ).toBe(1);
+
+    ctx.headers = new Headers({ cookie: cookies.owner });
+    const response = await ownGET(
+      new Request(env.BETTER_AUTH_URL + "/api/account/security-evidence"),
+    );
+    const body = (await response.json()) as {
+      evidence: Array<{ id: string; kind: string; method: string }>;
+    };
+    expect(response.status).toBe(200);
+    expect(body.evidence).toContainEqual(
+      expect.objectContaining({
+        id: evidence.id,
+        kind: "CREDENTIAL_CHANGED",
+        method: "DATABASE_CREDENTIAL",
+      }),
+    );
+    expect(JSON.stringify(evidence)).not.toContain(changedPassword);
+  } finally {
+    vi.stubEnv("PHASE10_SECURITY_INAPP_ENABLED", "false");
+  }
 });
 
 it("revokes platform evidence access for a still-authenticated operator", async () => {

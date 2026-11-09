@@ -35,6 +35,8 @@ function supportedSources() {
     process.env.PHASE10_ASSETS_ENABLED === "true"
   )
     sources.push("LearningAssetRelease");
+  if (process.env.PHASE10_PERMISSION_NOTIFICATIONS_ENABLED === "true")
+    sources.push("TeacherClassSubjectAssignmentEvent");
   if (process.env.PHASE10_REPORT_NOTIFICATIONS_ENABLED === "true")
     sources.push("ReportPublication", "ReportGuardianAcknowledgment");
   if (process.env.PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED === "true") {
@@ -56,23 +58,40 @@ function enabled() {
   )
     throw new NoticeError("NOT_FOUND");
 }
-export async function deliverModuleBatch(s: string, u: string) {
+type ModuleBatchResult =
+  | { processed: false; delivered: 0; failed: false }
+  | { processed: true; delivered: number; failed: false }
+  | {
+      processed: false;
+      delivered: 0;
+      failed: true;
+      eventId: string;
+      sourceType: string;
+      failureCode: NoticeError["code"];
+    };
+export async function deliverModuleBatch(
+  s: string,
+  u: string,
+): Promise<ModuleBatchResult> {
   enabled();
   validSchool(s);
   let eventId: string | undefined;
+  let sourceType: string | undefined;
   try {
-    return await noticeTransaction(async (tx) => {
+    return await noticeTransaction<ModuleBatchResult>(async (tx) => {
       await noticeStaff(tx, s, u, true);
       const events = await tx.$queryRaw<
         Array<{
           eventId: string;
           cursorMembershipId: string | null;
           action: string;
+          sourceType: string;
         }>
-      >`SELECT q."eventId",q."cursorMembershipId",e."action" FROM "SchoolSourceOutbox" q JOIN "SchoolSourceEvent" e ON e."schoolId"=q."schoolId" AND e."id"=q."eventId" WHERE q."schoolId"=${s} AND q."state" IN ('PENDING','RETRY_WAIT') AND q."nextAttemptAt"<=clock_timestamp() AND e."sourceType" IN (${Prisma.join(supportedSources())}) ORDER BY q."nextAttemptAt",q."eventId" LIMIT 1 FOR UPDATE OF q SKIP LOCKED`;
+      >`SELECT q."eventId",q."cursorMembershipId",e."action",e."sourceType" FROM "SchoolSourceOutbox" q JOIN "SchoolSourceEvent" e ON e."schoolId"=q."schoolId" AND e."id"=q."eventId" WHERE q."schoolId"=${s} AND q."state" IN ('PENDING','RETRY_WAIT') AND q."nextAttemptAt"<=clock_timestamp() AND e."sourceType" IN (${Prisma.join(supportedSources())}) ORDER BY q."nextAttemptAt",q."eventId" LIMIT 1 FOR UPDATE OF q SKIP LOCKED`;
       const e = events[0];
-      if (!e) return { processed: false, delivered: 0 };
+      if (!e) return { processed: false, delivered: 0, failed: false };
       eventId = e.eventId;
+      sourceType = e.sourceType;
       const recipients = await tx.$queryRaw<
         Array<{ id: string }>
       >`SELECT "id" FROM "Membership" WHERE "schoolId"=${s} AND (${e.cursorMembershipId}::text IS NULL OR "id">${e.cursorMembershipId}) ORDER BY "id" LIMIT 100`;
@@ -82,22 +101,32 @@ export async function deliverModuleBatch(s: string, u: string) {
       const state = recipients.length === 100 ? "PENDING" : "DONE";
       await tx.$executeRaw`UPDATE "SchoolSourceOutbox" SET "state"=${state},"cursorMembershipId"=${recipients.at(-1)?.id ?? e.cursorMembershipId} WHERE "schoolId"=${s} AND "eventId"=${e.eventId}::uuid`;
       await tx.$executeRaw`INSERT INTO "ModuleOutboxAttempt"("id","schoolId","eventId","actorUserId","outcome","reason") VALUES(${randomUUID()}::uuid,${s},${e.eventId}::uuid,${u},${state === "DONE" ? "DONE" : "PAGE"},'Bounded atomic module delivery page')`;
-      return { processed: true, delivered };
+      return { processed: true, delivered, failed: false };
     });
   } catch (error) {
     if (
       !eventId ||
+      !sourceType ||
       (error instanceof NoticeError && error.code === "NOT_FOUND")
     )
       throw error;
+    const failureCode = error instanceof NoticeError ? error.code : "INTERNAL";
+    const reason = `Module delivery transaction failed (${failureCode}); no content recorded`;
     await noticeTransaction(async (tx) => {
       await noticeStaff(tx, s, u, true);
       const changed =
         await tx.$executeRaw`UPDATE "SchoolSourceOutbox" SET "failures"="failures"+1,"state"=CASE WHEN "failures"+1>=5 THEN 'DEAD_LETTER' ELSE 'RETRY_WAIT' END,"nextAttemptAt"=clock_timestamp()+interval '30 seconds' WHERE "schoolId"=${s} AND "eventId"=${eventId}::uuid AND "state" IN ('PENDING','RETRY_WAIT') AND "failures"<5`;
       if (changed)
-        await tx.$executeRaw`INSERT INTO "ModuleOutboxAttempt"("id","schoolId","eventId","actorUserId","outcome","reason") VALUES(${randomUUID()}::uuid,${s},${eventId}::uuid,${u},'FAILED','Module delivery transaction failed; no content recorded')`;
+        await tx.$executeRaw`INSERT INTO "ModuleOutboxAttempt"("id","schoolId","eventId","actorUserId","outcome","reason") VALUES(${randomUUID()}::uuid,${s},${eventId}::uuid,${u},'FAILED',${reason})`;
     });
-    return { processed: false, delivered: 0 };
+    return {
+      processed: false,
+      delivered: 0,
+      failed: true,
+      eventId,
+      sourceType,
+      failureCode,
+    };
   }
 }
 export async function runModuleDelivery(s: string) {
@@ -169,35 +198,44 @@ export async function readModuleInbox(s: string, cursor?: string) {
       id: i.id,
       read: i.action === "READ",
       createdAt: i.createdAt,
-      text: "A school workflow update is available",
+      text:
+        i.sourceType === "TeacherClassSubjectAssignmentEvent"
+          ? membership.role === "TEACHER"
+            ? "A teaching assignment affecting your account changed"
+            : "Teaching assignment security activity is available"
+          : "A school workflow update is available",
       href:
-        i.sourceType === "AttendanceEvent"
-          ? `/schools/${encodeURIComponent(s)}/${i.sourceAction === "SUBMITTED" ? "attendance-reviews" : "attendance"}`
-          : i.sourceType === "AttendanceCorrectionRequest"
-            ? `/schools/${encodeURIComponent(s)}/attendance-correction-reviews`
-            : i.sourceType === "AttendanceCorrectionDecision"
-              ? `/schools/${encodeURIComponent(s)}/attendance-corrections`
-              : i.sourceType === "LessonNoteEvent"
-                ? `/schools/${encodeURIComponent(s)}/${i.sourceAction === "SUBMITTED" ? "lesson-note-reviews" : "lesson-notes"}`
-                : i.sourceType === "LessonReleaseEvent"
-                  ? `/schools/${encodeURIComponent(s)}/my-lessons`
-                  : i.sourceType === "ResultSheetEvidence"
-                    ? `/schools/${encodeURIComponent(s)}/result-sheet-reviews`
-                    : i.sourceType === "ResultSheetReview"
-                      ? `/schools/${encodeURIComponent(s)}/result-sheet-evidence`
-                      : i.sourceType === "ReportPublication" ||
-                          i.sourceType === "ReportGuardianAcknowledgment"
-                        ? `/schools/${encodeURIComponent(s)}/${i.sourceType === "ReportGuardianAcknowledgment" && membership.role === "SCHOOL_SUPER_ADMIN" ? "report-publication" : "reports"}`
-                        : i.sourceType === "FeeAccountRelease" ||
-                            i.sourceType === "FeeReceipt"
-                          ? `/schools/${encodeURIComponent(s)}/my-fees`
-                          : i.sourceType === "PaymentEvidence" ||
-                              i.sourceType === "PaymentVerificationDecision"
-                            ? `/schools/${encodeURIComponent(s)}/finance`
-                            : i.sourceType === "LibraryCatalogRelease" ||
-                                i.sourceType === "LearningAssetRelease"
-                              ? `/schools/${encodeURIComponent(s)}/library`
-                              : `/schools/${encodeURIComponent(s)}/learning-assignments${i.releaseId || (i.sourceType === "LearningAssignmentEvent" && i.sourceAction === "RELEASE") ? "?releaseId=" + encodeURIComponent(i.releaseId ?? i.sourceId) : ""}`,
+        i.sourceType === "TeacherClassSubjectAssignmentEvent"
+          ? membership.role === "SCHOOL_SUPER_ADMIN"
+            ? `/schools/${encodeURIComponent(s)}/audit`
+            : `/schools/${encodeURIComponent(s)}`
+          : i.sourceType === "AttendanceEvent"
+            ? `/schools/${encodeURIComponent(s)}/${i.sourceAction === "SUBMITTED" ? "attendance-reviews" : "attendance"}`
+            : i.sourceType === "AttendanceCorrectionRequest"
+              ? `/schools/${encodeURIComponent(s)}/attendance-correction-reviews`
+              : i.sourceType === "AttendanceCorrectionDecision"
+                ? `/schools/${encodeURIComponent(s)}/attendance-corrections`
+                : i.sourceType === "LessonNoteEvent"
+                  ? `/schools/${encodeURIComponent(s)}/${i.sourceAction === "SUBMITTED" ? "lesson-note-reviews" : "lesson-notes"}`
+                  : i.sourceType === "LessonReleaseEvent"
+                    ? `/schools/${encodeURIComponent(s)}/my-lessons`
+                    : i.sourceType === "ResultSheetEvidence"
+                      ? `/schools/${encodeURIComponent(s)}/result-sheet-reviews`
+                      : i.sourceType === "ResultSheetReview"
+                        ? `/schools/${encodeURIComponent(s)}/result-sheet-evidence`
+                        : i.sourceType === "ReportPublication" ||
+                            i.sourceType === "ReportGuardianAcknowledgment"
+                          ? `/schools/${encodeURIComponent(s)}/${i.sourceType === "ReportGuardianAcknowledgment" && membership.role === "SCHOOL_SUPER_ADMIN" ? "report-publication" : "reports"}`
+                          : i.sourceType === "FeeAccountRelease" ||
+                              i.sourceType === "FeeReceipt"
+                            ? `/schools/${encodeURIComponent(s)}/my-fees`
+                            : i.sourceType === "PaymentEvidence" ||
+                                i.sourceType === "PaymentVerificationDecision"
+                              ? `/schools/${encodeURIComponent(s)}/finance`
+                              : i.sourceType === "LibraryCatalogRelease" ||
+                                  i.sourceType === "LearningAssetRelease"
+                                ? `/schools/${encodeURIComponent(s)}/library`
+                                : `/schools/${encodeURIComponent(s)}/learning-assignments${i.releaseId || (i.sourceType === "LearningAssignmentEvent" && i.sourceAction === "RELEASE") ? "?releaseId=" + encodeURIComponent(i.releaseId ?? i.sourceId) : ""}`,
     })),
     nextCursor: more ? rows.at(-1)!.id : null,
     unreadCount: counts[0].count,

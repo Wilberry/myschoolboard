@@ -1,5 +1,20 @@
 # Requirements Traceability Matrix
 
+## Phase 10 membership/scope permission audit — 9 November 2026
+
+Actual Membership and ScopeGrant changes now append immutable, minimal school
+permission evidence and one durable source envelope/outbox transactionally.
+School-owner-only inspection includes source action, subject and bounded
+before/after metadata; actor is not inferred, no history is backfilled and
+unsupported notifications remain pending. The focused permission-audit and
+credential-change cases pass; the complete assignment integration file passes
+23/23, and the cumulative run passes 515 Vitest tests across 57 files plus 207
+Node guards. Exact/fresh 87-migration verification, formatting, lint, typecheck,
+build and zero-vulnerability audit pass. Native Chromium/axe and remaining
+source/audience contracts remain open.
+See the [permission audit checkpoint](../quality/PHASE10_PERMISSION_AUDIT_20261109.md).
+
+
 ## Phase 10 security notification delivery — 8 November 2026
 
 Actual account-security outbox events now deliver to their current subject or,

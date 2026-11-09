@@ -7,6 +7,7 @@ import { mkdtemp, readFile, readdir, writeFile, rm } from "node:fs/promises";
 const name = `phase9-empty-${randomUUID()}`;
 const temporary = await mkdtemp("/tmp/phase9-bootstrap-");
 const envFile = `${temporary}/postgres.env`;
+let id;
 await writeFile(
   envFile,
   `POSTGRES_PASSWORD=${randomUUID()}\nPOSTGRES_USER=myschoolboard\nPOSTGRES_DB=myschoolboard_test\n`,
@@ -21,7 +22,7 @@ function docker(args, input) {
   });
 }
 try {
-  const id = docker([
+  id = docker([
     "run",
     "-d",
     "--name",
@@ -40,25 +41,6 @@ try {
   assert.deepEqual(details.Mounts, []);
   assert.deepEqual(Object.keys(details.HostConfig.PortBindings ?? {}), []);
   assert.ok(details.HostConfig.Tmpfs["/var/lib/postgresql/data"]);
-  let ready = false;
-  for (let i = 0; i < 83; i++) {
-    try {
-      docker([
-        "exec",
-        id,
-        "pg_isready",
-        "-U",
-        "myschoolboard",
-        "-d",
-        "myschoolboard_test",
-      ]);
-      ready = true;
-      break;
-    } catch {
-      await new Promise((r) => setTimeout(r, 100));
-    }
-  }
-  assert.ok(ready, "Fresh PostgreSQL must become ready");
   const psql = (sql) =>
     docker(
       [
@@ -77,6 +59,25 @@ try {
       ],
       sql,
     );
+  let ready = false;
+  let readinessError;
+  for (let i = 0; i < 120; i++) {
+    try {
+      if (psql("SELECT 1;").trim() === "1") {
+        ready = true;
+        break;
+      }
+    } catch (error) {
+      readinessError = error;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  if (!ready) {
+    throw new Error(
+      "Fresh PostgreSQL did not accept a query within 30 seconds",
+      { cause: readinessError },
+    );
+  }
   assert.equal(
     psql("SELECT count(*) FROM pg_tables WHERE schemaname='public';").trim(),
     "0",
@@ -99,7 +100,7 @@ try {
   )
     .filter((n) => /^\d/.test(n))
     .sort();
-  assert.equal(names.length, 83);
+  assert.equal(names.length, 87);
   for (const migration of names) {
     assert.match(migration, /^[A-Za-z0-9_]+$/);
     const sql = await readFile(
@@ -120,11 +121,11 @@ try {
       checksum,
     );
   }
-  assert.equal(psql('SELECT count(*) FROM "_prisma_migrations";').trim(), "83");
+  assert.equal(psql('SELECT count(*) FROM "_prisma_migrations";').trim(), "87");
   console.log(
     JSON.stringify({
       outcome: "PASS",
-      migrations: 83,
+      migrations: 87,
       container: name,
       id,
       storage: "new tmpfs",
@@ -133,5 +134,9 @@ try {
     }),
   );
 } finally {
-  await rm(temporary, { recursive: true, force: true });
+  try {
+    if (id) docker(["rm", "-f", id]);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
 }

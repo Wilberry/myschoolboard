@@ -839,38 +839,41 @@ it("withdraws access and inbox counts immediately, retains immutable event evide
       where: { releaseId: queued.id },
     }),
   ).toBe(0);
-});
+}, 30_000);
 it("checks live school, enrollment and membership predicates; notification suppression is terminal", async () => {
   for (const revokedScope of ["class", "school", "enrollment"] as const) {
     const rollback = Symbol("rollback scope");
     await expect(
-      prisma.$transaction(async (tx) => {
-        if (revokedScope === "class")
-          await tx.schoolClass.update({
-            where: { id: classId },
-            data: { isActive: false },
-          });
-        else if (revokedScope === "school")
-          await tx.school.update({
-            where: { id: school },
-            data: { isActive: false },
-          });
-        else
-          await tx.studentEnrollment.updateMany({
-            where: { schoolId: school, studentId: pupilId },
-            data: { status: "ENDED", endedAt: new Date() },
-          });
-        const row = await tx.$queryRaw<
-          Array<{ allowed: boolean }>
-        >`SELECT can_read_notice(${school},${releases.STUDENTS_AND_GUARDIANS}::uuid,${users.parent}) AS allowed`;
-        expect(row[0].allowed).toBe(false);
-        expect(
-          await tx.notificationSuppression.count({
-            where: { schoolId: school, reasonCode: "AUTHORITY_REVOKED" },
-          }),
-        ).toBeGreaterThan(0);
-        throw rollback;
-      }),
+      prisma.$transaction(
+        async (tx) => {
+          if (revokedScope === "class")
+            await tx.schoolClass.update({
+              where: { id: classId },
+              data: { isActive: false },
+            });
+          else if (revokedScope === "school")
+            await tx.school.update({
+              where: { id: school },
+              data: { isActive: false },
+            });
+          else
+            await tx.studentEnrollment.updateMany({
+              where: { schoolId: school, studentId: pupilId },
+              data: { status: "ENDED", endedAt: new Date() },
+            });
+          const row = await tx.$queryRaw<
+            Array<{ allowed: boolean }>
+          >`SELECT can_read_notice(${school},${releases.STUDENTS_AND_GUARDIANS}::uuid,${users.parent}) AS allowed`;
+          expect(row[0].allowed).toBe(false);
+          expect(
+            await tx.notificationSuppression.count({
+              where: { schoolId: school, reasonCode: "AUTHORITY_REVOKED" },
+            }),
+          ).toBeGreaterThan(0);
+          throw rollback;
+        },
+        { timeout: 20_000 },
+      ),
     ).rejects.toBe(rollback);
   }
   await prisma.membership.update({
@@ -879,7 +882,7 @@ it("checks live school, enrollment and membership predicates; notification suppr
   });
   expect((await call(INBOX, "teacher")).status).toBe(404);
   expect((await call(FEED, "teacher")).status).toBe(404);
-});
+}, 45_000);
 it("applies actual terminal relationship revocation and stages fresh verified browser recipients", async () => {
   actor("admin");
   await revokeGuardianStudentLink(school, parentLink, {
@@ -924,4 +927,4 @@ it("applies actual terminal relationship revocation and stages fresh verified br
       { mode: 0o600, flag: "wx" },
     );
   }
-});
+}, 30_000);

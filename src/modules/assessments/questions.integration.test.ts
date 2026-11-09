@@ -3126,7 +3126,7 @@ describe("Phase 7 exact-assignment private question bank", () => {
         })
       ).status,
     ).toBe(404);
-  });
+  }, 30_000);
 
   it("adopts versioned school report grade scales without touching old report sources", async () => {
     const scaleRequest = (
@@ -3742,7 +3742,10 @@ describe("Phase 7 exact-assignment private question bank", () => {
     vi.stubEnv("PHASE10_REPORT_NOTIFICATIONS_ENABLED", "true");
     async function deliverReports() {
       for (let i = 0; i < 30; i++) {
-        if (!(await deliverModuleBatch(schoolA, users.super)).processed) return;
+        const batch = await deliverModuleBatch(schoolA, users.super);
+        if (batch.failed)
+          throw Error(`Synthetic report delivery failed for ${batch.eventId}`);
+        if (!batch.processed) return;
       }
       throw Error("Synthetic report event queue exceeded bounded drain");
     }

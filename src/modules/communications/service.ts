@@ -80,10 +80,12 @@ export function databaseCode(e: Prisma.PrismaClientKnownRequestError) {
 export async function noticeTransaction<T>(
   operation: (tx: Prisma.TransactionClient) => Promise<T>,
 ): Promise<T> {
-  for (let i = 0; i < 3; i++)
+  for (let i = 0; i < 5; i++)
     try {
       return await prisma.$transaction(operation, {
         isolationLevel: "Serializable",
+        maxWait: 10_000,
+        timeout: 30_000,
       });
     } catch (e) {
       if (e instanceof NoticeError) throw e;
@@ -92,9 +94,11 @@ export async function noticeTransaction<T>(
         if (
           (["P2002", "P2034"].includes(e.code) ||
             ["40001", "40P01", "23505"].includes(sql)) &&
-          i < 2
-        )
+          i < 4
+        ) {
+          await new Promise((resolve) => setTimeout(resolve, 25 * (i + 1)));
           continue;
+        }
         if (sql === "23503" || e.code === "P2003")
           throw new NoticeError("NOT_FOUND");
         if (

@@ -10,6 +10,7 @@ import {
 // Registry entries are code-owned SQL identifiers, never caller table names.
 export const schoolAuditSources = [
   "TeacherClassSubjectAssignmentEvent",
+  "MembershipPermissionEvent",
   "SchoolLifecycleEvent",
   "SchoolConfigurationEvent",
   "FormTeacherEvent",
@@ -57,6 +58,8 @@ interface Evidence {
   at: string;
   action: string;
   actorUserId: string | null;
+  subjectUserId: string | null;
+  details: Prisma.JsonValue | null;
 }
 export async function readSchoolAudit(
   schoolId: string,
@@ -97,6 +100,11 @@ export async function readSchoolAudit(
       timestamp: "createdAt",
       actor: "actorUserId",
       action: "eventType",
+    },
+    MembershipPermissionEvent: {
+      timestamp: "createdAt",
+      actor: null,
+      action: "action",
     },
     SchoolLifecycleEvent: {
       timestamp: "createdAt",
@@ -268,10 +276,18 @@ export async function readSchoolAudit(
     const action = metadata.action
       ? Prisma.raw('e."' + metadata.action + '"::text')
       : Prisma.sql`'RECORDED'::text`;
-    return Prisma.sql`(SELECT e."id"::text AS id,${name}::text AS source,to_char(${timestamp} AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS at,${action} AS action,${actorReference} AS "actorUserId",${timestamp} AS ordering FROM ${Prisma.raw('"' + name + '"')} e WHERE e."schoolId"=${schoolId} AND phase10_owner(${schoolId},${actor}) AND (${position?.at ?? null}::timestamptz IS NULL OR (${timestamp},${name}::text,e."id"::text)<(${position?.at ?? null}::timestamptz,${position?.source ?? null}::text,${position?.id ?? null}::text)) ORDER BY ${timestamp} DESC,e."id"::text DESC LIMIT 101)`;
+    const subjectReference =
+      name === "MembershipPermissionEvent"
+        ? Prisma.raw('e."subjectUserId"::text')
+        : Prisma.sql`NULL::text`;
+    const details =
+      name === "MembershipPermissionEvent"
+        ? Prisma.raw('e."details"')
+        : Prisma.sql`NULL::jsonb`;
+    return Prisma.sql`(SELECT e."id"::text AS id,${name}::text AS source,to_char(${timestamp} AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS at,${action} AS action,${actorReference} AS "actorUserId",${subjectReference} AS "subjectUserId",${details} AS details,${timestamp} AS ordering FROM ${Prisma.raw('"' + name + '"')} e WHERE e."schoolId"=${schoolId} AND phase10_owner(${schoolId},${actor}) AND (${position?.at ?? null}::timestamptz IS NULL OR (${timestamp},${name}::text,e."id"::text)<(${position?.at ?? null}::timestamptz,${position?.source ?? null}::text,${position?.id ?? null}::text)) ORDER BY ${timestamp} DESC,e."id"::text DESC LIMIT 101)`;
   });
   const rows = await prisma.$queryRaw<Evidence[]>(
-    Prisma.sql`SELECT id,source,at,action,"actorUserId" FROM (${Prisma.join(parts, " UNION ALL ")}) evidence ORDER BY ordering DESC,source DESC,id DESC LIMIT 101`,
+    Prisma.sql`SELECT id,source,at,action,"actorUserId","subjectUserId",details FROM (${Prisma.join(parts, " UNION ALL ")}) evidence ORDER BY ordering DESC,source DESC,id DESC LIMIT 101`,
   );
   const more = rows.length > 100;
   if (more) rows.pop();

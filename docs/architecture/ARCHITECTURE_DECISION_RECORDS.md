@@ -1,5 +1,25 @@
 # Architecture Decision Records
 
+## ADR-P10-010: Capture real membership and scope permission changes
+
+**Date:** 2026-11-09. **Status:** development implementation; cumulative acceptance
+remains partial.
+
+An additive database ledger records actual membership additions/removals,
+role/status/identity/tenant changes and ScopeGrant additions/changes/revocations.
+No history is backfilled. The database derives the subject and before/after
+state from the changed rows; no API-provided actor is trusted or inferred, so
+actor remains null until an authenticated mutation contract can prove it.
+Permission evidence, its minimal school source envelope and durable outbox row
+are inserted in the same transaction. Capture failure aborts the originating
+mutation. The existing private school-owner audit reader exposes only the
+registered permission metadata. No notification recipient is inferred from the
+actor or subject; the unsupported notification outbox item remains pending.
+Cascade cleanup of a deleted school does not attempt to write child evidence;
+membership deletion cascaded from account deletion is recorded while its school
+still exists. See D-P10-010.
+
+
 ## ADR-P10-009: Separate account and platform-security notification channels
 
 **Date:** 2026-11-08. **Status:** development implementation, partial phase acceptance.

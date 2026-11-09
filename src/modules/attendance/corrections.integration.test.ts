@@ -185,7 +185,10 @@ const proposal = (
 });
 async function deliverAttendance() {
   for (let i = 0; i < 50; i++) {
-    if (!(await deliverModuleBatch(schoolA, users.owner)).processed) return;
+    const batch = await deliverModuleBatch(schoolA, users.owner);
+    if (batch.failed)
+      throw Error(`Synthetic attendance delivery failed for ${batch.eventId}`);
+    if (!batch.processed) return;
   }
   throw Error("Synthetic attendance queue exceeded bounded drain");
 }

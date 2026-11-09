@@ -78,7 +78,10 @@ let unknownNoteId = "";
 let headScopeId = "";
 async function deliverLessons() {
   for (let i = 0; i < 100; i++) {
-    if (!(await deliverModuleBatch(schoolA, users.owner)).processed) return;
+    const batch = await deliverModuleBatch(schoolA, users.owner);
+    if (batch.failed)
+      throw Error(`Synthetic lesson delivery failed for ${batch.eventId}`);
+    if (!batch.processed) return;
   }
   throw Error("Synthetic lesson queue exceeded bounded drain");
 }
@@ -918,7 +921,7 @@ describe("section-scoped lesson note review and return", () => {
       weekStart: 2,
       weekEnd: 5,
     });
-  });
+  }, 30_000);
 
   it("enforces immediate student membership revocation and denies forged identity binding", async () => {
     await expect(

@@ -1,5 +1,24 @@
 # Milestone Checklist
 
+## Phase 10 permission-change evidence — 9 November 2026
+
+- [x] Actual membership role/status/identity and ScopeGrant changes captured
+  immutably with no-op suppression and no actor inference.
+- [x] Source envelope/outbox atomicity and injected rollback verified.
+- [x] Owner-only school audit projection and account-delete cascade evidence
+  verified; school cleanup does not emit orphan events.
+- [x] Credential-change evidence/delivery focused integration test passes.
+- [x] 207 guards, TypeScript, Prisma generation, exact/fresh 87-migration checks.
+- [x] Complete assignment integration: 23 passed; cumulative Vitest: 515 passed
+  across 57 files; cumulative Node guards: 207 passed.
+- [x] Formatting, ESLint, TypeScript, production build and dependency audit
+  passed; audit reported zero vulnerabilities.
+- [x] Integrated-browser owner notice, read/unread, student visibility and
+  keyboard-focus checks passed.
+- [ ] Complete remaining P10-07 source/audience contracts, Phase 11 event
+  integration, and native Chromium/axe plus full P10-08 privacy acceptance.
+
+
 ## Phase 10 security in-app delivery — 8 November 2026
 
 - [x] Separate current-subject account and current-operator platform alert channels.

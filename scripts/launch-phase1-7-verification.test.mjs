@@ -18,18 +18,18 @@ test("requires a clean worktree without modifying it", () => {
   );
 });
 
-test("requires the expected complete 83-migration inventory", () => {
+test("requires the expected complete 87-migration inventory", () => {
   assert.doesNotThrow(() =>
-    assertExpectedMigrationCount(Array.from({ length: 83 })),
+    assertExpectedMigrationCount(Array.from({ length: 87 })),
   );
-  assert.throws(() => assertExpectedMigrationCount([]), /exactly 83/);
+  assert.throws(() => assertExpectedMigrationCount([]), /exactly 87/);
   assert.throws(
     () => assertExpectedMigrationCount(Array.from({ length: 82 })),
-    /exactly 83/,
+    /exactly 87/,
   );
   assert.throws(
-    () => assertExpectedMigrationCount(Array.from({ length: 84 })),
-    /exactly 83/,
+    () => assertExpectedMigrationCount(Array.from({ length: 86 })),
+    /exactly 87/,
   );
 });
 

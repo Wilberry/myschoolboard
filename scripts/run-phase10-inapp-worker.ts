@@ -63,7 +63,16 @@ try {
         }),
       );
     const moduleResult = await deliverModuleBatch(school, session.user.id);
-    if (moduleResult.processed)
+    if (moduleResult.failed)
+      console.warn(
+        JSON.stringify({
+          event: "module_inapp_batch_retry_scheduled",
+          eventId: moduleResult.eventId,
+          sourceType: moduleResult.sourceType,
+          failureCode: moduleResult.failureCode,
+        }),
+      );
+    else if (moduleResult.processed)
       console.info(
         JSON.stringify({
           event: "module_inapp_batch_complete",

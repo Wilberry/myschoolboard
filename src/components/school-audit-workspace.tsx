@@ -7,6 +7,8 @@ interface Evidence {
   at: string;
   action: string;
   actorUserId: string | null;
+  subjectUserId: string | null;
+  details: Record<string, unknown> | null;
 }
 export function SchoolAuditWorkspace({ schoolId }: { schoolId: string }) {
   const [cursor, setCursor] = useState<string>();
@@ -35,7 +37,9 @@ export function SchoolAuditWorkspace({ schoolId }: { schoolId: string }) {
               Immutable source references and actors. Academic content, pupil
               work, payment details and free-text reasons are excluded. This
               view covers registered school sources; it is not a complete
-              authentication/security audit.
+              authentication/security audit. Permission-change evidence is
+              captured from actual membership and scope rows; an actor is not
+              inferred when the mutation source does not establish one.
             </p>
             {!view.events.length && <p>No registered school evidence.</p>}
             <ol>
@@ -53,6 +57,14 @@ export function SchoolAuditWorkspace({ schoolId }: { schoolId: string }) {
                       Actor reference:{" "}
                       {event.actorUserId ?? "Not recorded by source"}
                     </p>
+                    {event.subjectUserId && (
+                      <p>Permission subject reference: {event.subjectUserId}</p>
+                    )}
+                    {event.details && (
+                      <pre aria-label="Permission change details">
+                        {JSON.stringify(event.details, null, 2)}
+                      </pre>
+                    )}
                   </article>
                 </li>
               ))}

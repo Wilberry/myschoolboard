@@ -1,6 +1,8 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
-import { writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 const context = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => context.headers }));
@@ -59,6 +61,7 @@ const actors: Record<string, string> = {},
   members: Record<string, string> = {},
   cookies: Record<string, string> = {};
 const password = "Synthetic-financial-fixture-42";
+let temporaryEvidenceStorage: string | undefined;
 const flags = [
   "PHASE9_FEE_WRITE_ENABLED",
   "PHASE9_PAYMENT_EVIDENCE_ENABLED",
@@ -287,6 +290,12 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
   beforeAll(async () => {
     verifyPhase9DatabaseIdentity(process.env);
     for (const flag of flags) vi.stubEnv(flag, "true");
+    if (!process.env.PHASE9_EVIDENCE_STORAGE_DIR) {
+      temporaryEvidenceStorage = await mkdtemp(
+        join(tmpdir(), "myschoolboard-financial-evidence-"),
+      );
+      vi.stubEnv("PHASE9_EVIDENCE_STORAGE_DIR", temporaryEvidenceStorage);
+    }
     await prisma.school.createMany({
       data: [
         {
@@ -416,6 +425,8 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
         where: { id: { in: Object.values(actors) } },
       });
     }
+    if (temporaryEvidenceStorage)
+      await rm(temporaryEvidenceStorage, { recursive: true, force: true });
     await prisma.$disconnect();
     vi.unstubAllEnvs();
   });
@@ -794,7 +805,10 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
     vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
     vi.stubEnv("PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED", "true");
     for (let i = 0; i < 30; i++) {
-      if (!(await deliverModuleBatch(schoolA, actors.owner)).processed) break;
+      const batch = await deliverModuleBatch(schoolA, actors.owner);
+      if (batch.failed)
+        throw Error(`Synthetic financial delivery failed for ${batch.eventId}`);
+      if (!batch.processed) break;
       if (i === 29)
         throw Error("Synthetic financial queue exceeded bounded drain");
     }

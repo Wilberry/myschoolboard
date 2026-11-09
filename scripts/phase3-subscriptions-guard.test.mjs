@@ -166,11 +166,11 @@ test("rechecks real platform roles and never changes school lifecycle", () => {
   assert.match(http, /\{ error: "Not found" \}/);
 });
 
-test("tracks the current 48-migration browser inventory without weakening checksum gate", () => {
-  assert.match(launcher, /expectedMigrationCount = 83/);
+test("tracks the current 87-migration browser inventory without weakening checksum gate", () => {
+  assert.match(launcher, /expectedMigrationCount = 87/);
   assert.match(
     launcherTests,
-    /requires the expected complete 83-migration inventory/,
+    /requires the expected complete 87-migration inventory/,
   );
   assert.doesNotMatch(launcherTests, /exactly 47/);
   assert.match(launcher, /runMigrationChecksumVerification\(environment\)/);

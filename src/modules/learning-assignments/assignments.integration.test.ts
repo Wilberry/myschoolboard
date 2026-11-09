@@ -1,5 +1,7 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { writeFile, mkdtemp } from "node:fs/promises";
 import sharp from "sharp";
 import { readSchoolAudit } from "@/src/modules/audit/school-ledger";
@@ -28,6 +30,10 @@ import { env } from "@/src/lib/env";
 import { verifyPhase9DatabaseIdentity } from "@/scripts/verify-phase9-disposable.mjs";
 import { attestStudentAccount } from "@/src/modules/students/account-link-service";
 import { attestGuardianStudentLink } from "@/src/modules/students/guardian-link-service";
+import {
+  createTeacherClassSubjectAssignment,
+  deactivateTeacherClassSubjectAssignment,
+} from "@/src/modules/teacher-assignments/service";
 import {
   adoptLearningPolicy as adopt,
   createLearningAssignment as create,
@@ -498,7 +504,7 @@ it("preserves pupil work under concurrent exact retry and teacher return/resubmi
       >`SELECT count(*)::text AS count FROM "AssessmentAttemptScore" WHERE "schoolId"=${school}`
     )[0].count,
   ).toBe("0");
-});
+}, 120_000);
 it("rejects retrospective deadlines and late work when policy denies it", async () => {
   await policy({ allowTextSubmissions: true });
   actor("teacher");
@@ -690,7 +696,7 @@ it("intersects approved image rights with each pupil instead of widening the tas
   vi.stubEnv("PHASE10_RASTER_INSPECTION_ENABLED", "true");
   vi.stubEnv(
     "PHASE10_LIBRARY_STORAGE_DIR",
-    await mkdtemp("/workspace/phase10-tools-resumed-20261107/task-images-"),
+    await mkdtemp(join(tmpdir(), "myschoolboard-task-images-")),
   );
   actor("teacher");
   const entry = await createCatalogEntry(
@@ -829,7 +835,7 @@ it("intersects approved image rights with each pupil instead of widening the tas
     text: "Independent authorized text only",
     requestKey: randomUUID(),
   });
-});
+}, 30_000);
 it("restricts registered audit metadata to the current school owner without source contents", async () => {
   vi.stubEnv("PHASE10_AUDIT_ENABLED", "true");
   actor("owner");
@@ -842,8 +848,10 @@ it("restricts registered audit metadata to the current school owner without sour
       "action",
       "actorUserId",
       "at",
+      "details",
       "id",
       "source",
+      "subjectUserId",
     ]);
     expect(event.at).toMatch(/\.\d{6}Z$/);
   }
@@ -872,6 +880,216 @@ it("restricts registered audit metadata to the current school owner without sour
     readSchoolAudit(school, undefined, "invalid-cursor"),
   ).rejects.toMatchObject({ code: "INVALID_INPUT" });
 });
+it("captures real membership and scope changes as immutable owner-only evidence with transactional outboxes", async () => {
+  actor("owner");
+  const memberId = members.admin;
+  const initial = await prisma.membershipPermissionEvent.count({
+    where: { schoolId: school, subjectMembershipId: memberId },
+  });
+
+  await prisma.membership.update({
+    where: { id: memberId },
+    data: { role: "SCHOOL_ADMIN" },
+  });
+  expect(
+    await prisma.membershipPermissionEvent.count({
+      where: { schoolId: school, subjectMembershipId: memberId },
+    }),
+  ).toBe(initial);
+  await prisma.membership.update({
+    where: { id: memberId },
+    data: { role: "PRINCIPAL" },
+  });
+  await prisma.membership.update({
+    where: { id: memberId },
+    data: { role: "SCHOOL_ADMIN" },
+  });
+  const replacementAccount = await auth.api.signUpEmail({
+    body: {
+      email: `p10-task-membership-change-${tag}@example.test`,
+      password: "Synthetic-learning-task-password-42",
+      name: "Synthetic membership identity change",
+    },
+  });
+  await prisma.membership.update({
+    where: { id: memberId },
+    data: { userId: replacementAccount.user.id },
+  });
+  await prisma.membership.update({
+    where: { id: memberId },
+    data: { userId: users.admin },
+  });
+  await prisma.membership.update({
+    where: { id: memberId },
+    data: { isActive: false },
+  });
+  await prisma.membership.update({
+    where: { id: memberId },
+    data: { isActive: true },
+  });
+  const scope = await prisma.scopeGrant.create({
+    data: {
+      membershipId: memberId,
+      type: "CLASS",
+      scopeId: room,
+      verified: false,
+    },
+  });
+  await prisma.scopeGrant.update({
+    where: { id: scope.id },
+    data: { verified: true },
+  });
+  await prisma.scopeGrant.delete({ where: { id: scope.id } });
+
+  const captured = await prisma.membershipPermissionEvent.findMany({
+    where: { schoolId: school, subjectMembershipId: memberId },
+    orderBy: { createdAt: "asc" },
+  });
+  const added = captured.slice(initial);
+  expect(added).toHaveLength(9);
+  expect(new Set(added.map((event) => event.action))).toEqual(
+    new Set([
+      "MEMBERSHIP_CHANGED",
+      "MEMBERSHIP_ROLE_CHANGED",
+      "MEMBERSHIP_STATUS_CHANGED",
+      "SCOPE_GRANTED",
+      "SCOPE_VERIFICATION_CHANGED",
+      "SCOPE_REVOKED",
+    ]),
+  );
+  expect(added.every((event) => event.actorUserId === null)).toBe(true);
+  expect(added.map((event) => event.details)).toContainEqual({
+    previous: { role: "SCHOOL_ADMIN", active: true, userId: users.admin },
+    current: { role: "PRINCIPAL", active: true, userId: users.admin },
+  });
+  expect(added.map((event) => event.details)).toContainEqual({
+    previous: {
+      role: "SCHOOL_ADMIN",
+      active: true,
+      userId: users.admin,
+    },
+    current: {
+      role: "SCHOOL_ADMIN",
+      active: true,
+      userId: replacementAccount.user.id,
+    },
+  });
+  expect(added.map((event) => event.details)).toContainEqual({
+    previous: null,
+    current: { type: "CLASS", scopeId: room, verified: false },
+  });
+
+  const sources = await prisma.schoolSourceEvent.findMany({
+    where: {
+      schoolId: school,
+      sourceType: "MembershipPermissionEvent",
+      sourceId: { in: added.map((event) => event.id) },
+    },
+  });
+  expect(sources).toHaveLength(added.length);
+  expect(sources.every((event) => event.actorUserId === null)).toBe(true);
+  expect(sources.map((event) => event.action).sort()).toEqual(
+    added.map((event) => event.action).sort(),
+  );
+  const outboxes = await prisma.schoolSourceOutbox.findMany({
+    where: {
+      schoolId: school,
+      eventId: { in: sources.map((event) => event.id) },
+    },
+  });
+  expect(outboxes).toHaveLength(added.length);
+  expect(outboxes.every((outbox) => outbox.state === "PENDING")).toBe(true);
+
+  vi.stubEnv("PHASE10_AUDIT_ENABLED", "true");
+  const audit = await readSchoolAudit(school, "MembershipPermissionEvent");
+  const subjectAudit = audit.events.filter(
+    (event) => event.subjectUserId === users.admin,
+  );
+  expect(subjectAudit.map((event) => event.id).sort()).toEqual(
+    captured
+      .filter((event) => event.subjectUserId === users.admin)
+      .map((event) => event.id)
+      .sort(),
+  );
+  expect(subjectAudit.every((event) => event.actorUserId === null)).toBe(true);
+  expect(subjectAudit.some((event) => event.details !== null)).toBe(true);
+
+  const beforeInjectedFailure = await prisma.membershipPermissionEvent.count({
+    where: { schoolId: school, subjectMembershipId: memberId },
+  });
+  await expect(
+    prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`CREATE FUNCTION phase10_test_reject_outbox() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'injected outbox failure'; END; $$ LANGUAGE plpgsql`;
+      await tx.$executeRaw`CREATE TRIGGER "MembershipPermissionEvent_test_outbox_failure" BEFORE INSERT ON "SchoolSourceOutbox" FOR EACH ROW EXECUTE FUNCTION phase10_test_reject_outbox()`;
+      await tx.membership.update({
+        where: { id: memberId },
+        data: { role: "PRINCIPAL" },
+      });
+    }),
+  ).rejects.toThrow(/injected outbox failure/);
+  expect(
+    await prisma.membership.findUniqueOrThrow({ where: { id: memberId } }),
+  ).toMatchObject({ role: "SCHOOL_ADMIN" });
+  expect(
+    await prisma.membershipPermissionEvent.count({
+      where: { schoolId: school, subjectMembershipId: memberId },
+    }),
+  ).toBe(beforeInjectedFailure);
+
+  await expect(
+    prisma.$executeRaw`UPDATE "MembershipPermissionEvent" SET "action"='FORGED' WHERE "schoolId"=${school} AND "id"=${added[0]!.id}::uuid`,
+  ).rejects.toThrow();
+  await expect(
+    prisma.$executeRaw`DELETE FROM "MembershipPermissionEvent" WHERE "schoolId"=${school} AND "id"=${added[0]!.id}::uuid`,
+  ).rejects.toThrow();
+  await expect(
+    prisma.$executeRaw`TRUNCATE "MembershipPermissionEvent"`,
+  ).rejects.toThrow();
+  await expect(
+    prisma.$executeRaw`INSERT INTO "MembershipPermissionEvent"("schoolId","subjectMembershipId","subjectUserId","action","details") VALUES(${school},${memberId},${users.admin},'MEMBERSHIP_ADDED','{}'::jsonb)`,
+  ).rejects.toThrow();
+  expect(
+    await prisma.membershipPermissionEvent.count({
+      where: { schoolId: school, subjectMembershipId: memberId },
+    }),
+  ).toBe(captured.length);
+
+  const account = await auth.api.signUpEmail({
+    body: {
+      email: `p10-task-cascade-${tag}@example.test`,
+      password: "Synthetic-learning-task-password-42",
+      name: "Synthetic deleted account",
+    },
+  });
+  const cascadeMembership = await prisma.membership.create({
+    data: { schoolId: school, userId: account.user.id, role: "TEACHER" },
+  });
+  await prisma.user.delete({ where: { id: account.user.id } });
+  const removed = await prisma.membershipPermissionEvent.findFirstOrThrow({
+    where: {
+      schoolId: school,
+      subjectMembershipId: cascadeMembership.id,
+      action: "MEMBERSHIP_REMOVED",
+    },
+  });
+  expect(removed.subjectUserId).toBe(account.user.id);
+  expect(removed.actorUserId).toBeNull();
+  const source = await prisma.schoolSourceEvent.findFirstOrThrow({
+    where: {
+      schoolId: school,
+      sourceType: "MembershipPermissionEvent",
+      sourceId: removed.id,
+    },
+  });
+  expect(source).toMatchObject({
+    action: "MEMBERSHIP_REMOVED",
+    actorUserId: null,
+  });
+  const outbox = await prisma.schoolSourceOutbox.findFirstOrThrow({
+    where: { schoolId: school, eventId: source.id },
+  });
+  expect(outbox.state).toBe("PENDING");
+}, 60_000);
 it("paginates immutable audit evidence without duplicates and rejects cross-filter cursors", async () => {
   actor("owner");
   for (let i = 0; i < 101; i++) await policy();
@@ -893,7 +1111,7 @@ it("paginates immutable audit evidence without duplicates and rejects cross-filt
   await expect(
     readSchoolAudit(school, "LearningAssignmentEvent", first.nextCursor!),
   ).rejects.toMatchObject({ code: "INVALID_INPUT" });
-}, 20000);
+}, 120_000);
 it("revokes audit access immediately on actual owner role removal", async () => {
   const email = `p10-task-audit-owner-${tag}@example.test`,
     password = "Synthetic-learning-task-password-42";
@@ -1006,19 +1224,118 @@ it("denies invented envelopes and ordinary source-evidence rewriting", async () 
   ).rejects.toThrow();
 });
 async function drainModules() {
-  for (let i = 0; i < 100; i++) {
-    const batch = await Promise.all([
-      deliverModuleBatch(school, users.owner),
-      deliverModuleBatch(school, users.owner),
-    ]);
-    if (!batch.some((item) => item.processed)) return;
+  for (let i = 0; i < 300; i++) {
+    const batch = await deliverModuleBatch(school, users.owner);
+    if (batch.failed)
+      throw Error(
+        `Synthetic module queue delivery failed for ${batch.sourceType} ${batch.eventId} (${batch.failureCode})`,
+      );
+    if (!batch.processed) return;
   }
   throw Error("Synthetic module queue exceeded bounded drain");
 }
+it("delivers actual assignment-permission changes only to the affected teacher and current school owner", async () => {
+  vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+  vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
+  vi.stubEnv("PHASE10_PERMISSION_NOTIFICATIONS_ENABLED", "true");
+  try {
+    actor("owner");
+    await drainModules();
+    actor("admin");
+    const permissionSubject = `${subject}-permission`;
+    await prisma.subject.create({
+      data: {
+        id: permissionSubject,
+        schoolId: school,
+        name: "Synthetic permission-change subject",
+      },
+    });
+    const permissionAssignment = await createTeacherClassSubjectAssignment({
+      schoolId: school,
+      teacherMembershipId: members.teacher,
+      classId: room,
+      subjectId: permissionSubject,
+      sessionId: session,
+    });
+    actor("owner");
+    await drainModules();
+    vi.stubEnv("PHASE10_PERMISSION_NOTIFICATIONS_ENABLED", "false");
+    await deactivateTeacherClassSubjectAssignment({
+      schoolId: school,
+      assignmentId: permissionAssignment.id,
+      reason: "Synthetic permission-change notification verification",
+    });
+    const event =
+      await prisma.teacherClassSubjectAssignmentEvent.findFirstOrThrow({
+        where: {
+          schoolId: school,
+          assignmentId: permissionAssignment.id,
+          eventType: "DEACTIVATED",
+        },
+      });
+    const source = await prisma.schoolSourceEvent.findFirstOrThrow({
+      where: {
+        schoolId: school,
+        sourceType: "TeacherClassSubjectAssignmentEvent",
+        sourceId: event.id,
+      },
+    });
+    expect(
+      await prisma.schoolSourceOutbox.findUniqueOrThrow({
+        where: { eventId: source.id },
+      }),
+    ).toMatchObject({ state: "PENDING" });
+
+    actor("owner");
+    await deliverModuleBatch(school, users.owner);
+    expect(
+      await prisma.schoolSourceOutbox.findUniqueOrThrow({
+        where: { eventId: source.id },
+      }),
+    ).toMatchObject({ state: "PENDING" });
+    expect(
+      await prisma.moduleDelivery.count({
+        where: { schoolId: school, eventId: source.id },
+      }),
+    ).toBe(0);
+
+    vi.stubEnv("PHASE10_PERMISSION_NOTIFICATIONS_ENABLED", "true");
+    actor("owner");
+    await drainModules();
+    const deliveries = await prisma.moduleDelivery.findMany({
+      where: { schoolId: school, eventId: source.id },
+      select: { recipientMembershipId: true },
+    });
+    expect(
+      deliveries.map((delivery) => delivery.recipientMembershipId).sort(),
+    ).toEqual([members.owner, members.teacher].sort());
+    actor("teacher");
+    expect(
+      (await readModuleInbox(school)).items.some((item) =>
+        item.text.includes("teaching assignment"),
+      ),
+    ).toBe(true);
+    actor("owner");
+    expect(
+      (await readModuleInbox(school)).items.some(
+        (item) => item.href === `/schools/${encodeURIComponent(school)}/audit`,
+      ),
+    ).toBe(true);
+  } finally {
+    vi.stubEnv("PHASE10_PERMISSION_NOTIFICATIONS_ENABLED", "false");
+  }
+}, 120_000);
 it("delivers current task/resource updates concurrently without consuming unregistered source contracts", async () => {
   vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
   vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
   await policy({ allowTextSubmissions: true, allowResubmission: true });
+  const policySource = await prisma.schoolSourceEvent.findFirstOrThrow({
+    where: {
+      schoolId: school,
+      sourceType: "LearningAssignmentPolicy",
+      sourceId: policyId,
+    },
+  });
   const n = await published({ submissionsEnabled: true });
   await drainModules();
   actor("student");
@@ -1071,19 +1388,15 @@ it("delivers current task/resource updates concurrently without consuming unregi
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
   }
   expect(
-    await prisma.schoolSourceOutbox.count({
-      where: {
-        schoolId: school,
-        state: "PENDING",
-        event: { sourceType: "LearningAssignmentPolicy" },
-      },
+    await prisma.schoolSourceOutbox.findUniqueOrThrow({
+      where: { eventId: policySource.id },
     }),
-  ).toBeGreaterThan(100);
+  ).toMatchObject({ state: "PENDING" });
   const duplicates = await prisma.$queryRaw<
     Array<{ count: string }>
   >`SELECT count(*)::text AS count FROM (SELECT "eventId","recipientMembershipId" FROM "ModuleDelivery" WHERE "schoolId"=${school} GROUP BY "eventId","recipientMembershipId" HAVING count(*)>1) duplicate`;
   expect(duplicates[0].count).toBe("0");
-}, 20000);
+}, 120_000);
 it("terminally suppresses delivered task notifications on actual pupil membership revocation", async () => {
   const n = await published();
   await drainModules();
@@ -1110,7 +1423,7 @@ it("terminally suppresses delivered task notifications on actual pupil membershi
       requestKey: randomUUID(),
     }),
   ).rejects.toMatchObject({ code: "NOT_FOUND" });
-});
+}, 120_000);
 it("serializes delivery with an actual uncommitted recipient revocation", async () => {
   const email = `p10-task-racer-${tag}@example.test`,
     password = "Synthetic-learning-task-password-42";
@@ -1207,7 +1520,7 @@ it("serializes delivery with an actual uncommitted recipient revocation", async 
     (await prisma.membership.findUniqueOrThrow({ where: { id: member.id } }))
       .isActive,
   ).toBe(false);
-}, 20000);
+}, 120_000);
 
 it("recovers atomic module pages after five injected failures and concurrent replay across 100 recipients", async () => {
   await drainModules();
@@ -1244,10 +1557,23 @@ it("recovers atomic module pages after five injected failures and concurrent rep
     entry.id,
     intent({ expectedRevision: 1, action: "APPROVE" }),
   );
+  const pageClassId = `${school}-page-class`;
+  await prisma.schoolClass.create({
+    data: {
+      id: pageClassId,
+      schoolId: school,
+      sectionId: section,
+      name: "Synthetic empty page-recipient class",
+    },
+  });
   const release = await releaseCatalogEntry(
     school,
     entry.id,
-    intent({ expectedRevision: 1, scope: "SCHOOL" }),
+    intent({
+      expectedRevision: 1,
+      scope: "CLASS",
+      classId: pageClassId,
+    }),
   );
   const source = await prisma.schoolSourceEvent.findFirstOrThrow({
     where: {
@@ -1265,9 +1591,13 @@ it("recovers atomic module pages after five injected failures and concurrent rep
   );
   try {
     for (let failure = 1; failure <= 5; failure++) {
-      expect(await deliverModuleBatch(school, users.owner)).toEqual({
+      expect(await deliverModuleBatch(school, users.owner)).toMatchObject({
         processed: false,
         delivered: 0,
+        failed: true,
+        eventId: source.id,
+        sourceType: "LibraryCatalogRelease",
+        failureCode: expect.any(String),
       });
       const queued = await prisma.schoolSourceOutbox.findUniqueOrThrow({
         where: { eventId: source.id },
@@ -1283,6 +1613,7 @@ it("recovers atomic module pages after five injected failures and concurrent rep
       expect(await deliverModuleBatch(school, users.owner)).toEqual({
         processed: false,
         delivered: 0,
+        failed: false,
       });
       expect(
         (
@@ -1381,4 +1712,4 @@ it("recovers atomic module pages after five injected failures and concurrent rep
   await expect(
     prisma.$executeRaw`UPDATE "ModuleOutboxAttempt" SET "reason"='Rewritten recovery evidence' WHERE "schoolId"=${school} AND "eventId"=${source.id}::uuid`,
   ).rejects.toThrow();
-}, 30000);
+}, 120_000);

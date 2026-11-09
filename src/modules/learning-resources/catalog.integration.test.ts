@@ -1,5 +1,7 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeAll, afterAll, it, expect, vi } from "vitest";
 const ctx = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => ctx.headers }));
@@ -445,9 +447,7 @@ async function readyAsset(expiresAt: string | null = null) {
   return { ...source, assetId: a.id, rightsId: r.id, releaseId: published.id };
 }
 it("enables only independently attested disposable raster fixtures, never external content", async () => {
-  assetStorage = await mkdtemp(
-    "/workspace/phase10-tools-resumed-20261107/library-test-",
-  );
+  assetStorage = await mkdtemp(join(tmpdir(), "myschoolboard-library-test-"));
   vi.stubEnv("PHASE10_LIBRARY_STORAGE_DIR", assetStorage);
   vi.stubEnv("PHASE10_ASSETS_ENABLED", "true");
   vi.stubEnv("PHASE10_RASTER_INSPECTION_ENABLED", "true");

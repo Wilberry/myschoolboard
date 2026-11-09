@@ -10,6 +10,9 @@ const labels: Record<string, string> = {
   LOGOUT_REQUESTED: "Sign-out requested",
   LOGOUT_COMPLETED: "Sign-out completed",
   LOGOUT_FAILED: "Sign-out could not be completed",
+  CREDENTIAL_SET: "Password credential set",
+  CREDENTIAL_CHANGED: "Password changed",
+  CREDENTIAL_REMOVED: "Password credential removed",
 };
 interface Evidence {
   id: string;

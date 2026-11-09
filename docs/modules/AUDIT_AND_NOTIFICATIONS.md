@@ -27,5 +27,27 @@ are described in the [authentication checkpoint](../quality/PHASE10_AUTHENTICATI
 They supersede the historical no-reader statement for their registered sources.
 Unknown authentication failures belong to restricted platform metadata; personal
 account evidence is not a school disclosure capability. Security event/outbox
-capture is implemented; notification delivery and permission/credential-change
-coverage remain open. Whole AUD-REQ-001 and COM-REQ-001 remain partial.
+capture, tested password-change evidence/delivery and membership/scope permission
+audit evidence are implemented. Broader credential coverage, permission
+notification delivery and remaining source contracts are open. Whole AUD-REQ-001
+and COM-REQ-001 remain partial.
+
+## Phase 10 membership and scope permission evidence
+
+`MembershipPermissionEvent` captures actual membership additions/removals and
+role, active-state, identity or tenant changes, plus actual `ScopeGrant`
+additions, changes and revocations. It is an additive append-only ledger:
+there is no history backfill, and no event is created for a no-op update.
+PostgreSQL derives the changed subject and bounded before/after permission
+metadata from the source rows. Because legacy/direct mutation paths do not
+provide a trusted actor contract, actor identity remains explicitly absent.
+The source envelope and durable outbox insert in the same transaction as the
+permission event; any capture failure rolls the mutation back. The existing
+school-owner-only audit reader is the only permission evidence reader.
+
+These are audit source events, not notification-recipient contracts. No
+recipient is inferred from actor or subject, so permission-event outbox rows
+remain pending. School deletion cleanup does not write orphan evidence;
+membership deletions cascaded from account deletion are captured while the
+school still exists. Password-change evidence has a passing integration test;
+remaining source/audience contracts and cumulative P10-08 acceptance remain open.
