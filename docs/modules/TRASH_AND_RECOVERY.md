@@ -22,6 +22,7 @@
 ## Current independent implementation
 
 See [Phase 11 tested scope and policy boundaries](../quality/PHASE11_TRASH_RECOVERY_CHECKPOINT_20261107.md). Never-submitted lesson draft recovery is implemented; protected history is never physically erased, and source-specific Phase 10 adapters remain pending. Platform recovery authorization does not grant academic content access.
+The Project Owner approved D-063: protected lesson/audit history remains retained after expiry and is not physically purged; `PURGE_BLOCKED` remains the disposition. D-064 keeps unsupported lifecycle notification outboxes pending until explicit source-specific audience contracts are approved and tested.
 
 
 ## Independent lifecycle event contract

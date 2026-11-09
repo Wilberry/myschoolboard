@@ -7,7 +7,9 @@ capture a minimal immutable version-1 outbox atomically, without Phase 10 import
 or historical backfill. Forward upgrade preserves retained event history; separate
 fresh bootstrap verifies all 60 migrations. Capture failure rolls back lifecycle
 and source concealment together. Exact trusted origins protect school/platform
-mutations. Protected-history purge and real Phase 10 delivery remain open. See
+mutations. Owner-approved D-063 preserves protected history with `PURGE_BLOCKED`;
+D-064 holds lifecycle/permission deliveries pending explicit audience contracts.
+See
 [outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md).
 
 ## Phase 11 mutation request boundary — 9 November 2026
@@ -19,8 +21,8 @@ and platform routes reject malformed UTF-8 before mutation; integration coverage
 also checks unsupported media types, size/length failures and valid-length
 requests reaching normal authorization. The cumulative local suite passes 207
 Node guards and 423 Vitest tests across 49 files on an attested disposable
-PostgreSQL database. Overall Phase 11 remains partial pending lifecycle
-disposition policy and Phase 10 integration; see the
+PostgreSQL database. Overall Phase 11 remains partial pending Phase 10
+notification integration and cumulative browser acceptance; see the
 [lifecycle outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md)
 for the complete verification record.
 

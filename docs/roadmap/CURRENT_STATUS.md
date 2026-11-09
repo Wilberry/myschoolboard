@@ -9,9 +9,11 @@ tmpfs database applied all 60 migrations with exact checksums; Prisma Client
 generation and synthetic seed passed. Cumulative local verification passed
 207 guards, 423 Vitest tests across 49 files, formatting, lint, TypeScript,
 production build and a zero-vulnerability dependency audit. The native
-Chromium/axe harness was unavailable for a fresh rerun. Protected-history
-disposition and Phase 10 lifecycle-recipient integration remain blockers, so
-Phase 11 remains partial. See the
+Chromium/axe harness was unavailable for a fresh rerun. The owner-approved D-063
+retention policy is to preserve protected history with `PURGE_BLOCKED`; D-064
+holds unsupported lifecycle notifications pending until explicit audience
+contracts are tested. Phase 11 remains partial pending that integration and
+cumulative browser acceptance. See the
 [lifecycle outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md).
 
 
@@ -22,7 +24,8 @@ capture a minimal immutable version-1 outbox atomically, without Phase 10 import
 or historical backfill. Forward upgrade preserves retained event history; separate
 fresh bootstrap verifies all 60 migrations. Capture failure rolls back lifecycle
 and source concealment together. Exact trusted origins protect school/platform
-mutations. Protected-history purge and real Phase 10 delivery remain open. See
+mutations. Protected history is retained by owner-approved policy; Phase 10
+delivery remains held pending explicit audience contracts under D-064. See
 [outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md).
 
 

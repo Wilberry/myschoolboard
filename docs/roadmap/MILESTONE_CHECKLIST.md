@@ -11,8 +11,12 @@
 - [x] Cumulative local tests: 207 Node guards and 423 Vitest tests across 49
   files; formatting, lint, TypeScript, production build and dependency audit
   passed with zero vulnerabilities.
-- [ ] Protected-history disposition and Phase 10 lifecycle delivery/audience
-  contracts remain unresolved; whole Phase 11 is partial.
+- [x] Owner approved D-063: retain protected lesson/audit history after expiry;
+  keep `PURGE_BLOCKED` and do not physically purge.
+- [x] Owner approved D-064: keep unsupported permission and lifecycle outboxes
+  pending until explicit, tested source-specific recipient contracts exist.
+- [ ] Complete Phase 10 lifecycle integration and remaining cumulative browser
+  acceptance; whole Phase 11 remains partial.
 
 
 ## Phase 11 independent event capture — 8 November 2026

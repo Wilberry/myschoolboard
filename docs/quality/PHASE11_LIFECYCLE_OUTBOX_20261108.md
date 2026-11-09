@@ -79,10 +79,12 @@ is preserved. Native displays and databases are separate from Phase 10.
 
 ## Remaining gate
 
-This does not authorize physically erasing protected lesson revision/audit history.
-At platform expiry, explicit `PURGE_BLOCKED` remains visible for authorized policy
-disposition. Full protected-history retention/erasure policy, real Phase 10 delivery
-and integration review remain open. Phase 12 production gates remain separate. The Phase 10 authentication/logout
+The Project Owner approved D-063: protected lesson and audit history remains
+retained after expiry, with `PURGE_BLOCKED` and no physical purge. Under D-064,
+unsupported Phase 10/11 lifecycle and permission outboxes remain pending until
+their source-specific audience/authorization contracts are defined and tested.
+Actual Phase 10 lifecycle delivery and integration review remain open. Phase 12
+production gates remain separate. The Phase 10 authentication/logout
 hardening in `71f2ed9dce7b3b0be3e053dcc06f404a8008a951` is not present on this branch;
 its reconciliation and negative authentication acceptance are explicit integration
 dependencies. Normal successful sign-out is locally verified; Phase 10's injected
@@ -120,7 +122,7 @@ and axe paths were unavailable locally. The seven authenticated Chromium
 workflows above remain evidence from the earlier documented checkpoint, not a
 new run for this request-boundary change.
 
-Protected-history disposition and real Phase 10 lifecycle delivery remain
-unresolved; no protected history was physically purged and no recipient was
-inferred. Whole Phase 11 remains **PARTIAL**. PR #112 remains draft; no merge
-or GitHub Actions were invoked.
+The protected-history disposition policy is now owner-approved; no protected
+history was physically purged. Lifecycle delivery remains intentionally pending
+under D-064, and no recipient was inferred. Whole Phase 11 remains **PARTIAL**.
+PR #112 remains draft; no merge or GitHub Actions were invoked.

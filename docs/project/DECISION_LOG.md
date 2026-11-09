@@ -683,6 +683,18 @@ privacy/browser, print, grading and security gates; authorship is not acceptance
 - Safety defaults: closed sessions are not corrected until a school-specific retrospective correction policy can be configured; no automatic past-enrollment reconstruction; no general pupil/correction GET/export is authorized by this initial mutation-only slice. Use composite school/entry/register keys and database actor/expected-mark/revision triggers in addition to service transactions.
 - Next: implement authorized effective-mark reader and pending correction queue; run disposable PostgreSQL migration/trigger/rollback and CI-equivalent tests. Existing release/security gates remain unchanged. See ADR-014.
 
+## D-063: Preserve protected lesson and audit history after expiry
+
+- Status: **Approved by the Project Owner on 2026-11-09.**
+- Decision: Protected lesson and audit history remains retained after its ordinary trash-retention boundary. Expiry records or preserves `PURGE_BLOCKED`; it never authorizes physical deletion, truncation or history rewriting. A future disposition requires a separate explicit owner-approved policy.
+- Consequence: The existing retention worker continues to preserve protected history. This policy decision does not by itself complete Phase 11 cumulative acceptance.
+
+## D-064: Hold lifecycle and permission notifications pending explicit audiences
+
+- Status: **Approved by the Project Owner on 2026-11-09.**
+- Decision: Membership/scope permission, school/subscription lifecycle and Phase 11 trash lifecycle outboxes remain pending until a source-specific recipient, authorization, inactive-school and revocation contract is defined and tested. Capture actual source events atomically, but do not deliver, mark them complete, broadcast, or infer recipients from actors or subjects.
+- Consequence: No recipient access is added. Existing notification adapters with explicit, tested contracts are unaffected; unresolved source events remain durable and undisclosed.
+
 ## Unresolved decisions
 
 - Exact support-access escalation, enforcement, expiry, and audit mechanism
