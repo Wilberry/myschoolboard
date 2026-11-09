@@ -81,7 +81,7 @@ read-unread/deep-link workflow, and owner-only audit/accessibility/cross-tab sig
 See the adjacent browser-results JSON. These results do not claim persisted BFCache,
 all module failure/recovery paths or the outstanding terminal browser scenarios.
 
-## Remaining P10-07/P10-08 gates
+## Remaining gates recorded at the 8 November baseline
 
 Capture is not delivery acceptance for all 36 sources. Attendance, lessons,
 results/report acknowledgment, financial-account/receipt and operational lifecycle
@@ -100,6 +100,32 @@ and release gates remain separate. No main merge, provider send, deployment,
 database reset, migration rewrite, force push or GitHub Actions run occurred.
 
 Exit gate: verified development slice; **whole Phase 10 remains PARTIAL**.
+
+## Current status after 9 November continuation
+
+The attendance, lesson-note, result/report and financial recipient predicates
+described above are present in the additive academic, report and financial
+notification migrations; their source-specific integration suites are included
+in the passing cumulative run. The separate permission and password credential
+evidence work, with its local verification results, is recorded in the
+[9 November permission audit checkpoint](PHASE10_PERMISSION_AUDIT_20261109.md).
+
+Operational lifecycle and subscription-boundary events are captured as actual
+source events, and current platform operators can inspect the restricted
+operational evidence. Neither source has an approved school-facing recipient
+contract, particularly for inactive schools; the module worker therefore does
+not deliver those outbox rows. Phase 11 lifecycle notification integration is
+also still gated on an explicit source and audience contract. No actor or
+subject is inferred as a recipient. These product/authorization contracts, plus
+the remaining P10-08 browser, accessibility, privacy, failure/recovery and
+cumulative acceptance gates, keep the full phase partial.
+
+The 9 November cumulative Phase 10 run passed 207 Node guards and 515 Vitest
+tests across 57 files; the complete assignment integration suite passed 23/23.
+Exact/fresh 87-migration verification, formatting, lint, typecheck, production
+build and dependency audit passed. Representative integrated-browser checks
+passed, but the repository-native Chromium/axe harness was unavailable locally.
+See the linked permission audit checkpoint for exact evidence and limitations.
 
 ## Subsequent HTTP boundary corrections (9 November 2026; unverified)
 
