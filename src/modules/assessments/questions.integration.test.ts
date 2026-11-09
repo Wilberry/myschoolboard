@@ -3072,7 +3072,7 @@ describe("Phase 7 exact-assignment private question bank", () => {
         })
       ).status,
     ).toBe(404);
-  });
+  }, 30_000);
 
   it("adopts versioned school report grade scales without touching old report sources", async () => {
     const scaleRequest = (

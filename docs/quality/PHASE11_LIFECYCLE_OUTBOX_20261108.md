@@ -90,20 +90,37 @@ authentication-failure coverage is not claimed for this independent baseline.
 No database reset, real-record destruction, migration rewrite, Actions, force push,
 production deployment or main merge occurred. Whole Phase 11 remains **PARTIAL**.
 
-## Subsequent request-boundary hardening (9 November 2026; not yet locally verified)
+## Request-boundary hardening and cumulative verification (9 November 2026)
 
 The school and platform trash mutation endpoints now reject spoofed JSON media
 types and unsupported declared charsets. Both routes use a shared bounded
 UTF-8 JSON reader: a maximum of 4,096 actual bytes, validated declared
 Content-Length when supplied, and a five-second read deadline. The reader
-rejects malformed input without logging private request contents. Regression
-cases cover invalid media types, oversized actual/declaration lengths and
-an ordinary valid declared length that still reaches source authorization.
+rejects malformed UTF-8/JSON without logging private request contents.
+Regression cases cover invalid media types, unsupported charsets, oversized
+actual/declaration lengths, mismatched declared lengths, malformed UTF-8 on
+both school and platform routes, and a valid declared length that still reaches
+ordinary authorization.
 
 The numeric Content-Length expression was corrected in follow-up commit
 `ca94371`; the valid-length regression was added in `4ca3528`.
-These are **new published code changes, not a fresh passing test result**.
-Prior local acceptance evidence above applies only to its documented
-earlier checkpoint. Run the affected integration suite and cumulative
-disposable-PostgreSQL, static and browser gates before acceptance. PR #112
-remains draft; no merge or GitHub Actions were invoked.
+An existing long result-evidence integration case now has a 30-second test
+timeout instead of Vitest's 5-second default; its assertions are unchanged.
+The affected integration file passed 20/20.
+
+On a newly created, nonce-attested, loopback-only PostgreSQL 17 tmpfs database,
+fresh Prisma deploy and all 60 exact applied migration checksums passed.
+Prisma Client generation and synthetic seeding passed. The cumulative local
+suite passed **207 Node guards and 423 Vitest tests across 49 files**.
+Formatting, ESLint, TypeScript, production build and `npm audit
+--audit-level=high` passed; dependency audit reported **zero vulnerabilities**.
+
+The native browser harness was not rerun: its configured Chromium, Playwright
+and axe paths were unavailable locally. The seven authenticated Chromium
+workflows above remain evidence from the earlier documented checkpoint, not a
+new run for this request-boundary change.
+
+Protected-history disposition and real Phase 10 lifecycle delivery remain
+unresolved; no protected history was physically purged and no recipient was
+inferred. Whole Phase 11 remains **PARTIAL**. PR #112 remains draft; no merge
+or GitHub Actions were invoked.

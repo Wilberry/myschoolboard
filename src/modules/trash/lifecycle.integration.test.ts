@@ -340,6 +340,37 @@ it("keeps feature default-off and enforces real tenant and role boundaries", asy
       )
     ).status,
   ).toBe(400);
+  actor("teacher");
+  expect(
+    (
+      await POST(
+        new Request("http://localhost/api/trash", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: new URL(env.BETTER_AUTH_URL).origin,
+          },
+          body: new Uint8Array([0xff]),
+        }),
+        { params: Promise.resolve({ schoolId: school }) },
+      )
+    ).status,
+  ).toBe(400);
+  actor("platform");
+  expect(
+    (
+      await PPOST(
+        new Request("http://localhost/api/platform/trash", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: new URL(env.BETTER_AUTH_URL).origin,
+          },
+          body: new Uint8Array([0xff]),
+        }),
+      )
+    ).status,
+  ).toBe(400);
   expect(
     (
       await PPOST(

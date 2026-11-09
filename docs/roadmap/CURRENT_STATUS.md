@@ -1,5 +1,20 @@
 # Project Status
 
+## Phase 11 request-boundary verification — 9 November 2026
+
+School and platform trash mutations enforce the documented JSON/UTF-8,
+4,096-byte streamed body, matching declared length, and five-second read
+deadline. Malformed UTF-8 regressions pass on both routes. A fresh, nonce-attested
+tmpfs database applied all 60 migrations with exact checksums; Prisma Client
+generation and synthetic seed passed. Cumulative local verification passed
+207 guards, 423 Vitest tests across 49 files, formatting, lint, TypeScript,
+production build and a zero-vulnerability dependency audit. The native
+Chromium/axe harness was unavailable for a fresh rerun. Protected-history
+disposition and Phase 10 lifecycle-recipient integration remain blockers, so
+Phase 11 remains partial. See the
+[lifecycle outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md).
+
+
 ## Phase 11 independent source contract — 8 November 2026
 
 The published draft-trash slice is preserved. New actual lifecycle events now

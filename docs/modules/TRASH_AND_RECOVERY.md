@@ -31,3 +31,12 @@ Actual new lifecycle transitions also capture immutable version-1
 no history is backfilled. School/platform mutations require the exact trusted
 origin. See the [executed independent contract](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md).
 Phase 10 delivery remains a separate integration gate.
+
+## Mutation request boundary
+
+School and platform trash mutations accept only `application/json`, optionally
+with UTF-8 charset. The streamed body is limited to 4,096 bytes; a supplied
+`Content-Length` must be numeric, within that bound and match the actual byte
+count. Reads have a five-second deadline, and malformed UTF-8 or JSON is rejected
+as invalid input. These limits apply before lifecycle mutation; the request body
+is not logged.

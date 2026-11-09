@@ -1,5 +1,20 @@
 # Milestone Checklist
 
+## Phase 11 bounded mutation request bodies — 9 November 2026
+
+- [x] Exact JSON media type and supported UTF-8 charset enforced.
+- [x] Actual body capped at 4,096 bytes; declared lengths validated and matched
+  to streamed bytes; five-second read deadline enforced.
+- [x] Invalid UTF-8 rejected on school and platform mutation endpoints.
+- [x] Fresh 60-migration Prisma deploy and exact checksums; Prisma generation and
+  synthetic seed passed.
+- [x] Cumulative local tests: 207 Node guards and 423 Vitest tests across 49
+  files; formatting, lint, TypeScript, production build and dependency audit
+  passed with zero vulnerabilities.
+- [ ] Protected-history disposition and Phase 10 lifecycle delivery/audience
+  contracts remain unresolved; whole Phase 11 is partial.
+
+
 ## Phase 11 independent event capture — 8 November 2026
 
 - [x] Minimal immutable lifecycle envelope and atomic outbox capture.

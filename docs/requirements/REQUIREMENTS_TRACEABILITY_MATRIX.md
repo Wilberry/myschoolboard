@@ -10,6 +10,20 @@ and source concealment together. Exact trusted origins protect school/platform
 mutations. Protected-history purge and real Phase 10 delivery remain open. See
 [outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md).
 
+## Phase 11 mutation request boundary — 9 November 2026
+
+DEL-REQ-001 mutation endpoints now enforce an exact JSON media type, optional
+UTF-8 charset, a 4,096-byte streamed-body limit, valid and matching declared
+length, a five-second read deadline, and strict UTF-8/JSON parsing. Both school
+and platform routes reject malformed UTF-8 before mutation; integration coverage
+also checks unsupported media types, size/length failures and valid-length
+requests reaching normal authorization. The cumulative local suite passes 207
+Node guards and 423 Vitest tests across 49 files on an attested disposable
+PostgreSQL database. Overall Phase 11 remains partial pending lifecycle
+disposition policy and Phase 10 integration; see the
+[lifecycle outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md)
+for the complete verification record.
+
 
 ## Phase 8 local acceptance — 6 November 2026
 
