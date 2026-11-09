@@ -153,7 +153,7 @@ workflow, revocation-race, mobile/responsive, or cumulative Phase 10/11 browser
 acceptance. Chrome 148 was available and axe-core was served from the local
 installed package; no external browser service or data was used.
 
-The disposable container and private fee evidence directory were created only
+The disposable container and private evidence directory were created only
 for this run and cleaned up after validation. No real records, external
 notifications, GitHub Actions, production deployment, merge or push occurred.
 Phase 11 remains **PARTIAL**; Phase 10/11 outbox delivery still follows D-064.
