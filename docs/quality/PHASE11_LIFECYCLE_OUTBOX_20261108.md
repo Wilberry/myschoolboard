@@ -126,3 +126,34 @@ The protected-history disposition policy is now owner-approved; no protected
 history was physically purged. Lifecycle delivery remains intentionally pending
 under D-064, and no recipient was inferred. Whole Phase 11 remains **PARTIAL**.
 PR #112 remains draft; no merge or GitHub Actions were invoked.
+
+## Retention batch and browser smoke — 10 November 2026
+
+The lifecycle integration file now exercises the actual `expireTrashBatch`
+against an expired synthetic case. The batch moves it to `PURGE_BLOCKED`, then
+an exact rerun processes zero cases. The synthetic LessonNote, revision,
+LessonNoteEvent history and all existing TrashEvents/outbox rows remain; exactly
+one expiry event and source envelope are added. To make the case due without a
+production clock override, the test changes only that synthetic case's expiry
+timestamp while the immutability trigger is disabled and re-enabled in one
+transaction. The focused lifecycle file passed **10/10**.
+
+A fresh nonce-attested PostgreSQL 17 tmpfs database applied all **60 exact
+migrations**. Prisma Client generation, synthetic seed and checksum verification
+passed. The cumulative local run passed **207 Node guards and 424 Vitest tests
+across 49 files**; format, ESLint, TypeScript, production build and
+`npm audit --audit-level=high` passed, with **zero vulnerabilities**.
+
+Authenticated browser smoke used the synthetic seeded school owner and actual
+school-trash UI. The UI showed no unauthorized or synthetic test-case content;
+20 axe WCAG 2.0/2.1 A/AA rules passed with zero violations, keyboard tab
+navigation exposed focus in the accessibility snapshot, and sign-out returned
+to sign-in with lifecycle data concealed. This does not claim full lifecycle
+workflow, revocation-race, mobile/responsive, or cumulative Phase 10/11 browser
+acceptance. Chrome 148 was available and axe-core was served from the local
+installed package; no external browser service or data was used.
+
+The disposable container and private fee evidence directory were created only
+for this run and cleaned up after validation. No real records, external
+notifications, GitHub Actions, production deployment, merge or push occurred.
+Phase 11 remains **PARTIAL**; Phase 10/11 outbox delivery still follows D-064.

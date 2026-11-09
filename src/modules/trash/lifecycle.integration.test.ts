@@ -610,6 +610,72 @@ it("checks exact database-clock 30/90-day boundaries without production clock ov
   expect((await expireTrashBatch(users.platform)).processed).toBe(0);
   await expect(expireTrashBatch(users.teacher)).rejects.toThrow();
 });
+it("runs the bounded retention batch idempotently and retains protected source and audit history", async () => {
+  actor("teacher");
+  const note = await createLessonNote(school, {
+    termId: term,
+    assignmentId: assignment,
+    topic: "Synthetic retention worker source",
+    objectives: "Verify expiry retains protected history",
+    content: "This synthetic draft must remain available as protected history.",
+  });
+  const trashed = await call("teacher", intent("TRASH", { noteId: note.id }));
+  expect(trashed.status).toBe(201);
+  const id = (await trashed.json()).result.id as string;
+  expect(
+    (
+      await call(
+        "owner",
+        intent("REMOVE_SCHOOL", { caseId: id, expectedVersion: 1 }),
+      )
+    ).status,
+  ).toBe(201);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`ALTER TABLE "TrashCase" DISABLE TRIGGER "TrashCase_immutable"`;
+    await tx.$executeRaw`UPDATE "TrashCase" SET "platformExpiresAt"=clock_timestamp()-interval '1 second' WHERE "schoolId"=${school} AND "id"=${id}::uuid`;
+    await tx.$executeRaw`ALTER TABLE "TrashCase" ENABLE TRIGGER "TrashCase_immutable"`;
+  });
+
+  const sourceEventCount = await prisma.lessonNoteEvent.count({
+    where: { noteId: note.id },
+  });
+  const revisionCount = await prisma.lessonNoteRevision.count({
+    where: { noteId: note.id },
+  });
+  const eventCount = await prisma.trashEvent.count({ where: { caseId: id } });
+  const first = await expireTrashBatch(users.platform);
+  expect(first.processed).toBe(1);
+  expect(first.results).toHaveLength(1);
+  expect(first.results[0]).toMatchObject({
+    id,
+    state: "PURGE_BLOCKED",
+    version: 3,
+    replay: false,
+  });
+  expect(await expireTrashBatch(users.platform)).toMatchObject({
+    processed: 0,
+    results: [],
+  });
+  expect(
+    await prisma.trashCase.findUniqueOrThrow({ where: { id } }),
+  ).toMatchObject({ state: "PURGE_BLOCKED", version: 3 });
+  expect(
+    await prisma.lessonNote.findUnique({ where: { id: note.id } }),
+  ).not.toBeNull();
+  expect(
+    await prisma.lessonNoteEvent.count({ where: { noteId: note.id } }),
+  ).toBe(sourceEventCount);
+  expect(
+    await prisma.lessonNoteRevision.count({ where: { noteId: note.id } }),
+  ).toBe(revisionCount);
+  expect(await prisma.trashEvent.count({ where: { caseId: id } })).toBe(
+    eventCount + 1,
+  );
+  expect(await prisma.trashEventOutbox.count({ where: { caseId: id } })).toBe(
+    eventCount + 1,
+  );
+});
 it("captures one immutable minimal envelope per actual lifecycle event without foreign or invented sources", async () => {
   const events = await prisma.trashEvent.findMany({
     where: { schoolId: school },

@@ -1,5 +1,20 @@
 # Milestone Checklist
 
+## Phase 11 retention worker regression — 10 November 2026
+
+- [x] Actual bounded retention batch transitions one expired synthetic case to
+  `PURGE_BLOCKED` and processes no case on exact rerun.
+- [x] Lesson source, revision, and audit history remain present; one immutable
+  lifecycle event and source envelope are added.
+- [x] Focused lifecycle integration: 10/10; cumulative suite: 207 guards and
+  424 Vitest tests across 49 files.
+- [x] Fresh 60-migration bootstrap and exact checksums, Prisma generation,
+  synthetic seed, format, lint, typecheck, production build and zero-vuln audit.
+- [x] Authenticated school-trash browser smoke; 20 axe WCAG A/AA rules pass,
+  visible keyboard focus and sign-out concealment verified.
+- [ ] Full Phase 10/11 source integration and cumulative authenticated-browser
+  acceptance; overall Phase 11 remains partial.
+
 ## Phase 11 bounded mutation request bodies — 9 November 2026
 
 - [x] Exact JSON media type and supported UTF-8 charset enforced.
@@ -27,7 +42,9 @@
 - [x] Failure rollback, exact retry, tenant/forgery/history denial tests.
 - [x] Exact trusted-origin school/platform mutations and safe internal failures.
 - [ ] Real Phase 10 delivery and accepted integration contracts.
-- [ ] Protected-history disposition policy and full Phase 11 acceptance.
+- [x] Protected-history disposition policy approved under D-063; protected
+  lesson/audit history remains retained as `PURGE_BLOCKED`.
+- [ ] Phase 10/11 delivery contracts and cumulative Phase 11 acceptance.
 
 
 ## Phase 11 independent development — 7 November 2026

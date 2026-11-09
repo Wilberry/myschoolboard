@@ -4,7 +4,11 @@
 
 - School Trash stores deleted items for 30 days.
 - Restore is allowed only when the user has relevant scope authority.
-- School Super Admin may permanently delete items from school Trash.
+- The general permanent-delete policy applies only to eligible, non-protected
+  items under an explicit purge contract. The current Phase 11 slice supports
+  never-submitted lesson drafts and does not physically delete them; a School
+  Super Admin's removal from school custody transfers the case to Platform
+  Trash.
 - Teachers cannot permanently delete from Trash.
 
 ## Platform-level retention
@@ -17,7 +21,13 @@
 
 - Recovery operations must be auditable.
 - Recovery must preserve tenant ownership and record lineage.
-- Expired objects must be purged through idempotent retention jobs.
+- Eligible expired objects must be processed by idempotent retention jobs.
+- Protected lesson revisions and lifecycle/audit history are retained after
+  expiry. Under owner-approved D-063, these records transition to
+  `PURGE_BLOCKED`; expiry does not physically delete, truncate or rewrite them.
+- This Phase 11 slice manages never-submitted lesson drafts whose immutable
+  lifecycle history is retained. It does not claim physical purge for those
+  protected sources or implement a generic purge of other object types.
 
 ## Current independent implementation
 

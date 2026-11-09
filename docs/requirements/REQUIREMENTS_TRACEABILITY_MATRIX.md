@@ -1,5 +1,17 @@
 # Requirements Traceability Matrix
 
+## DEL-REQ-001 retention batch verification — 10 November 2026
+
+The actual bounded retention worker was exercised against an expired synthetic
+case on a nonce-attested PostgreSQL 17 tmpfs database. One run moved the case to
+`PURGE_BLOCKED`; an exact second run processed zero cases. Lesson content,
+revision and audit history remained intact, and lifecycle event/outbox evidence
+was captured once. Cumulative local checks passed 207 guards, 424 Vitest tests
+across 49 files, exact/fresh 60-migration verification, Prisma generation,
+synthetic seed, format, lint, typecheck, build and a zero-vulnerability audit.
+A scoped authenticated browser smoke and axe subset also passed; full
+Phase 10/11 integration and browser acceptance remain open.
+
 ## Phase 11 independent source contract — 8 November 2026
 
 The published draft-trash slice is preserved. New actual lifecycle events now
@@ -560,4 +572,4 @@ The matrix below links requirements to the canonical domains and expected roadma
 
 ### DEL-REQ-001 independent Phase 11 slice — 7 November 2026
 
-Implemented/locally verified: 30-day school trash, 90-day platform custody, current scoped restoration, holds and immutable lifecycle evidence for never-submitted lesson drafts only. Full requirement remains PARTIAL: physical purge of protected history and real Phase 10 adapters/notifications are outstanding. Evidence: [Phase 11 checkpoint](../quality/PHASE11_TRASH_RECOVERY_CHECKPOINT_20261107.md).
+Implemented/locally verified: 30-day school trash, 90-day platform custody, current scoped restoration, holds and immutable lifecycle evidence for never-submitted lesson drafts only. Under D-063, protected lesson/audit history is retained in `PURGE_BLOCKED`; this is not physical purge. Unsupported Phase 10/11 deliveries remain pending under D-064. Full requirement remains PARTIAL pending cumulative integration and browser acceptance. Evidence: [Phase 11 checkpoint](../quality/PHASE11_TRASH_RECOVERY_CHECKPOINT_20261107.md) and [lifecycle outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md).

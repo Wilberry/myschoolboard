@@ -1,5 +1,27 @@
 # Project Status
 
+## Phase 11 idempotent retention batch — 10 November 2026
+
+Added a disposable-database integration case that runs the actual bounded
+`expireTrashBatch` for an expired synthetic lifecycle case. The first run moves
+the case to `PURGE_BLOCKED`; a repeat processes zero cases. Assertions verify
+that the lesson source, revisions and audit events remain, with one additional
+immutable TrashEvent and outbox envelope. The test only advances a synthetic
+case's expiry timestamp after disabling the immutable-case trigger inside a
+transaction and re-enables it before commit.
+
+On a new nonce-attested PostgreSQL 17 tmpfs database, all 60 migrations
+bootstrapped with exact checksums; Prisma Client generation and synthetic seed
+passed. The focused lifecycle integration suite passed 10/10. Cumulative local
+verification passed 207 Node guards and 424 Vitest tests across 49 files;
+formatting, ESLint, TypeScript, production build and dependency audit passed
+with zero vulnerabilities. Authenticated browser smoke reached the seeded
+school-trash page; axe reported zero violations across 20 WCAG 2.0/2.1 A/AA
+rules, keyboard tab focus was visible in the accessibility snapshot, and
+sign-out returned to sign-in while concealing lifecycle data. This is a scoped
+smoke check, not full Phase 11 browser acceptance. Delivery integration remains
+held under D-064. Whole Phase 11 remains **PARTIAL**.
+
 ## Phase 11 request-boundary verification — 9 November 2026
 
 School and platform trash mutations enforce the documented JSON/UTF-8,
