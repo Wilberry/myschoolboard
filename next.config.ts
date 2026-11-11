@@ -35,6 +35,10 @@ const nextConfig: NextConfig = {
         "/schools/:schoolId/notices",
         "/schools/:schoolId/notices/:path*",
         "/schools/:schoolId/notices.segments/:path*",
+        "/schools/:schoolId/trash",
+        "/schools/:schoolId/trash.segments/:path*",
+        "/platform/trash",
+        "/platform/trash.segments/:path*",
       ].map((source) => ({ source, headers: privateSchoolRouteHeaders })),
       {
         source: "/schools/:schoolId/finance",

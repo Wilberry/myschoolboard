@@ -48,6 +48,7 @@ test("rejects wrong/missing DB target, unsafe libpq options and weak attestation
     { PHASE10_PERMISSION_NOTIFICATIONS_ENABLED: "true" },
     { PHASE10_ASSETS_ENABLED: "true" },
     { PHASE10_RASTER_INSPECTION_ENABLED: "true" },
+    { PHASE11_TRASH_ENABLED: "true" },
     { PHASE9_ACCOUNT_RELEASE_ENABLED: "true" },
     { PHASE9_RECEIPT_ENABLED: "true" },
     { PHASE9_EVIDENCE_UPLOAD_ENABLED: "true" },

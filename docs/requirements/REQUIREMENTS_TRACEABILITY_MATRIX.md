@@ -1,5 +1,19 @@
 # Requirements Traceability Matrix
 
+## Combined Phase 10/11 integration status — 11 November 2026
+
+On isolated `integration/phase10-11-d064`, both branches' schema, migration
+history, and APIs are reconciled for local acceptance. DEL-REQ-001's independent
+trash source/outbox is not yet a Phase 10 delivery adapter. D-064 requires a
+source-specific recipient, authorization, inactive-school, and revocation
+contract; until that contract exists, preserve each actual immutable lifecycle
+event in `TrashEventOutbox` without delivery or fabricated status/recipient.
+Fresh 89-migration bootstrap and exact checksums, the 87-to-89 forward upgrade,
+and the focused lifecycle integration suite (12/12) pass. Formatting, ESLint,
+TypeScript and a limited authenticated browser smoke pass. Full cumulative
+Node/Vitest, build, audit, accessibility and lifecycle-browser acceptance remain
+open; neither phase is thereby accepted.
+
 ## Phase 10 membership/scope permission audit — 9 November 2026
 
 Actual Membership and ScopeGrant changes now append immutable, minimal school
@@ -644,7 +658,7 @@ The matrix below links requirements to the canonical domains and expected roadma
 | COM-REQ-001 | Communication | School admin, Teacher, Parent | Notice board and class announcements | Notice, Announcement | Communication UI | T-COM-001 | Phase 10 | Partial: P10-01–03 implemented with authenticated browser evidence; full P10-07/08 and integration acceptance outstanding |
 | LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: P10-04–06 catalog, approved private assets and learning work implemented/tested; full cumulative acceptance outstanding |
 | SEC-REQ-001 | Security | All roles | Security and session controls | UserSession, AuditEvent | Auth and security | T-SEC-001 | Phase 1 | Specified |
-| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashRecord | Recovery screens | T-DEL-001 | Phase 11 | Specified |
+| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: never-submitted lesson draft lifecycle slice implemented; D-063 protected-history retention and D-064 notification audience limits apply; full cumulative and integrated acceptance remain open |
 | AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: notice/class and learning/resource inboxes, registered audit inspection and transactional source capture; remaining source/security adapters and P10-08 outstanding |
 | SUB-REQ-001 | Subscription management | Platform Super Admin | Plans and entitlements | Subscription, Plan | Platform admin | T-SUB-001 | Phase 3 | Specified |
 | OPS-REQ-001 | Engineering operations | Engineering team | CI, migrations, monitoring | BuildConfig, Migration | DevOps and repos | T-OPS-001 | Phase 1 | Specified |

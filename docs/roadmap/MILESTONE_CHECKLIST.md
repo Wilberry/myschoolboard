@@ -1,5 +1,26 @@
 # Milestone Checklist
 
+## Controlled Phase 10–11 integration — 11 November 2026
+
+- [x] Created an isolated integration branch from Phase 10; Phase 11 reconciled
+  without merging either feature branch into `main`.
+- [x] Preserved both Phase 10 capabilities and Phase 11 lifecycle APIs/schema;
+  integrated migration inventory is 89 (87 + 2).
+- [x] Kept lifecycle notifications capture-only under D-064; no audience,
+  delivery, actor/subject inference, or external send was added.
+- [x] Fresh nonce-attested PostgreSQL 17 bootstrap and all 89 exact integrated
+  migration checksums passed.
+- [x] Phase 10's 87-to-89 forward upgrade preserved synthetic User, School and
+  Membership counts; lifecycle integration passed 12/12 including the
+  concurrent restore/custody-removal and D-064 delivery-isolation regressions.
+- [x] Integrated format, ESLint and TypeScript passed; authenticated browser
+  smoke verified the trash route and fail-closed unaffiliated access.
+- [ ] Fresh combined-database migration/checksum, cross-phase outbox isolation,
+  full cumulative tests, production build, dependency audit, and lifecycle
+  accessibility/browser acceptance. (Fresh/checksum and focused lifecycle
+  portions are now complete; cross-phase isolation remains part of the full
+  cumulative suite.)
+
 ## Phase 10 permission-change evidence — 9 November 2026
 
 - [x] Actual membership role/status/identity and ScopeGrant changes captured

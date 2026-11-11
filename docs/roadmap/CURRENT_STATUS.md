@@ -1,5 +1,27 @@
 # Project Status
 
+## Controlled Phase 10–11 integration — 11 November 2026
+
+The isolated branch `integration/phase10-11-d064` reconciles the separate
+Phase 10 and Phase 11 development histories without merging either to `main`.
+The combined migration inventory is 89 (87 Phase 10 plus the two additive
+Phase 11 migrations); published migration files remain unchanged. Phase 11
+lesson-draft trash, immutable `TrashEvent` and `TrashEventOutbox` are present
+beside Phase 10's typed source-event/delivery architecture. Under D-064 no
+audience resolver is registered for trash events, so the lifecycle outbox
+remains capture-only and undisclosed; no actor/subject recipient is inferred.
+The branch is not accepted until schema validation, fresh migration/checksum
+verification, notification-isolation integration tests and relevant local
+regressions pass. PRs #111 and #112 remain draft.
+
+The focused lifecycle suite now passes 12/12 on a fresh nonce-attested 89
+migration database; the 87-to-89 forward upgrade preserved synthetic identity
+and membership counts. Integrated formatting, ESLint and TypeScript also pass.
+A browser-tool smoke verified sign-in/out, the school trash page, and concealed
+access for signed-out/unaffiliated synthetic users. Full cumulative tests,
+production build, dependency audit and lifecycle/accessibility browser workflows
+remain pending; see the [controlled integration checkpoint](../quality/PHASE10_11_CONTROLLED_INTEGRATION_20261111.md).
+
 ## Phase 10 permission-change evidence — 9 November 2026
 
 P10-07 now has an additive immutable Membership/ScopeGrant audit adapter,
