@@ -45,15 +45,16 @@ const base = identity
 if (!identity) assert.equal(process.env.BETTER_AUTH_URL, base);
 const root = `/api/schools/${f.school}/trash`;
 const require = createRequire(import.meta.url);
-const {
-  chromium,
-} = require("/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core");
+const { chromium } = require(
+  process.env.PLAYWRIGHT_MODULE ??
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core",
+);
 const axe = await readFile(
-  "/workspace/phase8-tools/node_modules/axe-core/axe.min.js",
+  process.env.AXE_SCRIPT ?? require.resolve("axe-core/axe.min.js"),
   "utf8",
 );
 const browser = await chromium.launch({
-  executablePath: "/usr/bin/chromium",
+  executablePath: process.env.CHROME_EXECUTABLE ?? "/usr/bin/chromium",
   headless: true,
   args: ["--no-sandbox"],
 });
@@ -70,7 +71,7 @@ async function actor(name, native = false) {
     assert.ok(process.env.DISPLAY);
     const profile = await mkdtemp("/tmp/phase11-native-");
     const child = spawn(
-      "/usr/bin/chromium",
+      process.env.CHROME_EXECUTABLE ?? "/usr/bin/chromium",
       [
         "--no-sandbox",
         "--no-first-run",

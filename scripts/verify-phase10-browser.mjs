@@ -47,7 +47,7 @@ assert.equal(identity.port, 3001);
 assert.ok(process.env.DISPLAY);
 const profile = await mkdtemp("/tmp/phase10-chromium-");
 const child = spawn(
-  "/usr/bin/chromium",
+  process.env.CHROME_EXECUTABLE ?? "/usr/bin/chromium",
   [
     "--no-sandbox",
     "--no-first-run",
