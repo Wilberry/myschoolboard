@@ -437,6 +437,52 @@ it("trashes once under concurrent exact retries, conceals source and freezes rev
   ).rejects.toThrow();
   expect(await prisma.trashEvent.count({ where: { caseId } })).toBe(1);
 });
+it("serializes concurrent restore and school-custody removal at one expected version", async () => {
+  actor("teacher");
+  const note = await createLessonNote(school, {
+    termId: term,
+    assignmentId: assignment,
+    topic: "Synthetic concurrent lifecycle mutation",
+    objectives: "One competing transition must win",
+    content: "Protected source content remains retained.",
+  });
+  const trashed = await call("teacher", intent("TRASH", { noteId: note.id }));
+  expect(trashed.status).toBe(201);
+  const id = (await trashed.json()).result.id as string;
+  const outcomes = await Promise.all(
+    (["RESTORE", "REMOVE_SCHOOL"] as const).map((action) =>
+      call("owner", intent(action, { caseId: id, expectedVersion: 1 })),
+    ),
+  );
+  const statuses = outcomes.map((response) => response.status);
+  expect(statuses.filter((status) => status === 201)).toHaveLength(1);
+  expect(
+    statuses.filter((status) => status === 404 || status === 409),
+  ).toHaveLength(1);
+
+  const winner = outcomes.findIndex((response) => response.status === 201);
+  const winningAction = winner === 0 ? "RESTORE" : "REMOVE_SCHOOL";
+  expect(
+    await prisma.trashCase.findUniqueOrThrow({ where: { id } }),
+  ).toMatchObject({
+    state: winningAction === "RESTORE" ? "RESTORED" : "PLATFORM",
+    version: 2,
+  });
+  expect(
+    (
+      await prisma.trashEvent.findMany({
+        where: { caseId: id },
+        orderBy: { version: "asc" },
+      })
+    ).map((event) => event.action),
+  ).toEqual(["TRASH", winningAction]);
+  expect(await prisma.trashEventOutbox.count({ where: { caseId: id } })).toBe(
+    2,
+  );
+  expect(
+    await prisma.lessonNote.findUnique({ where: { id: note.id } }),
+  ).not.toBeNull();
+});
 it("preserves content and tenant lineage on scoped restoration; rejects stale keys and other teachers", async () => {
   expect(
     (await call("other", intent("RESTORE", { caseId, expectedVersion: 1 })))

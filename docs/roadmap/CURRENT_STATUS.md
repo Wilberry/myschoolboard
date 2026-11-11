@@ -1,5 +1,21 @@
 # Project Status
 
+## Phase 11 concurrent lifecycle mutations — 11 November 2026
+
+Added an actual PostgreSQL race between an authorized owner `RESTORE` and
+`REMOVE_SCHOOL` against one case version. Exactly one mutation is accepted; the
+other is denied or conflicts, and the final version, immutable event/outbox
+count, and retained lesson source are asserted. A fresh tmpfs PostgreSQL 17
+container deployed and checksum-verified all 60 migrations; Prisma Client
+generation passed and the focused lifecycle integration suite passed 11/11.
+The first setup attempt intentionally failed closed because its verification
+marker made the Prisma bootstrap schema non-empty; the named container was
+removed and a new empty container completed the corrected run. This focused
+test did not rerun cumulative browser, static, build, or audit acceptance.
+The native browser tooling paths are unavailable here. DEL-REQ-001 and Phase 11
+remain partial pending cumulative integration and browser acceptance; D-063 and
+D-064 boundaries are unchanged. See the [lifecycle outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md).
+
 ## Phase 11 idempotent retention batch — 10 November 2026
 
 Added a disposable-database integration case that runs the actual bounded

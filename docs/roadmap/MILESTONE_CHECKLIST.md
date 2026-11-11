@@ -1,5 +1,16 @@
 # Milestone Checklist
 
+## Phase 11 concurrent mutation race — 11 November 2026
+
+- [x] Actual synthetic PostgreSQL race between owner restore and removal at the
+  same expected lifecycle version; exactly one transition wins.
+- [x] Asserted final case version/state, immutable event/outbox parity, and
+  continued presence of protected lesson source.
+- [x] Fresh tmpfs bootstrap and exact checksums for 60 migrations; Prisma Client
+  generation and focused lifecycle suite passed (11/11).
+- [ ] Full Phase 10/11 integration and authenticated-browser acceptance; Phase
+  11 remains partial.
+
 ## Phase 11 retention worker regression — 10 November 2026
 
 - [x] Actual bounded retention batch transitions one expired synthetic case to

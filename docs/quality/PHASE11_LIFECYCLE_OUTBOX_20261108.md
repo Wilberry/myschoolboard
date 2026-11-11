@@ -127,6 +127,40 @@ history was physically purged. Lifecycle delivery remains intentionally pending
 under D-064, and no recipient was inferred. Whole Phase 11 remains **PARTIAL**.
 PR #112 remains draft; no merge or GitHub Actions were invoked.
 
+## Conflicting lifecycle mutation race — 11 November 2026
+
+**Phase/milestone:** Phase 11 — DEL-REQ-001 concurrent lifecycle mutations.
+
+Added a synthetic PostgreSQL integration case that races an authorized School
+Super Admin's `RESTORE` against `REMOVE_SCHOOL` for the same case version. The
+test requires exactly one transition to succeed, the loser to be denied or
+reported as a version conflict, one resulting state/version, and exactly one
+event/outbox envelope per committed transition. It also confirms the protected
+lesson source remains present. No authorization rule or lifecycle behavior was
+changed, and no migration was added.
+
+**Validation:** A newly created PostgreSQL 17 tmpfs container was verified as
+mountless and loopback-bound to `127.0.0.1:5434`. Prisma Client generation and
+fresh deployment of all **60 migrations** passed; exact applied checksums passed
+for all 60. The focused lifecycle integration suite passed **11/11**. An initial
+setup attempt created the verification marker before Prisma's fresh-schema
+bootstrap and correctly failed with P3005; that disposable container was removed,
+and the final run bootstrapped a new empty database before adding the marker and
+passed. The focused run did not rerun the full cumulative, browser, format, lint,
+type-check, build, or audit suites. Native Chromium, Playwright and axe paths
+were unavailable in this environment, so earlier browser results are not
+re-attributed to this new regression.
+
+**Authorization/security:** Both competing requests use the documented active
+school-owner role and the same expected version; no privilege or tenant scope
+was broadened. D-063 protected history remains intact. D-064 lifecycle events
+remain pending; no recipient or delivery was introduced.
+
+**Remaining work:** Complete cumulative Phase 10/11 integration and authenticated
+browser acceptance. No shared or production database, real notification,
+GitHub Actions, merge or push was used. Exit gate: concurrent-mutation regression
+**PASS**; overall DEL-REQ-001 and Phase 11 remain **PARTIAL**.
+
 ## Retention batch and browser smoke — 10 November 2026
 
 The lifecycle integration file now exercises the actual `expireTrashBatch`

@@ -12,6 +12,17 @@ synthetic seed, format, lint, typecheck, build and a zero-vulnerability audit.
 A scoped authenticated browser smoke and axe subset also passed; full
 Phase 10/11 integration and browser acceptance remain open.
 
+## DEL-REQ-001 concurrent lifecycle mutations — 11 November 2026
+
+A synthetic PostgreSQL race between an authorized owner `RESTORE` and
+`REMOVE_SCHOOL` at the same expected version permits exactly one transition,
+asserts one final version/state and matching immutable event/outbox evidence, and
+confirms the protected lesson remains present. Fresh tmpfs deployment and exact
+checksums for all 60 migrations, Prisma Client generation, and the focused
+lifecycle suite (11/11) passed. This verifies a concurrency slice only; DEL-REQ-001
+and Phase 11 remain partial pending cumulative integration and browser acceptance.
+See the [lifecycle outbox checkpoint](../quality/PHASE11_LIFECYCLE_OUTBOX_20261108.md).
+
 ## Phase 11 independent source contract — 8 November 2026
 
 The published draft-trash slice is preserved. New actual lifecycle events now
