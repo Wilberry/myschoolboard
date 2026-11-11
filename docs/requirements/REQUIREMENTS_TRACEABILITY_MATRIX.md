@@ -14,6 +14,18 @@ TypeScript and a limited authenticated browser smoke pass. Full cumulative
 Node/Vitest, build, audit, accessibility and lifecycle-browser acceptance remain
 open; neither phase is thereby accepted.
 
+## DEL-REQ-001 concurrent lifecycle mutations — 11 November 2026
+
+A synthetic PostgreSQL race between an authorized owner `RESTORE` and
+`REMOVE_SCHOOL` at the same expected version permits exactly one transition,
+asserts one final version/state and matching immutable event/outbox evidence, and
+confirms the protected lesson remains present. In the integrated suite, fresh
+tmpfs deployment and exact checksums for all 89 migrations, Prisma Client
+generation and lifecycle tests (12/12, including this race and D-064 worker
+isolation) passed. This verifies a concurrency slice only; DEL-REQ-001 and Phase
+11 remain partial pending cumulative integration and browser acceptance. See
+the [controlled integration checkpoint](../quality/PHASE10_11_CONTROLLED_INTEGRATION_20261111.md).
+
 ## Phase 10 membership/scope permission audit — 9 November 2026
 
 Actual Membership and ScopeGrant changes now append immutable, minimal school
