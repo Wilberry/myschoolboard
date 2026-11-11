@@ -1425,16 +1425,19 @@ it("terminally suppresses delivered task notifications on actual pupil membershi
   ).rejects.toMatchObject({ code: "NOT_FOUND" });
 }, 120_000);
 it("serializes delivery with an actual uncommitted recipient revocation", async () => {
-  const email = `p10-task-racer-${tag}@example.test`,
-    password = "Synthetic-learning-task-password-42";
+  const email = `p10-task-racer-${tag}@example.test`;
   const registered = await auth.api.signUpEmail({
-    body: { email, password, name: "Synthetic revocation race pupil" },
+    body: {
+      email,
+      password: "Synthetic-learning-task-password-42",
+      name: "Synthetic revocation race pupil",
+    },
   });
   users.racer = registered.user.id;
   const member = await prisma.membership.create({
     data: { schoolId: school, userId: users.racer, role: "STUDENT" },
   });
-  const child = await prisma.studentRecord.create({
+  const raceStudent = await prisma.studentRecord.create({
     data: {
       schoolId: school,
       admissionNumber: `${tag}-race`,
@@ -1446,18 +1449,22 @@ it("serializes delivery with an actual uncommitted recipient revocation", async 
   await prisma.studentEnrollment.create({
     data: {
       schoolId: school,
-      studentId: child.id,
+      studentId: raceStudent.id,
       classId: room,
       sessionId: session,
     },
   });
   actor("admin");
   await attestStudentAccount(school, {
-    studentId: child.id,
+    studentId: raceStudent.id,
     studentMembershipId: member.id,
     identityVerified: true,
     reason: "Independent synthetic race pupil identity",
   });
+  const memberId = member.id;
+  await policy();
+  vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+  vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
   const n = await published();
   let unlock!: () => void,
     locked!: () => void,
@@ -1476,7 +1483,7 @@ it("serializes delivery with an actual uncommitted recipient revocation", async 
         >`SELECT pg_backend_pid() AS pid`
       )[0].pid;
       await tx.membership.update({
-        where: { id: member.id },
+        where: { id: memberId },
         data: { isActive: false },
       });
       locked();
@@ -1493,7 +1500,7 @@ it("serializes delivery with an actual uncommitted recipient revocation", async 
   const worker = drainModules();
   let observed = false;
   try {
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 50; i++) {
       observed = (
         await prisma.$queryRaw<
           Array<{ blocked: boolean }>
@@ -1511,13 +1518,13 @@ it("serializes delivery with an actual uncommitted recipient revocation", async 
     await prisma.moduleDelivery.count({
       where: {
         schoolId: school,
-        recipientMembershipId: member.id,
+        recipientMembershipId: memberId,
         event: { sourceId: n.releaseId },
       },
     }),
   ).toBe(0);
   expect(
-    (await prisma.membership.findUniqueOrThrow({ where: { id: member.id } }))
+    (await prisma.membership.findUniqueOrThrow({ where: { id: memberId } }))
       .isActive,
   ).toBe(false);
 }, 120_000);
