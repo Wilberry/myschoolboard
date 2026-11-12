@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, mkdtemp, writeFile } from "node:fs/promises";
+import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
@@ -841,6 +841,10 @@ try {
     "/tmp/phase10-browser-result.json";
   await writeFile(path, JSON.stringify(report, null, 2), { mode: 0o600 });
   await browser?.close();
-  child.kill("SIGTERM");
+  if (child.exitCode === null && child.signalCode === null) {
+    child.kill("SIGTERM");
+    await new Promise((resolve) => child.once("exit", resolve));
+  }
+  await rm(profile, { recursive: true });
   if (failure) process.exitCode = 1;
 }
