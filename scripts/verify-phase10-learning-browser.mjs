@@ -606,7 +606,7 @@ try {
           outcome: failure ? "FAIL" : "PASS",
           limitations: [
             "No persisted BFCache assertion",
-            "Terminal identity/enrollment revocation and approved asset intersection remain separate acceptance work",
+            "Terminal enrollment revocation and approved asset-rights intersection remain separate acceptance work",
           ],
         },
         null,

@@ -64,14 +64,25 @@ withdrawal denying both task and submission access. See the adjacent results JSO
 The harness waits for nested private forms and respects actual auth rate limits.
 No assertion of persisted BFCache or physical print revocation is made.
 
+On 12 November, a fresh guarded PostgreSQL 17/89-migration production-browser
+run added `P10-TASK-BR-06`: after a second synthetic released task is visible,
+the school owner terminally revokes the exact student-account link and the same
+student session loses both task and submitted-work API access; reloading the
+already-open page renders no task heading or content. Chrome 148.0.7778.96,
+local axe, and the fresh nonce-attested disposable database were used. This
+raises the focused learning browser evidence to 6/6 at integration source
+`85a05d8885db1d4244adb819df74236354b069e6`; it does not cover enrollment
+termination or asset-rights intersection.
+
 ## Remaining acceptance and integration work
 
 P10-07 source adapters and authorized audit inspection remain outstanding, including
-task/library events. P10-08 must add terminal task identity/enrollment/authority
-revocation, delayed task/submission response, sign-out and print scenarios, broad
-pagination/concurrency/load/recovery evidence and cumulative integration review.
-No Phase 11 workflow is assumed integrated. Raw student file ingestion is disabled;
-approved task-image references are the implemented optional attachment path.
+task/library events. The focused browser run verifies terminal identity revocation
+but P10-08 still needs enrollment/authority revocation, delayed task/submission
+response, sign-out and print scenarios, broad pagination/concurrency/load/recovery
+evidence and cumulative integration review. No Phase 11 workflow is assumed
+integrated. Raw student file ingestion is disabled; approved task-image references
+are the implemented optional attachment path.
 Production storage/scanner/retention decisions remain separate release gates.
 The standard Prisma binary CLI and GitHub API have previously returned proxy 403;
 WASM schema/client verification and Git transport are separate evidence.
