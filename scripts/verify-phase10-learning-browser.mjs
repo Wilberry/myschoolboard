@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile, mkdtemp, writeFile } from "node:fs/promises";
+import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
+import { verifyPhase9DatabaseIdentity } from "./verify-phase9-disposable.mjs";
+verifyPhase9DatabaseIdentity(process.env);
 const require = createRequire(import.meta.url);
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ??
@@ -15,25 +17,21 @@ assert.equal(identity.phase, "phase10");
 assert.equal(identity.root, process.cwd());
 assert.equal(identity.port, 3001);
 const docker = (args) =>
-  execFileSync("docker", ["--host=unix:///var/run/docker.sock", ...args], {
+  execFileSync("docker", args, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
 const physical = JSON.parse(docker(["inspect", identity.id]))[0];
-assert.equal(physical.Config.Labels["codex.task"], "phase10");
+assert.equal(
+  physical.Config.Labels["msb.task"],
+  "phase10-learning-browser-disposable",
+);
+assert.equal(physical.Config.Image, "postgres:17-alpine");
 assert.deepEqual(physical.Mounts, []);
 assert.ok(physical.HostConfig.Tmpfs["/var/lib/postgresql/data"]);
 assert.ok(physical.State.Running);
-assert.equal(
-  JSON.parse(docker(["inspect", identity.runner]))[0].HostConfig.NetworkMode,
-  "container:" + identity.id,
-);
-docker([
-  "exec",
-  identity.runner,
-  "node",
-  "scripts/verify-phase9-disposable.mjs",
-  "--preflight",
+assert.deepEqual(physical.HostConfig.PortBindings["5432/tcp"], [
+  { HostIp: "127.0.0.1", HostPort: "5434" },
 ]);
 assert.match(
   process.env.PHASE10_BROWSER_FIXTURE_FILE ?? "",
@@ -43,13 +41,22 @@ const f = JSON.parse(
   await readFile(process.env.PHASE10_BROWSER_FIXTURE_FILE, "utf8"),
 );
 assert.match(f.school, /^p10-tasks-/);
+assert.ok(f.studentAccountLinkId);
+const sourceSha = execFileSync("git", ["rev-parse", "HEAD"], {
+  encoding: "utf8",
+}).trim();
+assert.equal(process.env.PHASE10_BROWSER_SOURCE_SHA, sourceSha);
+assert.equal(
+  execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim(),
+  "",
+);
 assert.ok(process.env.DISPLAY);
 const base = "http://localhost:3001",
   root = `/api/schools/${f.school}`,
   url = `${base}/schools/${f.school}/learning-assignments`;
 const profile = await mkdtemp("/tmp/phase10-learning-chromium-");
 const child = spawn(
-  "/usr/bin/chromium",
+  process.env.CHROME_EXECUTABLE ?? "/usr/bin/google-chrome",
   [
     "--no-sandbox",
     "--no-first-run",
@@ -58,11 +65,12 @@ const child = spawn(
     `--user-data-dir=${profile}`,
     "about:blank",
   ],
-  { stdio: "ignore" },
+  { detached: true, stdio: "ignore" },
 );
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 let browser, failure;
+let browserVersion;
 async function check(name, fn) {
   await fn();
   results.push({ name, outcome: "PASS" });
@@ -181,6 +189,7 @@ try {
   browser = await chromium.connectOverCDP("http://127.0.0.1:" + port, {
     noDefaults: true,
   });
+  browserVersion = await browser.version();
   const owner = await actor("owner"),
     teacher = await actor("teacher"),
     reviewer = await actor("reviewer"),
@@ -458,6 +467,70 @@ try {
       );
     },
   );
+  await check(
+    "P10-TASK-BR-06 terminal student identity revocation denies current learning access",
+    async () => {
+      const revokedTaskTitle =
+        "Synthetic revoked identity task " + randomUUID();
+      await open(teacher);
+      const createFormName = await teacher.page
+        .getByRole("form", { name: /^Create learning assignment:/ })
+        .first()
+        .getAttribute("aria-label");
+      assert.ok(createFormName);
+      const secondTask = (
+        await form(teacher, createFormName, {
+          title: revokedTaskTitle,
+          body: "Synthetic content for terminal identity revocation",
+          dueAt: new Date(Date.now() + 3600000).toISOString().slice(0, -1),
+          submissionsEnabled: "true",
+        })
+      ).id;
+      const article = `Managed learning assignment ${secondTask}`;
+      await form(teacher, "Submit learning assignment for review", {}, article);
+      await form(reviewer, "Approve learning assignment revision", {}, article);
+      const secondRelease = (
+        await form(teacher, "Release reviewed learning assignment", {}, article)
+      ).id;
+      await open(student, url + "?releaseId=" + secondRelease);
+      await student.page
+        .getByRole("heading", { name: revokedTaskTitle, exact: true })
+        .waitFor();
+      assert.equal(
+        (
+          await api(
+            student,
+            `/my-learning-assignments?releaseId=${secondRelease}`,
+          )
+        ).status(),
+        200,
+      );
+
+      const revocation = await api(
+        owner,
+        `/student-links/${encodeURIComponent(f.studentAccountLinkId)}/revoke`,
+        { reason: "Synthetic terminal learning identity revocation" },
+      );
+      assert.equal(revocation.status(), 201);
+      for (const path of [
+        `/my-learning-assignments?releaseId=${secondRelease}`,
+        `/learning-assignment-releases/${secondRelease}/submissions`,
+      ])
+        assert.equal((await api(student, path)).status(), 404);
+      await student.page.reload();
+      assert.equal(
+        await student.page
+          .getByRole("heading", { name: revokedTaskTitle, exact: true })
+          .count(),
+        0,
+      );
+      assert.ok(
+        !(await student.page.locator("body").innerText()).includes(
+          "Synthetic content for terminal identity revocation",
+        ),
+      );
+    },
+  );
   if (process.env.PHASE10_AUDIT_BROWSER_ENABLED === "true") {
     await check(
       "P10-AUDIT-BR-01 owner metadata UI, tenant denial, accessibility and cross-tab sign-out",
@@ -523,7 +596,8 @@ try {
       JSON.stringify(
         {
           recordedAt: new Date().toISOString(),
-          browser: "Authenticated native Chromium",
+          browser: `Authenticated Google Chrome ${browserVersion ?? "(launch failed)"}`,
+          sourceSha,
           checks: results,
           outcome: failure ? "FAIL" : "PASS",
           limitations: [
@@ -536,6 +610,21 @@ try {
       ) + "\n",
     );
   await browser?.close();
-  child.kill("SIGTERM");
+  if (child.pid) {
+    if (child.exitCode === null && child.signalCode === null) {
+      try {
+        process.kill(-child.pid, "SIGTERM");
+      } catch (error) {
+        if (!(
+          error instanceof Error &&
+          "code" in error &&
+          error.code === "ESRCH"
+        ))
+          throw error;
+      }
+      await new Promise((resolve) => child.once("exit", resolve));
+    }
+  }
+  await rm(profile, { recursive: true, force: true });
 }
 if (failure) process.exitCode = 1;

@@ -294,7 +294,7 @@ afterAll(async () => {
       },
     });
     actor("admin");
-    await attestStudentAccount(school, {
+    const browserStudentLink = await attestStudentAccount(school, {
       studentId: student.id,
       studentMembershipId: membership.id,
       identityVerified: true,
@@ -318,6 +318,7 @@ afterAll(async () => {
         users: { ...users, student: fresh.user.id },
         members: { ...members, student: membership.id },
         pupil: student.id,
+        studentAccountLinkId: browserStudentLink.id,
         emails: { student: email },
         password: "Synthetic-learning-task-password-42",
       }),
