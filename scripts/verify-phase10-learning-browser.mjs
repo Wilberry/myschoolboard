@@ -3,6 +3,7 @@ import { readFile, mkdtemp, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
+import { stopPhase10Browser } from "./phase10-browser-process.mjs";
 import { verifyPhase9DatabaseIdentity } from "./verify-phase9-disposable.mjs";
 verifyPhase9DatabaseIdentity(process.env);
 const require = createRequire(import.meta.url);
