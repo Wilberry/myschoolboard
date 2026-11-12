@@ -18,6 +18,8 @@
 - [x] Authenticated result-sheet notification browser acceptance passed 6/6
   on Chrome 148.0.7778.96 using a fresh nonce-attested 89-migration database,
   exact checksums and a production build; see the cumulative checkpoint.
+- [x] Learning assignment browser acceptance passed 6/6, including terminal
+  student identity-link revocation against the existing authorized APIs.
 - [ ] Fresh combined-database migration/checksum, cross-phase outbox isolation,
   full cumulative tests, production build, dependency audit, and lifecycle
   accessibility/browser acceptance. (Fresh/checksum, production build and

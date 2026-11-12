@@ -29,6 +29,21 @@ evidence for this result-sheet notification slice, not all P10-07 adapters
 Evidence:
 [cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
+## P10-08 authenticated learning identity-revocation browser slice — 12 November 2026
+
+At source commit `009a0128c01802670725e79833006a09a931499f`, all six
+authenticated learning browser scenarios passed on synthetic accounts in a
+fresh nonce-attested disposable PostgreSQL 17 database: owner/teacher/reviewer
+workflow; pupil submission and resubmission; guardian, foreign-school and
+forged-identity denial; hidden-tab/back-forward and responsive axe checks;
+withdrawal; and terminal revocation of the exact student-account link with
+current-session task/submission denial and protected-page concealment. Prisma
+generation, fresh deployment and exact checksums for all 89 migrations, the
+focused fixture setup (1 passed, 22 filtered), and production build also
+passed. Terminal enrollment revocation, asset-rights browser intersection and
+whole P10-08 remain open. Evidence:
+[cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
 ## P10-07 result-sheet notification delivery slice — 12 November 2026
 
 The existing result-sheet review integration case now verifies actual Phase 10

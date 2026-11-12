@@ -25,12 +25,14 @@ Phase 11 browser run is a focused prior slice, not whole-phase acceptance; see
 the [controlled integration checkpoint](../quality/PHASE10_11_CONTROLLED_INTEGRATION_20261111.md).
 
 Focused authenticated Phase 10 browser evidence now also includes attendance
-notification scenarios (4/4) and result-sheet notification scenarios (6/6) on
-fresh nonce-attested disposable databases. The result-sheet run regenerated the
-Prisma client, verified all 89 migration checksums, built the production app and
-used Chrome 148.0.7778.96 with axe-core. These are source-specific slices, not
-cumulative P10-08 acceptance; full Phase 10/11 requirements and release gates
-remain PARTIAL. See the [12 November cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+notification scenarios (4/4), result-sheet notification scenarios (6/6) and
+learning assignment scenarios (6/6, including terminal student identity
+revocation) on fresh nonce-attested disposable databases. The latter runs
+regenerated the Prisma client, verified all 89 migration checksums, built the
+production app and used Chrome 148.0.7778.96 with axe-core. These are
+source-specific slices, not cumulative P10-08 acceptance; enrollment revocation,
+asset-rights browser intersection and full Phase 10/11 requirements and release
+gates remain PARTIAL. See the [12 November cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
 ## Phase 10 permission-change evidence — 9 November 2026
 

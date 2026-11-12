@@ -8,7 +8,8 @@
 - 527 Vitest tests and 207 Node guards passed.
 - Production build, formatting, lint, typecheck and dependency audit passed.
 - Fresh authenticated browser: Phase 10 notices 12/12, attendance 4/4,
-  result-sheet notifications 6/6; Phase 11 lifecycle 7/7.
+  result-sheet notifications 6/6, learning assignments 6/6; Phase 11 lifecycle
+  7/7.
 - Source commits and known limitations remain in the cumulative evidence.
 - No production, shared database, GitHub Actions, push or merge.
 
@@ -31,7 +32,7 @@ but the later fresh integrated Phase 11 run provides stronger evidence.
 | COM-REQ-001 / P10-01–02 | Fresh 12-case notice/inbox browser run                                 | BFCache and final traceability reconciliation                                           | Partial           |
 | COM-REQ-001 / P10-03    | Historical 6-case class browser run                                    | Integrated source/provenance reconciliation                                             | Partial           |
 | LIB-REQ-001 / P10-04–05 | Historical 7-case library browser run                                  | Current asset/rights revocation and integrated coverage                                 | Partial           |
-| LIB-REQ-001 / P10-06    | Historical learning browser and SQL tests                              | Terminal identity/enrollment revocation and approved-asset intersection                 | Partial           |
+| LIB-REQ-001 / P10-06    | Learning browser now 6/6, including terminal student identity revocation, plus SQL image-rights intersection | Enrollment revocation and current approved-asset intersection browser coverage | Partial |
 | AUD-REQ-001 / P10-07    | Existing academic, family, audit, finance and security evidence; fresh attendance 4/4 and result-sheet 6/6 browser slices | Complete supported-source inventory and authorized coverage of other applicable sources | Partial |
 | P10-08                  | Fresh database, regression, build, audit and selected browser checks   | Final cumulative requirements acceptance and uncovered browser cases                    | Partial           |
 | DEL-REQ-001             | Fresh 7-case lifecycle browser run and SQL concurrency/retention tests | Retention operations, policy disposition and final module traceability                  | Partial           |
@@ -40,7 +41,7 @@ but the later fresh integrated Phase 11 run provides stronger evidence.
 
 ## Priority engineering work
 
-1. Add learning-resource identity/enrollment revocation and rights-intersection browser coverage.
+1. Add learning enrollment revocation and approved-asset-rights intersection browser coverage; terminal identity revocation is now covered.
 2. Test genuine persisted BFCache restoration where reproducible; otherwise retain the explicit limitation.
 3. Reconcile Phase 11 30/90-day operational retention and PURGE_BLOCKED behavior without deleting protected academic history.
 4. Keep unsupported D-064 recipients and delivery adapters disabled.
