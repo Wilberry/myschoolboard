@@ -1,6 +1,6 @@
 import "dotenv/config";
 import assert from "node:assert/strict";
-import { readFile, writeFile, mkdtemp } from "node:fs/promises";
+import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import pg from "pg";
@@ -64,12 +64,14 @@ const db = identity
 if (db) await db.connect();
 const contexts = [],
   children = [],
+  tempDirs = [],
   results = [];
 async function actor(name, native = false) {
   let context;
   if (native) {
     assert.ok(process.env.DISPLAY);
     const profile = await mkdtemp("/tmp/phase11-native-");
+    tempDirs.push(profile);
     const child = spawn(
       process.env.CHROME_EXECUTABLE ?? "/usr/bin/chromium",
       [
@@ -224,9 +226,12 @@ try {
     await p.bringToFront();
     await current(p);
     await p.getByRole("article", { name: `Trash record ${id}` }).waitFor();
-    await p.pdf({ path: "/tmp/phase11-private-print.pdf" });
+    const printDir = await mkdtemp("/tmp/phase11-private-print-");
+    tempDirs.push(printDir);
+    const printPath = `${printDir}/private.pdf`;
+    await p.pdf({ path: printPath });
     assert.equal(
-      execFileSync("pdftotext", ["/tmp/phase11-private-print.pdf", "-"], {
+      execFileSync("pdftotext", [printPath, "-"], {
         encoding: "utf8",
       }).includes(id),
       false,
@@ -363,4 +368,6 @@ try {
       process.kill(-child.pid, "SIGTERM");
     } catch {}
   if (db) await db.end();
+  for (const tempDir of tempDirs)
+    await rm(tempDir, { recursive: true, force: true });
 }
