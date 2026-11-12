@@ -18,13 +18,11 @@
 - [x] Authenticated result-sheet notification browser acceptance passed 6/6
       on Chrome 148.0.7778.96 using a fresh nonce-attested 89-migration database,
       exact checksums and a production build; see the cumulative checkpoint.
-- [x] Historical learning assignment browser passed 8/8 at
-      `64c7333376c0960a50f1a66c73f9d443a7227f86`; the newer source at
-      `2221091cad22fdebdb9950c2308d1b95102636e4` also logged 8/8 scenario
-      assertions, including positive pre-withdrawal reads, but its process
-      failed during teardown. The cleanup import and truthful report ordering
-      are fixed; the current-source rerun is blocked because port 3001 is
-      occupied by an unrelated SSH listener.
+- [x] Clean authenticated learning browser passed 8/8 at
+      `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; verified asset-rights
+      intersection and same-session enrollment revocation after a positive
+      pre-withdrawal baseline, with exact 89 migration checksums and clean
+      runner/resource teardown.
 - [x] Integrated Phase 11 source at
       `839744e55df1c381de9821e7302eb16ab5cd8ed1` passed 89 migration checksums,
       lifecycle integration 12/12, production build and authenticated browser
@@ -32,8 +30,9 @@
 - [x] Phase 11 lifecycle integration rerun at
       `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` passed 12/12 on a fresh
       nonce-attested 89-migration database; no Phase 11 runtime code changed.
-- [ ] Re-run authenticated learning browser at current source with a clean
-      exit after required loopback port 3001 becomes available.
+- [x] Resolved the earlier learning-browser teardown failure and transient
+      port-3001 block with the clean current learning run above; unrelated
+      port 3002 process was not modified.
 - [x] Fresh Phase 10 notice browser passed 12/12 on Chrome/axe; its supporting
       integration file passed 15/15, all 89 migration checksums and production
       build passed. Chromium did not persist the private `no-store` page, so the
@@ -42,6 +41,10 @@
       acceptance; the documented 527-test, guard and dependency-audit results
       are from their recorded earlier source. D-064 recipients stay pending
       and whole-phase acceptance remains open.
+- [ ] Establish production retention scheduler cadence, restart/retry
+      operations, backlog/failure monitoring and an operational runbook before
+      treating DEL-REQ-001 as fully accepted; local operator batch evidence is
+      not production scheduling evidence.
 
 ## Phase 10 permission-change evidence — 9 November 2026
 

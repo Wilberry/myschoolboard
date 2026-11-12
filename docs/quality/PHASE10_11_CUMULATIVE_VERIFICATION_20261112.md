@@ -246,6 +246,40 @@ creating a database because an unrelated local SSH process owned loopback port 3
 evidence, **not** a clean current-source browser acceptance result; rerun the
 guarded suite when its required port is free.
 
+## Phase 10 learning browser clean rerun — 12 November 2026
+
+At source `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`, the corrected guarded
+runner completed successfully on its existing loopback port 3001. A fresh
+synthetic fixture test passed **1/1** (22 filtered), Prisma generation and
+fresh production build passed, a nonce-attested mountless PostgreSQL 17 tmpfs
+database applied all **89 migrations**, and exact checksum verification
+passed. Authenticated Chrome **148.0.7778.96** with local axe-core passed
+**8/8** scenarios:
+
+- `P10-TASK-BR-01` — owner opt-in, exact teacher, independent review/release;
+- `P10-TASK-BR-02` — verified pupil work, return and immutable resubmission;
+- `P10-TASK-BR-03` — guardian, foreign-school and identity-forgery denial;
+- `P10-TASK-BR-04` — hidden-tab, Back/Forward, responsive and accessibility;
+- `P10-TASK-BR-05` — task and submitted-work denial after task withdrawal;
+- `P10-TASK-BR-06` — retained-session denial after terminal identity revocation;
+- `P10-TASK-BR-07` — two enrolled pupils read the same assignment, but only
+  the pupil explicitly named by the approved asset right sees, fetches and
+  submits that synthetic image reference; the peer's forged asset reference
+  and asset fetch were denied while text-only work and peer task access remained;
+- `P10-TASK-BR-08` — before enrollment ended, the already-authenticated pupil
+  successfully read the released task, exact image-reference submission and
+  private task detail; after the actual audited withdrawal, that same session
+  lost task/submission/asset access and the reloaded page concealed the task,
+  while the other enrolled pupil retained task/submission access.
+
+The complete shell runner exited **0** after its Chrome process-group/profile
+cleanup, owned PostgreSQL container removal, fixture cleanup, and checks that
+ports 5434 and 3001 were released. Post-run inspection confirmed no owned
+learning-browser container or Chrome profile remained. Port 3002 was unrelated
+and remained untouched. No test-only enrollment endpoint or access-policy
+change was introduced. This accepts the two additional learning-browser
+scenarios on this exact source, not all P10-08 requirements.
+
 ## Phase 11 fresh lifecycle integration rerun — 12 November 2026
 
 At source `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`, a newly created
@@ -268,21 +302,44 @@ adapter; D-063 protected lesson/audit history remains preserved as
 browser report remains tied to its previously recorded source; it was not
 re-attributed to this database-only rerun.
 
+## Phase 11 operational acceptance review — 12 November 2026
+
+`expireTrashBatch` performs three ordered stages (school expiry, recovery-grant
+expiry and platform expiry), selecting at most 100 due cases per stage. Each
+transition uses the expected case version and immutable transactional event/
+outbox capture. Concurrent version/not-found conflicts are left for a later
+run; committed case state prevents duplicate transitions, and the integration
+suite verifies exact 30/90-day boundaries, repeat-run idempotency, protected
+history retention and rollback/retry after outbox failure.
+
+The only invocation currently supplied is the explicit
+`npm run verify:phase11:retention` operator command. It requires a nonce-
+attested disposable database and a current platform-operator session; it is
+development-only, has no public cron route or system-user impersonation, and
+reports processed count and `physicalDeletes: 0`. Per-transition `TrashEvent`
+and atomic `TrashEventOutbox` are the audit evidence. No production scheduler,
+missed-run/backlog alerting, duration/failure metrics, or deployment runbook
+has been verified or selected. Thus crash/retry behavior is covered at the
+transaction/idempotency test boundary, but production process restart,
+scheduler cadence, operational monitoring/alerting and live audit operations
+remain **unverified**, not implied by the local worker test. Keep expiry work
+off production until deployment scheduling and monitoring are established.
+
 ## Completed local gates
 
-| Gate                                        | Outcome                              | Scope / qualification                                                                                                                                                                  |
-| ------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fresh disposable PostgreSQL 17 migrations   | **PASS: 89/89**                      | Tmpfs, loopback-only, nonce-attested; fresh migration bootstrap                                                                                                                        |
-| Exact applied migration checksums           | **PASS**                             | Staged checksum report at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                                                                                                                   |
-| Cumulative Vitest                           | **PASS: 527/527 tests, 58/58 files** | Sequential run, ~911 seconds, at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                                                                                                            |
-| Node regression guards                      | **PASS: 207/207**                    | Separate local terminal evidence                                                                                                                                                       |
-| Prettier, ESLint, TypeScript                | **PASS**                             | Separate local terminal evidence                                                                                                                                                       |
-| Next.js production build                    | **PASS**                             | Separate local terminal evidence                                                                                                                                                       |
-| Dependency audit                            | **PASS: 0 vulnerabilities reported** | `npm audit --audit-level=high` in local terminal evidence                                                                                                                              |
-| Phase 11 authenticated browser              | **PASS: 7/7 checks**                 | Fresh integrated disposable DB and synthetic fixtures; source `839744e55df1c381de9821e7302eb16ab5cd8ed1`                                                                               |
-| Phase 10 authenticated notice/inbox browser | **PASS: 12/12 checks**               | Fresh nonce-attested 89-migration database, 15/15 integration tests, Chrome/axe; source `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; persisted BFCache blocked by `no-store`            |
-| Phase 10 result-sheet authenticated browser | **PASS: 6/6 checks**                 | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `5a23445b8089e043807fd61b234052f2f0ab1683`                                                                              |
-| Phase 10 learning authenticated browser     | **Historical PASS: 8/8 checks**      | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `64c7333376c0960a50f1a66c73f9d443a7227f86`; newer current-source run exited during teardown, rerun blocked on port 3001 |
+| Gate                                        | Outcome                              | Scope / qualification                                                                                                                                                       |
+| ------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fresh disposable PostgreSQL 17 migrations   | **PASS: 89/89**                      | Tmpfs, loopback-only, nonce-attested; fresh migration bootstrap                                                                                                             |
+| Exact applied migration checksums           | **PASS**                             | Staged checksum report at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                                                                                                        |
+| Cumulative Vitest                           | **PASS: 527/527 tests, 58/58 files** | Sequential run, ~911 seconds, at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                                                                                                 |
+| Node regression guards                      | **PASS: 207/207**                    | Separate local terminal evidence                                                                                                                                            |
+| Prettier, ESLint, TypeScript                | **PASS**                             | Separate local terminal evidence                                                                                                                                            |
+| Next.js production build                    | **PASS**                             | Separate local terminal evidence                                                                                                                                            |
+| Dependency audit                            | **PASS: 0 vulnerabilities reported** | `npm audit --audit-level=high` in local terminal evidence                                                                                                                   |
+| Phase 11 authenticated browser              | **PASS: 7/7 checks**                 | Fresh integrated disposable DB and synthetic fixtures; source `839744e55df1c381de9821e7302eb16ab5cd8ed1`                                                                    |
+| Phase 10 authenticated notice/inbox browser | **PASS: 12/12 checks**               | Fresh nonce-attested 89-migration database, 15/15 integration tests, Chrome/axe; source `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; persisted BFCache blocked by `no-store` |
+| Phase 10 result-sheet authenticated browser | **PASS: 6/6 checks**                 | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `5a23445b8089e043807fd61b234052f2f0ab1683`                                                                   |
+| Phase 10 learning authenticated browser     | **PASS: 8/8 checks**                 | Chrome 148.0.7778.96; fresh nonce-attested 89-migration disposable DB; source `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; full runner and resource cleanup exited 0         |
 
 ## Phase 10 authenticated browser scenarios — 12/12 PASS
 

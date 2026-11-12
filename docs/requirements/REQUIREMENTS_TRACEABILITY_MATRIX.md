@@ -143,25 +143,25 @@ also passed. This closes only the credential evidence slice; whole
 AUD-REQ-001/P10-07 and cumulative P10-08 remain partial. Evidence:
 [cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
-## LIB-REQ-001 enrollment and asset-rights browser rerun — 12 November 2026
+## LIB-REQ-001 clean enrollment and asset-rights browser acceptance — 12 November 2026
 
 The current learning runner now verifies, before the audited withdrawal,
 positive access by the same authenticated pupil to the released assignment,
 their exact image-reference submission, and the private browser detail. At
-`2221091cad22fdebdb9950c2308d1b95102636e4`, all eight authenticated scenario
-assertions logged PASS on a fresh nonce-attested 89-migration browser setup,
-including two-pupil asset rights, forged-reference rejection, guardian/foreign
-denial, enrollment withdrawal, retained-session revocation and unaffected peer
-access. The process exited **FAIL** during teardown because the shared
-`stopPhase10Browser` helper was not imported; the report incorrectly said PASS
-because it was written before cleanup. The import was fixed at
-`eb09316d59d4c6f3b9d3181966bfd67929fb17d8`, and teardown errors now mark reports
-FAIL at `1ea346287cd98bd0d26ef7e15a324f683f0bf5d8`. The guarded rerun stopped
-before database creation because an unrelated SSH listener occupied required
-port 3001. Thus the current-source browser gate remains **BLOCKED**, not
-accepted. The legitimate audited enrollment-withdrawal API exists and writes
-the actual synthetic student event; no test-only public mutation endpoint was
-added.
+At source `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`, the enhanced guarded
+runner completed with exit 0 and passed **8/8** authenticated scenarios on
+Chrome 148.0.7778.96. A fresh synthetic fixture test passed 1/1 (22 filtered),
+Prisma generation and production build passed, and a fresh nonce-attested
+mountless PostgreSQL 17 tmpfs database passed all **89 exact migration
+checksums**. The runner removed its owned database, private fixture and Chrome
+profile and confirmed ports 5434 and 3001 were free. `P10-TASK-BR-07` verified
+the exact pupil-scoped asset right across two enrolled pupils and denied the
+peer's asset access/forged reference. `P10-TASK-BR-08` verified positive task,
+image-reference submission and browser-detail access before actual audited
+enrollment withdrawal, then denial in the same authenticated session while
+peer task access remained. This accepts these learning-browser scenarios, not
+all LIB-REQ-001/P10-08 criteria. The earlier failed teardown and occupied-port
+attempt remain recorded above and were resolved by this clean run.
 
 ## Combined Phase 10/11 integration status — 11 November 2026
 
@@ -793,9 +793,9 @@ The matrix below links requirements to the canonical domains and expected roadma
 | RES-REQ-001 | Results and report cards | Teacher, HM, Principal, School Super Admin | Approve and publish report cards | ResultSheet, ReportCard | Results area | T-RES-001 | Phase 8 | Specified |
 | FEE-REQ-001 | Existing fee configuration, obligations, review/allocation, waiver/reversal foundation plus exact accounts, school receipts, private images and explicit recipient releases | Owner review/configuration/reports; Admin own submissions; current verified student/guardian published accounts only | School locks, strict input, exact minor units, immutable history, independent actors, idempotency and current tenant/identity authorization | Existing ledgers plus FeeAccountRelease, FeeReceipt, PaymentEvidenceAttachment and FeeAccountBalance view; 58 migrations verified | Private no-store staff/recipient pages and APIs; eleven default-OFF flags | T-FEE-001: 207 guards, 414 Vitest tests, 11 real Chromium scenarios, exact checksums/fresh bootstrap, accessibility/privacy/concurrency, build/lint/types/audit PASS; see PHASE9_CLOUD_ACCEPTANCE_20261106.md | Phase 9 | Locally accepted manual school accounting; PR pending GitHub API; no live provider, refund or production release |
 | COM-REQ-001 | Communication | School admin, Teacher, Parent | Notice board and class announcements | Notice, Announcement | Communication UI | T-COM-001 | Phase 10 | Partial: P10-01–03 implemented with authenticated browser evidence; full P10-07/08 and integration acceptance outstanding |
-| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: P10-04–06 implemented; historical 8/8 at `64c7333376c0960a50f1a66c73f9d443a7227f86`; current assertions 8/8 at `2221091cad22fdebdb9950c2308d1b95102636e4` but runner failed teardown; retry blocked on port 3001; full cumulative acceptance outstanding |
+| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: P10-04–06 implemented; clean authenticated browser 8/8 at `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`, 89 migration checksums and resource cleanup passed; broader source and cumulative P10-08 acceptance outstanding |
 | SEC-REQ-001 | Security | All roles | Security and session controls | UserSession, AuditEvent | Auth and security | T-SEC-001 | Phase 1 | Specified |
-| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: focused lifecycle database suite 12/12 at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`, fresh nonce-attested 89 checksums; browser 7/7 remains at `839744e55df1c381de9821e7302eb16ab5cd8ed1`; no deployed scheduler or generic source adapter; D-063/D-064 apply |
+| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: lifecycle DB 12/12 at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` with 89 exact checksums; browser 7/7 at `839744e55df1c381de9821e7302eb16ab5cd8ed1`; 30/90-day boundaries, holds, idempotency, rollback and `PURGE_BLOCKED` verified. Production scheduling/monitoring/runbook and generic sources remain unverified; D-063/D-064 apply |
 | AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: notice/class and learning/resource inboxes, registered audit inspection and transactional source capture; remaining source/security adapters and P10-08 outstanding |
 | SUB-REQ-001 | Subscription management | Platform Super Admin | Plans and entitlements | Subscription, Plan | Platform admin | T-SUB-001 | Phase 3 | Specified |
 | OPS-REQ-001 | Engineering operations | Engineering team | CI, migrations, monitoring | BuildConfig, Migration | DevOps and repos | T-OPS-001 | Phase 1 | Specified |

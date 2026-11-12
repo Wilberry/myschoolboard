@@ -1,5 +1,27 @@
 # Project Status
 
+## Latest acceptance update — 12 November 2026
+
+The clean learning-browser rerun passed **8/8** at source
+`47808369b17a9b9f1fda1f49a80b58198ea6a5b8`. It used a fresh nonce-attested
+mountless PostgreSQL 17 tmpfs database, verified all 89 migration checksums,
+passed the focused synthetic fixture test and production build, and exited 0
+after Chrome/profile, fixture and owned-container cleanup. This supersedes the
+earlier blocked learning rerun recorded below; it does not close cumulative
+P10-08 acceptance. `P10-TASK-BR-07` and `P10-TASK-BR-08` now have clean
+authenticated evidence for approved asset-rights intersection and actual
+enrollment revocation, including their positive authorization baselines.
+
+The Phase 11 review confirmed exact 30/90-day expiry boundary behavior,
+bounded (100 per stage) operator processing, transactional event/outbox
+capture, conflict deferral, idempotent rerun, failure rollback/retry and
+protected-history retention in the focused 12/12 lifecycle suite. Production
+scheduler cadence/restart operations, backlog/failure monitoring and an
+operational runbook remain unverified. Keep D-063 history non-purgeable and
+D-064 trash notifications pending. Phase 10 and Phase 11 remain **PARTIAL**;
+the remaining P10-07/P10-08 and DEL-REQ-001 gates are listed in the
+[acceptance gaps matrix](../quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md).
+
 ## Controlled Phase 10–11 integration — 11 November 2026
 
 The isolated branch `integration/phase10-11-d064` reconciles the separate
