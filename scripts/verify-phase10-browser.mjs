@@ -78,6 +78,21 @@ function fixtureControl(operation, eventId) {
 }
 assert.ok(process.env.DISPLAY);
 const profile = await mkdtemp("/tmp/phase10-chromium-");
+const chromeEnvironment = { ...process.env };
+for (const name of [
+  "DATABASE_URL",
+  "TEST_DATABASE_URL",
+  "PHASE9_TEST_DATABASE_NONCE",
+  "PHASE10_BROWSER_FIXTURE_FILE",
+  "PHASE10_BROWSER_RESULT_FILE",
+  "PHASE10_BROWSER_RESULTS_FILE",
+  "PHASE10_DISPOSABLE_IDENTITY_FILE",
+  "BETTER_AUTH_SECRET",
+  "DEV_ADMIN_EMAIL",
+  "DEV_ADMIN_PASSWORD",
+]) {
+  delete chromeEnvironment[name];
+}
 const child = spawn(
   process.env.CHROME_EXECUTABLE ?? "/usr/bin/chromium",
   [
@@ -88,7 +103,7 @@ const child = spawn(
     `--user-data-dir=${profile}`,
     "about:blank",
   ],
-  { stdio: "ignore" },
+  { env: chromeEnvironment, stdio: "ignore" },
 );
 let browser;
 const results = [];
