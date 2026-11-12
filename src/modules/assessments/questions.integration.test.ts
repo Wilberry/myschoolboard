@@ -175,6 +175,8 @@ describe("Phase 7 exact-assignment private question bank", () => {
       "admin",
       "foreign",
       "head",
+      "unverified",
+      "wrongscope",
       "principal",
       "super",
       "student",
@@ -207,6 +209,8 @@ describe("Phase 7 exact-assignment private question bank", () => {
       ["admin", "SCHOOL_ADMIN", schoolA],
       ["foreign", "TEACHER", schoolB],
       ["head", "HEAD_OF_SECTION", schoolA],
+      ["unverified", "HEAD_OF_SECTION", schoolA],
+      ["wrongscope", "HEAD_OF_SECTION", schoolA],
       ["principal", "PRINCIPAL", schoolA],
       ["super", "SCHOOL_SUPER_ADMIN", schoolA],
       ["student", "STUDENT", schoolA],
@@ -222,6 +226,14 @@ describe("Phase 7 exact-assignment private question bank", () => {
         type: "SECTION",
         scopeId: sectionId,
         verified: true,
+      },
+    });
+    await prisma.scopeGrant.create({
+      data: {
+        membershipId: members.unverified,
+        type: "SECTION",
+        scopeId: sectionId,
+        verified: false,
       },
     });
     await prisma.schoolSection.create({
@@ -254,6 +266,14 @@ describe("Phase 7 exact-assignment private question bank", () => {
     await prisma.scopeGrant.create({
       data: {
         membershipId: members.principal,
+        type: "SECTION",
+        scopeId: secondarySectionId,
+        verified: true,
+      },
+    });
+    await prisma.scopeGrant.create({
+      data: {
+        membershipId: members.wrongscope,
         type: "SECTION",
         scopeId: secondarySectionId,
         verified: true,
@@ -330,7 +350,10 @@ describe("Phase 7 exact-assignment private question bank", () => {
   }, 45_000);
   afterAll(async () => {
     vi.unstubAllEnvs();
-    if (process.env.PHASE8_BROWSER_FIXTURE_FILE) {
+    if (
+      process.env.PHASE8_BROWSER_FIXTURE_FILE ||
+      process.env.PHASE10_RESULT_SHEET_BROWSER_FIXTURE_FILE
+    ) {
       await prisma.$disconnect();
       return;
     }
@@ -3196,6 +3219,157 @@ describe("Phase 7 exact-assignment private question bank", () => {
         })
       ).status,
     ).toBe(404);
+    if (process.env.PHASE10_RESULT_SHEET_BROWSER_FIXTURE_FILE) {
+      const fixturePath = process.env.PHASE10_RESULT_SHEET_BROWSER_FIXTURE_FILE;
+      if (
+        !/^\/tmp\/phase10-result-sheet-[A-Za-z0-9_-]+\.json$/.test(fixturePath)
+      )
+        throw Error("Result-sheet fixture path must be a private /tmp file");
+
+      const browserSubjectId = `result-browser-subject-${suffix}`;
+      const browserAssignmentId = `result-browser-assignment-${suffix}`;
+      const privateMarker = `RESULT_PRIVATE_${suffix}`;
+      await prisma.subject.create({
+        data: {
+          id: browserSubjectId,
+          schoolId: schoolA,
+          name: `Synthetic ${privateMarker}`,
+        },
+      });
+      await prisma.teacherClassSubjectAssignment.create({
+        data: {
+          id: browserAssignmentId,
+          schoolId: schoolA,
+          membershipId: members.teacher,
+          classId,
+          subjectId: browserSubjectId,
+          sessionId,
+          status: "ACTIVE",
+        },
+      });
+      const browserPolicy = await POLICIES_POST(
+        req("super", schoolA, "POST", {
+          sessionId,
+          termId,
+          classId,
+          subjectId: browserSubjectId,
+          quizWeight: 0,
+          testWeight: 100,
+          examWeight: 0,
+          reason: "Synthetic policy for independent result browser source",
+        }),
+        { params: Promise.resolve({ schoolId: schoolA }) },
+      );
+      expect(browserPolicy.status).toBe(201);
+      const browserAdoption = await ADOPTIONS_POST(
+        req("super", schoolA, "POST", {
+          policyId: (await browserPolicy.json()).policy.id,
+          reason: "Synthetic adoption for independent result browser source",
+        }),
+        { params: Promise.resolve({ schoolId: schoolA }) },
+      );
+      expect(browserAdoption.status).toBe(201);
+      const browserComponent = await MANUAL_COMPONENTS_POST(
+        req("teacher", schoolA, "POST", {
+          assignmentId: browserAssignmentId,
+          termId,
+          kind: "TEST",
+          title: `Synthetic ${privateMarker} assessment`,
+          maxPoints: 10,
+        }),
+        { params: Promise.resolve({ schoolId: schoolA }) },
+      );
+      expect(browserComponent.status).toBe(201);
+      const browserProposal = await MANUAL_PROPOSAL_POST(
+        req("teacher", schoolA, "POST", {
+          componentId: (await browserComponent.json()).component.id,
+          studentId: pupilId,
+          earnedPoints: 7,
+          reason: `Synthetic ${privateMarker} marking evidence`,
+        }),
+        { params: Promise.resolve({ schoolId: schoolA }) },
+      );
+      expect(browserProposal.status).toBe(201);
+      const browserProposalId = (await browserProposal.json()).proposal.id;
+      expect(
+        (
+          await MANUAL_REVIEW_DECISION(
+            req("head", schoolA, "POST", {
+              action: "APPROVED",
+              reason: `Synthetic independent ${privateMarker} mark review`,
+            }),
+            {
+              params: Promise.resolve({
+                schoolId: schoolA,
+                proposalId: browserProposalId,
+              }),
+            },
+          )
+        ).status,
+      ).toBe(201);
+      const browserEvidenceResponse = await prepare("teacher", {
+        assignmentId: browserAssignmentId,
+        termId,
+        reason: `Synthetic ${privateMarker} frozen source evidence`,
+      });
+      expect(browserEvidenceResponse.status).toBe(201);
+      const browserEvidenceId = (await browserEvidenceResponse.json()).evidence
+        .id;
+      const browserEvidenceSource =
+        await prisma.schoolSourceEvent.findFirstOrThrow({
+          where: {
+            schoolId: schoolA,
+            sourceType: "ResultSheetEvidence",
+            sourceId: browserEvidenceId,
+          },
+        });
+      const browserReviewerDelivery = await deliverTo(
+        browserEvidenceSource.id,
+        members.head,
+      );
+      const browserReviewedEvidence =
+        await prisma.resultSheetEvidence.findFirstOrThrow({
+          where: { schoolId: schoolA, id: firstId },
+        });
+      const reviewerScope = await prisma.scopeGrant.findFirstOrThrow({
+        where: {
+          membershipId: members.head,
+          type: "SECTION",
+          scopeId: sectionId,
+        },
+      });
+      await writeFile(
+        fixturePath,
+        JSON.stringify({
+          tag: suffix,
+          school: schoolA,
+          foreign: schoolB,
+          password,
+          users,
+          members,
+          operatorUserId: users.super,
+          reviewerScopeId: reviewerScope.id,
+          reviewerSectionId: sectionId,
+          teacherAssignmentId: browserAssignmentId,
+          pending: {
+            evidenceId: browserEvidenceId,
+            sourceEventId: browserEvidenceSource.id,
+            deliveryId: browserReviewerDelivery.id,
+            subjectId: browserSubjectId,
+          },
+          reviewed: {
+            evidenceId: firstId,
+            sourceEventId: resultReviewSource.id,
+            teacherDeliveryId: teacherDelivery.id,
+            teacherAssignmentId: newAssignmentId,
+            revision: browserReviewedEvidence.revision,
+          },
+          privateMarker,
+          pupilId,
+        }),
+        { encoding: "utf8", mode: 0o600, flag: "wx" },
+      );
+    }
   }, 30_000);
 
   it("adopts versioned school report grade scales without touching old report sources", async () => {
