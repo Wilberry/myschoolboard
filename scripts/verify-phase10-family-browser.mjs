@@ -3,6 +3,7 @@ import { readFile, mkdtemp, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
+import { stopPhase10Browser } from "./phase10-browser-process.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ??
@@ -66,7 +67,7 @@ const child = spawn(
     `--user-data-dir=${profile}`,
     "about:blank",
   ],
-  { stdio: "ignore" },
+  { detached: process.platform !== "win32", stdio: "ignore" },
 );
 let browser, failure;
 async function check(name, fn) {
@@ -457,25 +458,31 @@ try {
   failure = error;
   console.error(error);
 } finally {
-  if (process.env.PHASE10_BROWSER_RESULTS_FILE)
-    await writeFile(
-      process.env.PHASE10_BROWSER_RESULTS_FILE,
-      JSON.stringify(
-        {
-          recordedAt: new Date().toISOString(),
-          browser: "Authenticated native Chromium",
-          checks: results,
-          outcome: failure ? "FAIL" : "PASS",
-          limitations: [
-            "No persisted BFCache assertion",
-            "Report/fee source setup uses authenticated browser-context API requests; new inbox/read and report acknowledgment use actual UI",
-          ],
-        },
-        null,
-        2,
-      ) + "\n",
-    );
-  await browser?.close();
-  child.kill("SIGTERM");
+  try {
+    if (process.env.PHASE10_BROWSER_RESULTS_FILE)
+      await writeFile(
+        process.env.PHASE10_BROWSER_RESULTS_FILE,
+        JSON.stringify(
+          {
+            recordedAt: new Date().toISOString(),
+            browser: "Authenticated native Chromium",
+            checks: results,
+            outcome: failure ? "FAIL" : "PASS",
+            limitations: [
+              "No persisted BFCache assertion",
+              "Report/fee source setup uses authenticated browser-context API requests; new inbox/read and report acknowledgment use actual UI",
+            ],
+          },
+          null,
+          2,
+        ) + "\n",
+      );
+  } finally {
+    try {
+      await browser?.close();
+    } finally {
+      await stopPhase10Browser(child, profile);
+    }
+  }
 }
 if (failure) process.exitCode = 1;

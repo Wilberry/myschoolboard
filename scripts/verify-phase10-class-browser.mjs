@@ -3,6 +3,7 @@ import { readFile, mkdtemp, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
+import { stopPhase10Browser } from "./phase10-browser-process.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ??
@@ -56,7 +57,7 @@ const child = spawn(
     `--user-data-dir=${profile}`,
     "about:blank",
   ],
-  { stdio: "ignore" },
+  { detached: process.platform !== "win32", stdio: "ignore" },
 );
 let browser;
 const results = [];
@@ -433,25 +434,31 @@ try {
     e instanceof Error ? e.stack : "Class browser acceptance failed",
   );
 } finally {
-  const report = {
-    sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], {
-      encoding: "utf8",
-    }).trim(),
-    sourceWorkingTreeDirty: !!execFileSync("git", ["status", "--porcelain"], {
-      encoding: "utf8",
-    }).trim(),
-    outcome: failure ? "FAIL" : "PASS",
-    nativeChromium: true,
-    checks: results,
-    limitations: ["Genuine persisted BFCache is not asserted."],
-  };
-  await writeFile(
-    process.env.PHASE10_BROWSER_RESULT_FILE ??
-      "/tmp/phase10-class-browser-result.json",
-    JSON.stringify(report, null, 2),
-    { mode: 0o600 },
-  );
-  await browser?.close();
-  child.kill("SIGTERM");
+  try {
+    const report = {
+      sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], {
+        encoding: "utf8",
+      }).trim(),
+      sourceWorkingTreeDirty: !!execFileSync("git", ["status", "--porcelain"], {
+        encoding: "utf8",
+      }).trim(),
+      outcome: failure ? "FAIL" : "PASS",
+      nativeChromium: true,
+      checks: results,
+      limitations: ["Genuine persisted BFCache is not asserted."],
+    };
+    await writeFile(
+      process.env.PHASE10_BROWSER_RESULT_FILE ??
+        "/tmp/phase10-class-browser-result.json",
+      JSON.stringify(report, null, 2),
+      { mode: 0o600 },
+    );
+  } finally {
+    try {
+      await browser?.close();
+    } finally {
+      await stopPhase10Browser(child, profile);
+    }
+  }
   if (failure) process.exitCode = 1;
 }

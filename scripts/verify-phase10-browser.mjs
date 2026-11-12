@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { readFile, mkdtemp, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { verifyPhase9DatabaseIdentity } from "./verify-phase9-disposable.mjs";
+import { stopPhase10Browser } from "./phase10-browser-process.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ??
@@ -103,7 +104,11 @@ const child = spawn(
     `--user-data-dir=${profile}`,
     "about:blank",
   ],
-  { env: chromeEnvironment, stdio: "ignore" },
+  {
+    detached: process.platform !== "win32",
+    env: chromeEnvironment,
+    stdio: "ignore",
+  },
 );
 let browser;
 const results = [];
@@ -885,16 +890,14 @@ try {
   const path =
     process.env.PHASE10_BROWSER_RESULT_FILE ??
     "/tmp/phase10-browser-result.json";
-  await writeFile(path, JSON.stringify(report, null, 2), { mode: 0o600 });
-  await browser?.close();
-  if (child.exitCode === null && child.signalCode === null) {
-    child.kill("SIGTERM");
-    await new Promise((resolve) => child.once("exit", resolve));
+  try {
+    await writeFile(path, JSON.stringify(report, null, 2), { mode: 0o600 });
+  } finally {
+    try {
+      await browser?.close();
+    } finally {
+      await stopPhase10Browser(child, profile);
+    }
   }
-  await rm(profile, {
-    recursive: true,
-    maxRetries: 5,
-    retryDelay: 100,
-  });
   if (failure) process.exitCode = 1;
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { readFile, mkdtemp, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
@@ -73,7 +73,7 @@ const child = spawn(
     `--user-data-dir=${profile}`,
     "about:blank",
   ],
-  { detached: true, stdio: "ignore" },
+  { detached: process.platform !== "win32", stdio: "ignore" },
 );
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
@@ -760,41 +760,32 @@ try {
   failure = e;
   console.error(e);
 } finally {
-  if (process.env.PHASE10_BROWSER_RESULTS_FILE)
-    await writeFile(
-      process.env.PHASE10_BROWSER_RESULTS_FILE,
-      JSON.stringify(
-        {
-          recordedAt: new Date().toISOString(),
-          browser: `Authenticated Google Chrome ${browserVersion ?? "(launch failed)"}`,
-          sourceSha,
-          checks: results,
-          outcome: failure ? "FAIL" : "PASS",
-          limitations: [
-            "No persisted BFCache assertion",
-            "This browser run covers learning enrollment revocation and approved asset scope, not whole-phase acceptance",
-          ],
-        },
-        null,
-        2,
-      ) + "\n",
-    );
-  await browser?.close();
-  if (child.pid) {
-    if (child.exitCode === null && child.signalCode === null) {
-      try {
-        process.kill(-child.pid, "SIGTERM");
-      } catch (error) {
-        if (!(
-          error instanceof Error &&
-          "code" in error &&
-          error.code === "ESRCH"
-        ))
-          throw error;
-      }
-      await new Promise((resolve) => child.once("exit", resolve));
+  try {
+    if (process.env.PHASE10_BROWSER_RESULTS_FILE)
+      await writeFile(
+        process.env.PHASE10_BROWSER_RESULTS_FILE,
+        JSON.stringify(
+          {
+            recordedAt: new Date().toISOString(),
+            browser: `Authenticated Google Chrome ${browserVersion ?? "(launch failed)"}`,
+            sourceSha,
+            checks: results,
+            outcome: failure ? "FAIL" : "PASS",
+            limitations: [
+              "No persisted BFCache assertion",
+              "This browser run covers learning enrollment revocation and approved asset scope, not whole-phase acceptance",
+            ],
+          },
+          null,
+          2,
+        ) + "\n",
+      );
+  } finally {
+    try {
+      await browser?.close();
+    } finally {
+      await stopPhase10Browser(child, profile);
     }
   }
-  await rm(profile, { recursive: true, force: true });
 }
 if (failure) process.exitCode = 1;
