@@ -300,12 +300,8 @@ try {
     const wrongScopeQueue = await wrongScopeReviewer.context.request.get(
       `${apiRoot}/result-sheet-reviews`,
     );
-    assert.equal(wrongScopeQueue.status(), 200);
-    assert.ok(
-      !(await wrongScopeQueue.json()).candidates.some(
-        (candidate) => candidate.id === fixture.pending.evidenceId,
-      ),
-    );
+    assert.equal(wrongScopeQueue.status(), 404);
+    assertPrivateValuesAbsent(await wrongScopeQueue.text());
   });
 
   await check(checkNames[1], async () => {
