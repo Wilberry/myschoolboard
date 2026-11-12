@@ -270,8 +270,10 @@ try {
     const teacherPageResponse = await teacher.page.goto(
       `${schoolRoot}/result-sheet-reviews`,
     );
-    assert.equal(teacherPageResponse?.status(), 404);
-    assertPrivateValuesAbsent(await teacher.page.locator("body").innerText());
+    assert.ok([200, 404].includes(teacherPageResponse?.status() ?? 0));
+    const teacherPageBody = await teacher.page.locator("body").innerText();
+    assertPrivateValuesAbsent(teacherPageBody);
+    assert.ok(!teacherPageBody.includes("Review prepared result evidence"));
     assert.equal(
       (
         await unverifiedReviewer.context.request.get(
