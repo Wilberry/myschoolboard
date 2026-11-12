@@ -353,6 +353,7 @@ try {
       .waitFor();
     await reviewer.page
       .getByText(fixture.privateMarker, { exact: false })
+      .first()
       .waitFor();
     assert.match(await reviewer.page.locator("body").innerText(), /7\/10/);
   });
