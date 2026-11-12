@@ -777,7 +777,11 @@ it("intersects approved image rights with each pupil instead of widening the tas
     asset.id,
     intent({ rightsId: rights.id }),
   );
-  await policy({ allowTextSubmissions: true, allowImageReferences: true });
+  await policy({
+    allowTextSubmissions: true,
+    allowImageReferences: true,
+    allowResubmission: true,
+  });
   const n = await published({
     submissionsEnabled: true,
     imageReferencesEnabled: true,

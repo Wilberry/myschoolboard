@@ -594,15 +594,19 @@ try {
       }
 
       const accepted = await api(assetStudent, submissionsPath, {
-        expectedSubmissionRevision: 0,
+        expectedSubmissionRevision: 1,
         text: "Synthetic approved image reference submission",
         assetReleaseIds: [assetRelease],
         requestKey: randomUUID(),
       });
-      assert.equal(accepted.status(), 201);
+      assert.equal(
+        accepted.status(),
+        201,
+        "Authorized pupil image-reference submission must succeed",
+      );
       assertPrivateNoStore(accepted);
       const forged = await api(assetOther, submissionsPath, {
-        expectedSubmissionRevision: 0,
+        expectedSubmissionRevision: 1,
         text: "Synthetic attempt to forge another pupil's image reference",
         assetReleaseIds: [assetRelease],
         requestKey: randomUUID(),
@@ -610,11 +614,15 @@ try {
       assert.equal(forged.status(), 404);
       assertPrivateNoStore(forged);
       const textOnly = await api(assetOther, submissionsPath, {
-        expectedSubmissionRevision: 0,
+        expectedSubmissionRevision: 1,
         text: "Synthetic authorized text-only submission",
         requestKey: randomUUID(),
       });
-      assert.equal(textOnly.status(), 201);
+      assert.equal(
+        textOnly.status(),
+        201,
+        "Other enrolled pupil must retain text-only submission access",
+      );
       assertPrivateNoStore(textOnly);
 
       await open(assetStudent, url + "?releaseId=" + release);
