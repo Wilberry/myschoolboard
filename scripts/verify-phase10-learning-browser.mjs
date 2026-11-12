@@ -511,7 +511,11 @@ try {
         `/student-links/${encodeURIComponent(f.studentAccountLinkId)}/revoke`,
         { reason: "Synthetic terminal learning identity revocation" },
       );
-      assert.equal(revocation.status(), 201);
+      assert.equal(
+        revocation.status(),
+        201,
+        `Student link revocation returned HTTP ${revocation.status()}: ${await revocation.text()}`,
+      );
       for (const path of [
         `/my-learning-assignments?releaseId=${secondRelease}`,
         `/learning-assignment-releases/${secondRelease}/submissions`,

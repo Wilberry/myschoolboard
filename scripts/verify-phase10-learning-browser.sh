@@ -209,6 +209,7 @@ printf '\n=== Stage synthetic learning assignment and browser identity ===\n'
   exit 1
 }
 npx vitest run src/modules/learning-assignments/assignments.integration.test.ts \
+  -t 'requires explicit owner policy and defaults submission/Form permissions off' \
   > "$reports/fixture.log" 2>&1 || {
     echo "FAIL: synthetic learning integration fixture (private log: $reports/fixture.log)"
     exit 1
