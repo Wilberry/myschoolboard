@@ -419,6 +419,14 @@ h1 {
   }
 }
 
+/* Keep the attendance class selector within its container. */
+#attendance-class {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
 /* Tenant-authorized academic setup workspace */
 .setup-navigation {
   margin: 22px 0;
