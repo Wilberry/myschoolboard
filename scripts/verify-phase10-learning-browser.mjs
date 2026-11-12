@@ -646,6 +646,43 @@ try {
     async () => {
       const { studentId, enrollmentId, otherStudentId } = f.assetRights;
       const release = f.assetRights.assignmentReleaseId;
+      const assetRelease = f.assetRights.assetReleaseId;
+      const assignmentPath = `/my-learning-assignments?releaseId=${release}`;
+      const submissionsPath = `/learning-assignment-releases/${release}/submissions`;
+
+      const authorizedAssignment = await api(assetStudent, assignmentPath);
+      assert.equal(authorizedAssignment.status(), 200);
+      assertPrivateNoStore(authorizedAssignment);
+      const authorizedSubmissions = await api(assetStudent, submissionsPath);
+      assert.equal(authorizedSubmissions.status(), 200);
+      assertPrivateNoStore(authorizedSubmissions);
+      assert.ok(
+        (await authorizedSubmissions.json()).submissions.some(
+          (submission) =>
+            submission.text ===
+              "Synthetic approved image reference submission" &&
+            submission.assetReleaseIds.includes(assetRelease),
+        ),
+        "Pupil must read their previously authorized image-reference submission before enrollment ends",
+      );
+
+      await assetStudent.page.bringToFront();
+      const authorizedPage = await assetStudent.page.reload();
+      assert.ok(authorizedPage);
+      assert.equal(authorizedPage.status(), 200);
+      assertPrivateNoStore(authorizedPage);
+      await assetStudent.page
+        .getByRole("heading", {
+          name: "Synthetic learning assignment",
+          exact: true,
+        })
+        .waitFor();
+      assert.ok(
+        (await assetStudent.page.locator("body").innerText()).includes(
+          "Synthetic instructions; no automatic grade",
+        ),
+      );
+
       const withdrawal = await api(
         owner,
         `/students/${encodeURIComponent(studentId)}/enrollments/${encodeURIComponent(enrollmentId)}/withdraw`,
@@ -656,9 +693,9 @@ try {
       assert.equal((await withdrawal.json()).enrollment.status, "ENDED");
 
       for (const path of [
-        `/my-learning-assignments?releaseId=${release}`,
-        `/learning-assignment-releases/${release}/submissions`,
-        `/library/asset-releases/${f.assetRights.assetReleaseId}/download`,
+        assignmentPath,
+        submissionsPath,
+        `/library/asset-releases/${assetRelease}/download`,
       ]) {
         const denied = await api(assetStudent, path);
         assert.equal(denied.status(), 404);
