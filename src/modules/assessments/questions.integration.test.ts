@@ -3350,12 +3350,12 @@ describe("Phase 7 exact-assignment private question bank", () => {
           operatorUserId: users.super,
           reviewerScopeId: reviewerScope.id,
           reviewerSectionId: sectionId,
-          teacherAssignmentId: browserAssignmentId,
           pending: {
             evidenceId: browserEvidenceId,
             sourceEventId: browserEvidenceSource.id,
             deliveryId: browserReviewerDelivery.id,
             subjectId: browserSubjectId,
+            teacherAssignmentId: browserAssignmentId,
           },
           reviewed: {
             evidenceId: firstId,

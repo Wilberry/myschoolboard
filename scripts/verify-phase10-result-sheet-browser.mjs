@@ -19,8 +19,16 @@ assert.ok(
   typeof fixture.password === "string" &&
     fixture.password.startsWith("synthetic-asm-question-password"),
 );
-assert.ok(fixture.pending?.evidenceId && fixture.pending?.deliveryId);
-assert.ok(fixture.reviewed?.evidenceId && fixture.reviewed?.teacherDeliveryId);
+assert.ok(
+  fixture.pending?.evidenceId &&
+    fixture.pending?.deliveryId &&
+    fixture.pending?.teacherAssignmentId,
+);
+assert.ok(
+  fixture.reviewed?.evidenceId &&
+    fixture.reviewed?.teacherDeliveryId &&
+    fixture.reviewed?.teacherAssignmentId,
+);
 assert.ok(fixture.privateMarker && fixture.pupilId);
 
 const sourceSha = execFileSync("git", ["rev-parse", "HEAD"], {
@@ -525,19 +533,26 @@ try {
     );
     await axeCheck(teacher.page);
 
-    const revokeAssignment = await schoolAdmin.context.request.post(
-      `${base}/api/schools/${encodeURIComponent(fixture.school)}/teacher-assignments/${encodeURIComponent(fixture.reviewed.teacherAssignmentId)}/revoke`,
-      {
-        data: { reason: "Synthetic result browser revocation" },
-        headers: { origin: base },
-      },
-    );
-    assert.equal(revokeAssignment.status(), 200);
+    for (const assignmentId of [
+      fixture.pending.teacherAssignmentId,
+      fixture.reviewed.teacherAssignmentId,
+    ]) {
+      const revokeAssignment = await schoolAdmin.context.request.post(
+        `${base}/api/schools/${encodeURIComponent(fixture.school)}/teacher-assignments/${encodeURIComponent(assignmentId)}/revoke`,
+        {
+          data: { reason: "Synthetic result browser revocation" },
+          headers: { origin: base },
+        },
+      );
+      assert.equal(revokeAssignment.status(), 200);
+    }
     const teacherAfterRevocation = await inbox(teacher);
     assert.equal(teacherAfterRevocation.status, 200);
     assert.ok(
-      !teacherAfterRevocation.body.items.some(
-        (item) => item.id === reviewedDeliveryId,
+      !teacherAfterRevocation.body.items.some((item) =>
+        [reviewedDeliveryId, fixture.reviewed.teacherDeliveryId].includes(
+          item.id,
+        ),
       ),
     );
     const teacherEvidence = await teacher.context.request.get(
