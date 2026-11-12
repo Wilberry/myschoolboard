@@ -416,9 +416,139 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
       verifyPhase9DatabaseIdentity(process.env);
       if (!/^\/tmp\/phase10-attendance-[\w-]+\.json$/.test(fixture))
         throw Error("Private synthetic attendance fixture path required");
+      // The normal correction suite revokes, then restores, its original
+      // Form Teacher membership. Notification suppression after revocation is
+      // terminal: never reuse that principal or resurrect old deliveries for
+      // browser acceptance. Generate new events for fresh authority instead.
+      const browserRecipient = "browserform";
+      const browserEmail = `correction-${browserRecipient}-${tag}@example.test`;
+      const registered = await auth.api.signUpEmail({
+        body: {
+          email: browserEmail,
+          name: "Synthetic independent attendance browser teacher",
+          password: secret,
+        },
+      });
+      const browserMember = await prisma.membership.create({
+        data: {
+          userId: registered.user.id,
+          schoolId: schoolA,
+          role: "FORM_TEACHER",
+        },
+      });
+      const signed = await auth.api.signInEmail({
+        body: { email: browserEmail, password: secret },
+        headers: new Headers({ origin: env.BETTER_AUTH_URL }),
+        returnHeaders: true,
+      });
+      cookies[browserRecipient] = signed.headers
+        .getSetCookie()
+        .map((entry) => entry.split(";")[0])
+        .join("; ");
+      if (!cookies[browserRecipient])
+        throw Error("Fresh synthetic browser teacher sign-in failed");
+
+      for (const [index, sectionId, reviewer] of [
+        ["primary", primary, "head"],
+        ["secondary", secondary, "principal"],
+      ] as const) {
+        const classId = `correction-browser-${index}-${tag}`;
+        const studentId = `correction-browser-student-${index}-${tag}`;
+        const enrollmentId = `correction-browser-enrollment-${index}-${tag}`;
+        await prisma.schoolClass.create({
+          data: {
+            id: classId,
+            schoolId: schoolA,
+            sectionId,
+            name: `Synthetic browser ${index} class`,
+          },
+        });
+        await prisma.studentRecord.create({
+          data: {
+            id: studentId,
+            schoolId: schoolA,
+            admissionNumber: `BR-${index}-${tag.slice(0, 8)}`,
+            givenName: "Synthetic",
+            familyName: "Browser attendance pupil",
+            status: "ENROLLED",
+          },
+        });
+        await prisma.studentEnrollment.create({
+          data: {
+            id: enrollmentId,
+            schoolId: schoolA,
+            sessionId: year,
+            classId,
+            studentId,
+          },
+        });
+        await prisma.formTeacherResponsibility.create({
+          data: {
+            schoolId: schoolA,
+            sessionId: year,
+            classId,
+            membershipId: browserMember.id,
+            kind: "PRIMARY",
+          },
+        });
+        const created = await submitRoute(
+          request(
+            browserRecipient,
+            "POST",
+            `/api/schools/${schoolA}/attendance`,
+            {
+              classId,
+              sessionId: year,
+              attendanceDate: today,
+              marks: [{ enrollmentId, mark: "PRESENT" }],
+            },
+          ),
+          { params: Promise.resolve({ schoolId: schoolA }) },
+        );
+        if (created.status !== 201)
+          throw Error(
+            `Fresh synthetic attendance submit status ${created.status}`,
+          );
+        const browserRegisterId = (await created.json()).register.id;
+        const approved = await initialApprove(browserRegisterId, reviewer);
+        if (approved.status !== 200)
+          throw Error(
+            `Fresh synthetic attendance approval status ${approved.status}`,
+          );
+      }
+
+      // Only enable the already-reviewed academic adapter on the attested
+      // disposable fixture; check real delivery before exporting the fixture.
+      for (const flag of [
+        "PHASE10_INAPP_ENABLED",
+        "PHASE10_MODULE_INAPP_ENABLED",
+        "PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED",
+      ])
+        vi.stubEnv(flag, "true");
+      await deliverAttendance();
+      request(browserRecipient, "GET", "/synthetic-inbox");
+      const freshInbox = await readModuleInbox(schoolA);
+      const freshAttendance = freshInbox.items.filter(
+        (item) => item.href === `/schools/${schoolA}/attendance`,
+      );
+      if (freshAttendance.length !== 2)
+        throw Error(
+          `Fresh synthetic attendance delivery count ${freshAttendance.length}`,
+        );
+      request("form", "GET", "/synthetic-inbox");
+      const revokedPrior = await readModuleInbox(schoolA);
+      if (
+        revokedPrior.items.some(
+          (item) => item.href === `/schools/${schoolA}/attendance`,
+        )
+      )
+        throw Error("Old attendance notifications reappeared after revocation");
+      vi.unstubAllEnvs();
+
       await writeFile(
         fixture,
         JSON.stringify({
+          browserRecipient,
           tag,
           school: schoolA,
           foreign: schoolB,

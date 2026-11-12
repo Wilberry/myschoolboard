@@ -86,7 +86,9 @@ try {
     headless: true,
     args: ["--no-sandbox"],
   });
-  const form = await actor("form");
+  assert.equal(f.browserRecipient, "browserform");
+  const form = await actor(f.browserRecipient);
+  const oldForm = await actor("form");
   const support = await actor("support");
   const foreign = await actor("foreign");
   let item;
@@ -97,6 +99,14 @@ try {
       assert.equal(accepted.status, 200);
       assert.match(accepted.cache ?? "", /private.*no-store/);
       const payload = JSON.stringify(accepted.body);
+      assert.ok(
+        !payload.includes("BR-primary-"),
+        "Synthetic primary pupil ID leaked",
+      );
+      assert.ok(
+        !payload.includes("BR-secondary-"),
+        "Synthetic secondary pupil ID leaked",
+      );
       for (const privateValue of [
         "COR-A-1",
         "COR-B-1",
@@ -119,6 +129,15 @@ try {
   await check(
     "P10-ATTENDANCE-BR-02 support and foreign school cannot consume the attendance events",
     async () => {
+      const previouslyRevoked = await inbox(oldForm);
+      assert.equal(previouslyRevoked.status, 200);
+      assert.equal(
+        previouslyRevoked.body.items.filter(
+          (x) => x.href === `/schools/${f.school}/attendance`,
+        ).length,
+        0,
+        "Terminally suppressed original teacher notifications must remain hidden",
+      );
       const other = await inbox(support);
       assert.equal(other.status, 200);
       assert.equal(other.body.items.length, 0);
