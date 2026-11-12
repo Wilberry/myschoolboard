@@ -682,8 +682,9 @@ try {
       assert.notEqual(studentId, otherStudentId);
 
       await assetStudent.page.bringToFront();
-      await assetStudent.page.reload();
-      await current(assetStudent);
+      const concealedPage = await assetStudent.page.reload();
+      assert.ok(concealedPage);
+      assert.ok([200, 404].includes(concealedPage.status()));
       assert.equal(
         await assetStudent.page
           .getByRole("heading", {
