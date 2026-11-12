@@ -363,11 +363,29 @@ try {
   );
   for (const c of contexts) await c.close().catch(() => {});
   await browser.close();
-  for (const child of children)
+  for (const child of children) {
+    const exited =
+      child.exitCode !== null || child.signalCode !== null
+        ? Promise.resolve()
+        : new Promise((resolve) => child.once("exit", resolve));
     try {
       process.kill(-child.pid, "SIGTERM");
-    } catch {}
+    } catch (error) {
+      if (!(
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "ESRCH"
+      ))
+        throw error;
+    }
+    await exited;
+  }
   if (db) await db.end();
   for (const tempDir of tempDirs)
-    await rm(tempDir, { recursive: true, force: true });
+    await rm(tempDir, {
+      recursive: true,
+      force: true,
+      maxRetries: 5,
+      retryDelay: 100,
+    });
 }
