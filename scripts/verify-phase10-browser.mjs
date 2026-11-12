@@ -693,17 +693,38 @@ try {
       );
       await student.page.goBack();
       await student.page.waitForURL(url + "/" + release);
-      await until(() =>
-        student.page.evaluate(
-          () =>
-            window.__phase10LifecycleEvents?.some(
-              (event) => event.type === "pageshow" && event.persisted,
-            ) ?? false,
-        ),
+      await student.page
+        .getByText(
+          "Communication records unavailable. Your access or the school’s visibility policy may have changed.",
+          { exact: true },
+        )
+        .waitFor();
+      const restoreState = await student.page.evaluate(() => {
+        const flattenReasons = (node) =>
+          node
+            ? {
+                reasons: (node.reasons ?? []).map(({ reason, source }) => ({
+                  reason,
+                  source,
+                })),
+                children: (node.children ?? []).map(flattenReasons),
+              }
+            : null;
+        const navigation = performance.getEntriesByType("navigation")[0];
+        return {
+          events: window.__phase10LifecycleEvents ?? [],
+          notRestoredReasons: flattenReasons(navigation?.notRestoredReasons),
+        };
+      });
+      const restoredEvents = restoreState.events;
+      const restoredShow = restoredEvents.find(
+        (event) => event.type === "pageshow" && event.persisted,
       );
-      const restoredEvents = await student.page.evaluate(
-        () => window.__phase10LifecycleEvents,
-      );
+      if (!restoredShow)
+        console.log(
+          "BFCache non-restoration diagnostics",
+          JSON.stringify(restoreState.notRestoredReasons),
+        );
       assert.ok(
         restoredEvents.some(
           (event) => event.type === "pagehide" && event.persisted,
@@ -711,18 +732,14 @@ try {
         "The private page must enter the browser back-forward cache",
       );
       assert.equal(
-        restoredEvents.find(
-          (event) => event.type === "pageshow" && event.persisted,
-        )?.protectedTitleVisible,
+        restoredShow?.protectedTitleVisible,
         false,
         "Protected content must be concealed before BFCache-restored page handlers run",
       );
-      await student.page
-        .getByText(
-          "Communication records unavailable. Your access or the school’s visibility policy may have changed.",
-          { exact: true },
-        )
-        .waitFor();
+      assert.ok(
+        restoredShow,
+        "A genuine persisted BFCache restore is required",
+      );
       assert.equal(
         await student.page
           .getByRole("heading", { name: title, exact: true })
