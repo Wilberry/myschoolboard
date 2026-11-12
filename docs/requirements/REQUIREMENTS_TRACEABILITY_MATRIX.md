@@ -41,7 +41,46 @@ current-session task/submission denial and protected-page concealment. Prisma
 generation, fresh deployment and exact checksums for all 89 migrations, the
 focused fixture setup (1 passed, 22 filtered), and production build also
 passed. Terminal enrollment revocation, asset-rights browser intersection and
-whole P10-08 remain open. Evidence:
+whole P10-08 remained open at that earlier checkpoint. The two learning
+authorization scenarios were subsequently verified in the current evidence
+section below. Evidence:
+[cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
+## P10-08 authenticated learning enrollment and asset-rights browser slice — 12 November 2026
+
+At source commit `64c7333376c0960a50f1a66c73f9d443a7227f86`, all eight
+authenticated learning browser scenarios passed on a fresh nonce-attested
+PostgreSQL 17 tmpfs database: the six existing owner/teacher/reviewer,
+submission, privacy, accessibility, withdrawal and identity-revocation
+scenarios plus (1) real audited enrollment withdrawal and immediate current
+session denial of task, submission and asset access while a peer retained
+task/submission access, and (2) two independently verified same-class pupils
+reading the same assignment while only the explicitly released pupil could
+fetch and submit the approved synthetic image. The peer could submit text only;
+guardian, foreign-school and forged asset access remained denied. Prisma
+generation, fresh deployment and exact checksums for all 89 migrations, the
+focused fixture (1 passed, 22 filtered), production build, Chrome
+148.0.7778.96, axe WCAG checks, and runner cleanup also passed. This closes
+these two learning browser slices only; full P10-08 and the Phase 10 release
+gate remain open. Evidence:
+[cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
+## DEL-REQ-001 integrated retention and recovery evidence — 12 November 2026
+
+At integrated source commit `839744e55df1c381de9821e7302eb16ab5cd8ed1`, a
+fresh nonce-attested PostgreSQL 17 tmpfs database applied all 89 migrations
+with exact checksums; the lifecycle integration suite passed 12/12, the
+production build passed, and the authenticated Chrome 148.0.7778.96 lifecycle
+browser passed 7/7. Coverage includes tenant/role isolation, concurrent
+idempotent trash/restore/custody changes, source and audit immutability,
+recovery lineage, holds, exact 30/90-day boundaries, bounded expiry and
+`PURGE_BLOCKED` retention, Phase 10 outbox isolation, rollback/retry,
+authorization revocation, accessible history and sign-out. This is verified
+acceptance evidence for the supported never-submitted lesson-draft lifecycle
+slice, not full DEL-REQ-001. D-063 continues to prohibit physical purge of
+protected academic/audit history; D-064 keeps unsupported lifecycle
+notifications pending without inferred recipients. Production scheduling and
+generic handling of additional source types are not verified. Evidence:
 [cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
 ## P10-07 result-sheet notification delivery slice — 12 November 2026
@@ -100,7 +139,6 @@ build and zero-vulnerability audit pass. Native Chromium/axe and remaining
 source/audience contracts remain open.
 See the [permission audit checkpoint](../quality/PHASE10_PERMISSION_AUDIT_20261109.md).
 
-
 ## Phase 10 security notification delivery — 8 November 2026
 
 Actual account-security outbox events now deliver to their current subject or,
@@ -111,7 +149,6 @@ Actual checks: 207 guards, 512 Vitest tests, 83 exact/fresh migrations, static/b
 checks and five native Chromium workflows, including actual CLI role revocation.
 Remaining P10-07/P10-08 gates stay open. See the
 [delivery checkpoint](../quality/PHASE10_SECURITY_INAPP_20261108.md).
-
 
 ## Phase 10 account-security evidence — 8 November 2026
 
@@ -125,7 +162,6 @@ Chromium privacy/accessibility/security workflows. Source notification delivery,
 permission/credential-change coverage and remaining P10-08 gates stay open. See
 [authentication checkpoint](../quality/PHASE10_AUTHENTICATION_SECURITY_20261108.md).
 
-
 ## Phase 10 subscription-boundary observations — 8 November 2026
 
 A current-platform-operator worker observes persisted expiry using database time,
@@ -134,7 +170,6 @@ outbox records. Restricted platform metadata reads preserve inactive-school
 academic denials. School delivery remains pending until its operational reader
 exists. See the [boundary checkpoint](../quality/PHASE10_SUBSCRIPTION_BOUNDARIES_20261108.md).
 P10-07 and P10-08 remain partial.
-
 
 ## Phase 10 module retry and paged recovery — 8 November 2026
 
@@ -146,7 +181,6 @@ and multi-page recovery are verified; all intended recipients receive once.
 See the [recovery checkpoint](../quality/PHASE10_MODULE_RECOVERY_20261108.md).
 P10-07/P10-08 remain partial.
 
-
 ## Phase 10 academic notification adapters — 8 November 2026
 
 Attendance, corrections, lessons and result-sheet review add seven source-owned
@@ -156,7 +190,6 @@ Actual local checks: 207 guards, 493 Vitest tests, 77 exact migration checksums,
 independent fresh bootstrap, lint, TypeScript, formatting and production build.
 P10-07 operational/security adapters and P10-08 remain open. See the
 [academic checkpoint](../quality/PHASE10_ACADEMIC_NOTIFICATIONS_20261108.md).
-
 
 ## Phase 10 report/financial alerts and unified inbox — 8 November 2026
 
@@ -169,7 +202,6 @@ three family Chromium workflows and scoped fee-versus-library denial. Eleven
 source contracts now exist; remaining P10-07/P10-08 gates stay open. See the
 [family checkpoint](../quality/PHASE10_REPORT_FINANCIAL_NOTIFICATIONS_20261108.md).
 
-
 ## Phase 10 source capture and learning/resource adapters — 8 November 2026
 
 Thirty-six school ledgers capture minimal immutable source envelopes/outbox rows
@@ -180,7 +212,6 @@ unknown source contracts stay pending. Actual local verification: 207 guards,
 learning/audit Chromium workflows passed. P10-07 remains partial and P10-08 open.
 See the [source checkpoint](../quality/PHASE10_SOURCE_ADAPTER_CHECKPOINT_20261108.md).
 
-
 ## Phase 10 registered audit inspection — 8 November 2026
 
 P10-07 now includes owner-only minimal metadata inspection across 33 registered
@@ -190,7 +221,6 @@ cross-tab sign-out checks pass. Notification source adapters and the complete
 security-audit pipeline remain outstanding; whole Phase 10 remains PARTIAL.
 See the [audit checkpoint](../quality/PHASE10_AUDIT_INSPECTION_20261108.md).
 
-
 ## COM/LIB/SEC learning evidence — 8 November 2026
 
 P10-06 implements the selected separate learning workflow, explicit owner policy,
@@ -198,7 +228,6 @@ independent review, current pupil submissions, immutable teacher feedback and
 approved-resource audience intersection. Eleven PostgreSQL and five native
 Chromium scenarios passed; full Phase 10 remains PARTIAL pending P10-07/P10-08.
 See the [checkpoint](../quality/PHASE10_LEARNING_CHECKPOINT_20261108.md).
-
 
 ## LIB-REQ-001 catalog/raster evidence — 8 November 2026
 
@@ -208,7 +237,6 @@ Seven authenticated Chromium checks and PostgreSQL/filesystem tests cover
 authorization, expiry, withdrawal, supersession and integrity. Learning assignments
 and full operational/adapter acceptance are outstanding. LIB/COM/AUD remain
 PARTIAL overall. See the [checkpoint](../quality/PHASE10_LIBRARY_ASSETS_CHECKPOINT_20261107.md).
-
 
 ## Phase 10 implementation evidence — 7 November 2026
 
@@ -220,8 +248,6 @@ class migrations and exact 66-migration inventory preserve the accepted baseline
 LIB-REQ-001 is not implemented by these changes. Packages P10-04–08 remain
 outstanding; no catalog/asset/assignment/adapter acceptance is inferred.
 See [current checkpoint](../quality/PHASE10_NOTICES_CLASS_ACCEPTANCE_20261107.md).
-
-
 
 ## Phase 8 local acceptance — 6 November 2026
 
@@ -252,7 +278,6 @@ superseded by this acceptance record, not retroactively changed to passes.
 **Remote main integration is pending**: the running environment denies
 `api.github.com`, preventing the established PR workflow. Main remains
 `aa74a0f0265fe113ad8cb4fe9440cd7f51a1b27d`. No production release is authorized.
-
 
 ## Phase 8 recipient publication — D-061 / ADR-047 (2026-11-06)
 
@@ -291,7 +316,6 @@ Validation and acceptance evidence are recorded in
 `docs/quality/PHASE8_CLOUD_COMPLETION_20261106.md`; earlier historical sections
 below retain their original authored/unverified status and are not current
 claims of completion.
-
 
 ## Phase 8 immutable internal official report composition — RES-REQ-001 partial; TEN-REQ-001/SEC-REQ-001 partial (AUTHORED, UNVERIFIED)
 
@@ -531,12 +555,12 @@ after confirming port 3000 is free, and invokes uniquely labeled synthetic
 fixture preparation. Focused safety tests are authored and run separately;
 the database-writing launcher itself has not been executed. OPS-REQ-001 status
 and Phase 1–7 acceptance are unchanged.
+
 ## Phase 7 returned-original-mark correction remediation — AUTHORED, UNVERIFIED
 
 `feature/phase7-returned-manual-mark-remediation` resolves the returned-proposal dead end in the original manual grade review workflow. A **terminally RETURNED initial manual mark** may now be amended only through a new immutable reasoned `AssessmentManualCorrectionRequest` by its current exact assigned teacher, followed by the same independently verified PRIMARY HEAD_OF_SECTION or SECONDARY PRINCIPAL academic decision. SQL requires the original initial review to exist (APPROVED or RETURNED), the same active original teacher/enrollment/school and mark limits, a changed bounded value, and no already pending correction. It does **not** change or overwrite the original mark or returned decision.
 
 Current teacher correction context shows a returned original's approved value as **not yet approved**; the verified reviewer queue includes its correction request. The approved-only gradebook remains incomplete while returned initial marks or correction requests lack approval; when the first correction is independently APPROVED, its points become the reviewed effective mark even if the immutable initial decision remains RETURNED. New `RETURNED_CORRECTION_PENDING` status makes the interim state explicit. Synthetic returned-first/reviewed-correction flow authored; Node regression guard updated. No official/student result, CBT key or report publication. Actual SQL/Node/Vitest/full CI checks NOT RUN, Phase 6/7 acceptance BLOCKED. D-050/ADR-036.
-
 
 ## Phase 7 reviewed-only manual academic gradebook foundation — AUTHORED, NOT VERIFIED
 
@@ -546,13 +570,11 @@ For each student/written component, it distinguishes **PENDING_TEACHER_MARK**, *
 
 Synthetic authenticated actual-session test cases compare unapproved original, initial APPROVED, pending correction, approved later revision, teacher-only and foreign role/tenant denial; Node source guard included in existing npm test/verify:local:guards. **AUTHORED BUT NOT EXECUTED**. No migration added in this slice (upstream approval/correction migrations remain unexecuted). Phase 6 and 7 prerequisite gates, PostgreSQL, full CI/security audit BLOCKED. D-049/ADR-035.
 
-
 ## Phase 7 independent manual mark corrections — AUTHORED, UNVERIFIED
 
 `feature/phase7-manual-mark-correction-decisions` implements immutable, sequential `AssessmentManualCorrectionRequest` and one terminal `AssessmentManualCorrectionDecision` per request. Original active same-school TEACHER/assignment may propose changed 0..max integer points **only after independently APPROVED initial mark**, with a 5–500 character reason. The school-row-locked PostgreSQL insert guard checks active exact original teacher, school/class/section/subject/session/term, original pupil/enrollment, rejects a second pending request, rejects a proposed value equal to the last approved effective mark and assigns the next revision and UTC timestamp. The reviewer must be the separately verified exact class-section **HEAD_OF_SECTION for PRIMARY** or **PRINCIPAL for SECONDARY**. Shared initial-mark SQL reviewer validation runs again on each terminal correction decision; stale/duplicate decisions and historical UPDATE/DELETE/TRUNCATE are prohibited.
 
-A correction is not an overwrite. The initial mark remains and effective *academic-approved* points are the latest APPROVED correction revision, or the approved initial mark when no correction has been approved; pending and RETURNED revisions remain audit-only. Current exact TEACHER may see their own approved mark history and request correction; verified-section reviewer sees only eligible pending requests via repeated final SQL joins. Private no-store routes and school-gated teacher/reviewer pages authored. Synthetic real-session correction/review/return/race/immutability tests and Node guards authored but NOT EXECUTED. No official result publication or CBT key exposure, no live data or merge. D-048/ADR-034. Local disposable PostgreSQL, full CI, strict audit, prior Phase 6/7 gates BLOCKED.
-
+A correction is not an overwrite. The initial mark remains and effective _academic-approved_ points are the latest APPROVED correction revision, or the approved initial mark when no correction has been approved; pending and RETURNED revisions remain audit-only. Current exact TEACHER may see their own approved mark history and request correction; verified-section reviewer sees only eligible pending requests via repeated final SQL joins. Private no-store routes and school-gated teacher/reviewer pages authored. Synthetic real-session correction/review/return/race/immutability tests and Node guards authored but NOT EXECUTED. No official result publication or CBT key exposure, no live data or merge. D-048/ADR-034. Local disposable PostgreSQL, full CI, strict audit, prior Phase 6/7 gates BLOCKED.
 
 ## Phase 7 manual mark initial academic review — AUTHORED, NOT VERIFIED
 
@@ -560,13 +582,11 @@ A correction is not an overwrite. The initial mark remains and effective *academ
 
 The private reviewer queue final query repeats verified section, role/stage, current student and assignment joins; only its own relevant initial pending proposals are returned. The reviewer UI and private no-store decision API preserve reasons and do not expose answer keys. Synthetic authenticated tests for wrong role/section, duplicate and immutable audit and read-only Node guard authored, NOT EXECUTED. Phase 6/prior Phase 7 DB migration and full strict local CI/security acceptance remain BLOCKED. D-047 / ADR-033; Phase 7 partial.
 
-
 ## ASM-REQ-001 / T-ASM-001 — provisional teacher-written assessment mark proposals (PARTIAL / UNVERIFIED)
 
 - Additive `AssessmentManualComponent` and `AssessmentManualMarkProposal` with exact school/term/class/subject/teacher assignment; same-school class/session active student enrollment tuple; separate immutable first per-pupil component proposal, earned integer 0..max, reason and source actor. New SQL `20261012340000_phase7_manual_mark_proposals` validates active TEACHER actor and original assignment, school/term/class/section/subject and actual ENROLLED pupil/ACTIVE enrollment and denies UPDATE/DELETE/TRUNCATE, cross-tenant and duplicate writes.
 - Authenticated `manual-mark-service.ts`, private `assessment-manual-components` GET/POST, `[componentId]/students` private key-free exact-teacher roster and `assessment-manual-proposals` POST plus teacher editor/page. A proposal is explicitly UNAPPROVED_NOT_SCORED and **not** read by objective scorer, class-sheet/weighted grade or report APIs.
 - `questions.integration.test.ts` synthetic role/tenant, bounded input, component/pupil relation, duplicate, forged direct SQL actor, immutability and exclusion-from-class-sheet cases; `scripts/phase7-manual-mark-proposal-guard.test.mjs` retained in full tests. **Authored only, NOT executed.** Teacher score correction, independent HM/Principal approval and result publication remain open; ASM-REQ-001 partial, Phase 6/CI/security gate blocked.
-
 
 ## SCH-REQ-001 / ASM-REQ-001 / T-ASM-001 — immutable school grading preview profile (PARTIAL / UNVERIFIED)
 
@@ -575,23 +595,19 @@ The private reviewer queue final query repeats verified section, role/stage, cur
 - Pure `grading-policy.ts` and Vitest tests require complete positively weighted categories; missing/unscored yields `PENDING`, never zero or official grade. Synthetic authenticated school role/tenant/wrong weights/forged actor/immutable revisions and class-sheet preview tests AUTHORED, NOT EXECUTED. `scripts/phase7-grading-policy-guard.test.mjs` added to unchanged full test suite.
 - ASM/SCH requirements still partial; school adoption, manual marking and official result publication not implemented/accepted. Phase 6 and mandatory DB/CI/security exit gates blocked.
 
-
 ## ASM-REQ-001 / T-ASM-001 — private teacher marking and provisional class sheets (PARTIAL, NOT VERIFIED)
 
 - `src/modules/assessments/objective-score-service.ts`: signed-in active exact teacher's submitted-unscored attempt metadata GET; internal `scoreInternalSubmittedAttempt` SQL-computed immutable key-only score. `assessment-score-queue` GET and `assessment-scores/[attemptId]` bodyless POST return no raw answers or correct keys; current school/draft teacher/assignment/term and publication state rechecked.
 - `src/modules/assessments/class-record-service.ts`, school `assessment-class-records` private GET, teacher `assessment-class-records` and `assessment-marking` pages/workspaces: exact active assigned teacher and same class/subject/session/term active enrollment, approved+published/not-withdrawn drafts, highest percent scored submitted attempt, pending not zero and aggregate scored-only percentages, no student result publication, 500 pupil/30 assessment caps with ambiguous student/class enrollment conflicts.
 - Synthetic authenticated integration cases in `questions.integration.test.ts`: teacher queue/scoring idempotence, wrong role/school denial, objective-marked pupil provisional sheet, privacy; `scripts/phase7-class-record-guard.test.mjs` authored in complete test scripts. **All authored, NOT EXECUTED.** Mandatory Phase 6 and local DB/CI/security gate blocked. ASM-REQ-001 remains partially implemented pending teacher/graded-business-policy acceptance and official-result Phase 8.
 
-
 ## Phase 7 internal objective CBT auto-scoring (AUTHORED, NOT VERIFIED)
 
 `feature/phase7-cbt-objective-scoring` adds immutable `AssessmentAttemptScore` (one per exact school/attempt) with max/earned weighted marks, basis-point percentage, correct count, pass threshold and UTC timestamp. An authenticated current ACTIVE exact original TEACHER for the assessment class/subject/session invokes an **internal-only** serializable scoring function after a terminal submitted attempt on a sealed, APPROVED and PUBLISHED (not withdrawn) active assessment. SQL BEFORE INSERT repeats the exact actor/teacher/assignment/term/submission authorization and **computes all numeric results itself** by joining the private `AssessmentQuestionKey` in the database and selecting each question's highest accepted response revision, counting unanswered questions as zero. The service never selects keys or accepts numeric grades from the client. Score records cannot be updated/deleted/truncated or duplicated; idempotent calls return the one original snapshot. Student scoring/result endpoints and official report publication remain absent. Synthetic correct/latest-response, unauthorized scoring, replay and immutable audit tests plus Node guards AUTHORED BUT NOT EXECUTED; no migrations or full CI/e2e/audit run. This is objective marking only—manual theory marking, review and official results are separate. D-043/ADR-029. Phase 6 and Phase 7 exit BLOCKED.
 
-
 ## Phase 7 key-blind enrolled-student CBT resume (authored, NOT VERIFIED)
 
 Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCbtAttempt`: an **internal-only** single final SQL query for one exact signed-in, active STUDENT membership → unrevoked administrator-attested StudentAccountLink → ENROLLED StudentRecord and ACTIVE exact class/session StudentEnrollment → sealed, separately APPROVED and PUBLISHED/not WITHDRAWN assessment, current teacher assignment/class/section/subject/session/term, and an unsubmitted attempt strictly inside its server deadline. Returns bounded (up to 50) ordered question prompts/options/points and **only that student's latest saved answer option/revision** with an attempt's ID/number/title/server time bounds; no answer key, `correctIndex`, grade, other student, pupil PII or staff questions. After submission, expiry, revocation or withdrawal, the query returns NOT_FOUND. This foundation deliberately creates **no student-facing API or browser path** pending full Phase 6/student/DB security acceptance. Synthetic real-session test cases for owner/wrong actor/tenant/latest revision/after-submission and read-only Node guards are AUTHORED BUT NOT EXECUTED. All previous strict local CI/audit gates still required. See D-042 / ADR-028.
-
 
 ## ASM-REQ-001 / T-ASM-001 — append-only CBT answer revisions and final submission (PARTIAL; UNVERIFIED)
 
@@ -600,7 +616,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - `questions.integration.test.ts` extended with synthetic auth actor mismatch, accepted and changed-payload idempotent replay, revised response number, invalid question/choice, terminal submission and direct ORM audit-mutation denials. `scripts/phase7-cbt-answer-guard.test.mjs` added to Node guard suites while all existing Vitest/security audit checks remain enabled. Both AUTHORED BUT NOT EXECUTED. Exact PostgreSQL server clock, foreign classes, forged SQL and concurrent boundary races require disposable DB.
 - ASM-REQ-001 PARTIALLY AUTHORED, NOT VERIFIED; Phase 6 prerequisite and strict local CI/security gate BLOCKED. No real CBT availability.
 
-
 ## ASM-REQ-001 / T-ASM-001 — exact verified-student CBT attempt reservation (PARTIAL / UNVERIFIED)
 
 - Additive Prisma `AssessmentAttempt` and `20261012300000_phase7_cbt_attempt_admission` with school/draft/pupil/enrollment/class/session/student member/unrevoked attested link composite FKs, immutable attempt ordinal/timestamps and SQL approval+publication+active class/term/assignment and student actor/identity checks. Explicit PUBLISHED without WITHDRAWN and exact ACTIVE enrollment required; a STUDENT role, matching name/email or class string alone never enables admission.
@@ -608,14 +623,12 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - `src/modules/assessments/attempt-reservation-service.ts`: authenticated internal-only, exact candidate selection and serializable insertion; **no HTTP student endpoint, attempt resume, question delivery, autosave, submit, scoring or score sheet**.
 - `questions.integration.test.ts` synthetic real-session attempted bypass/race/revocation and audit immutability test; `scripts/phase7-attempt-admission-guard.test.mjs` added to unchanged full Node/Vitest path. Both AUTHORED, NOT EXECUTED. Local PostgreSQL, security audit and Phase 6 prerequisites remain blocked. ASM-REQ-001 remains only partially authored.
 
-
 ## ASM-REQ-001 / T-ASM-001 — controlled publication/withdrawal subset (authored; NOT VERIFIED)
 
 - `AssessmentPublicationAction`, `AssessmentPublicationEvent` Prisma + `20261012290000_phase7_assessment_publication` SQL: append-only school/draft/actor composite FK, school-Super-Admin-only current actor verification, prerequisite terminal HM/Principal APPROVED sealed draft, active school/class/section/subject/assignment/session/term and immutable PUBLISHED then optional terminal WITHDRAWN sequence. Cannot publish a RETURNED draft or silently republish withdrawn configuration.
 - `src/modules/assessments/publication-service.ts` and private `assessment-publications` routes/admin page: school-locked serializable separate admin reasoned publication/withdrawal, bounded approved metadata queue, no keys, question text, student attempts, scores, exports or automatic CBT visibility.
 - `questions.integration.test.ts` synthetic stage-approved vs returned, wrong role/foreign school, duplicate, forged role, terminal withdrawal and audit immutability tests; `scripts/phase7-publication-guard.test.mjs` included in `npm test` and `verify:local:guards`. All tests AUTHORED, NOT EXECUTED.
 - ASM-REQ-001 still PARTIALLY AUTHORED; Phase 6 verified student identity/enrollment, attempt limits, CBT delivery, autosave, scoring and class record sheets and full security audit remain open.
-
 
 ## ASM-REQ-001 / T-ASM-001 — section academic moderation and attempt planning (authored; unverified)
 
@@ -625,7 +638,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - `src/modules/assessments/questions.integration.test.ts` synthetic HM/Principal primary/secondary scope, wrong-role/stage/foreign denial, revoked grant, immutable approval and preview key omission. `scripts/phase7-cbt-review-guard.test.mjs` includes parent SQL dollar-quote regression and review invariants in `npm test` and `verify:local:guards`. All tests **AUTHORED NOT EXECUTED**; executed local DB/CI still pending.
 - Parent assessment migration PL/pgSQL delimiter bug fixed in cumulative branch. ASM-REQ-001 remains PARTIALLY AUTHORED; Phase 6 prerequisite and mandatory security gate BLOCKED.
 
-
 ## ASM-REQ-001 / T-ASM-001 — assessment configuration subset (authored; NOT EXECUTED)
 
 - Models: `AssessmentDraft` QUIZ/TEST/EXAM UTC term-bound immutable config, `AssessmentDraftQuestion` (ordered exact assignment keyed question IDs and points), `AssessmentDraftSeal` (one-time complete snapshot). SQL guards enforce active TEACHER/school/class/subject/session/term and same-assignment question+key; CHECK: duration 5–180, maxAttempts 1–3, passPercent 0–100, item position 1–50/points 1–20, schedule contains duration; seal denies later additions.
@@ -633,14 +645,12 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - Tests: extension of `questions.integration.test.ts` for role/tenant, invalid ranges, duplicate selection, sealed draft, forged actor and immutable snapshots; `scripts/phase7-assessment-draft-guard.test.mjs` included in existing Node + Vitest run. **Authored only, NOT executed**. Full local CI and audit blocked, Phase 6 unverified.
 - ASM-REQ-001 still partial, NOT accepted; attempt-limit enforcement must be independently implemented in future CBT attempt service, and passing-percent values are definitions only until validated score computation exists.
 
-
 ## ASM-REQ-001 / T-ASM-001 — Phase 7 question bank candidate (authored, UNVERIFIED)
 
 - `AssessmentQuestion` and separate `AssessmentQuestionKey`, migration `20261012260000_phase7_question_bank`: exact school/teacher membership/class/subject/session/term/assignment tuple, validated immutable MCQ prompt/options, secret-key composite FK, independent SQL actor/scope and key-index triggers, immutable UPDATE/DELETE/TRUNCATE protections.
 - `src/modules/assessments/question-service.ts`, school assessment-questions POST/GET, teacher question-bank page/editor: current exact ACTIVE TEACHER assignment, no role-only or combined scope access; metadata GET/POST never includes correctIndex or answerKey, capped to 100. **No student read/delivery route.**
 - `src/modules/assessments/questions.integration.test.ts` synthetic authenticated role/foreign/class/session/key-secrecy/immutability tests; `scripts/phase7-question-bank-guard.test.mjs` included in existing `npm test` and `verify:local:guards`. **AUTHORED, NOT EXECUTED**.
 - This slice implements question creation only; assessment configuration, attempt limits, scoring, grading, class records and proper key publication boundaries remain incomplete. Full local PostgreSQL/CI/audit acceptance and Phase 6 prerequisite also outstanding. ASM-REQ-001 remains **specified + partially authored, not tested/complete**.
-
 
 ## LES-REQ-001 — student identity, released lesson/term access and schemes (candidate, NOT VERIFIED)
 
@@ -650,16 +660,13 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - T-LES student disclosure & scheme: `src/modules/lesson-notes/review.integration.test.ts` extended with synthetic real-session student binding, duplicate, no-link, wrong class, terminal revoke, role revoke, term close, typed scheme week guard, creation, review and release; `scripts/phase6-identity-release-guard.test.mjs` authored and included in unchanged `npm test` + `verify:local:guards`. **Not executed.**
 - Status: **Substantial authored implementation, unverified**. Open: operator-confirmed disposable-DB schema/SQL/concurrency tests, actual identity-verification policy/evidence safeguards, accessibility/browser, full local CI-equivalent and dependency security gate. LES-REQ-001 not complete/accepted.
 
-
 ## LES-REQ-001 release workflow candidate (authored, not executed)
 
 `LessonReleaseEvent` immutable schema and `20261012230000_lesson_approved_release` additive SQL actor/scope/approval guards, `lesson-notes/release-service.ts`, release-read, private reviewer GET/POST routes and server-gated release page add separate approved-revision release and withdrawal. No user obtains learner content on approval alone; no student/guardian API is exposed. `review.integration.test.ts` adds synthetic wrong-role/stage, old revision, duplicate, withdrawal and tamper cases (**AUTHORED, NOT EXECUTED**). Actual verified student identity/enrollment visibility, browser tests and full CI remain open. LES-REQ-001 NOT COMPLETE.
 
-
 ## Phase 6 calendar-day closure subset (ATT-REQ-001, SCH-REQ-001; unverified)
 
 `SchoolAttendanceDayRevision` schema, `20261012220000_attendance_school_days` SQL, `policy-service.ts`, `attendance-days` POST, school policy UI and submission-day guard introduce explicit immutable school-date closures. No inferred weekend rule; recorded attendance prevents retroactive redesignation. Tests authored in `policy.integration.test.ts`; all DB tests, migrations and acceptance gates remain **unexecuted**. LES-REQ-001 lesson release and authorized pupil-class/period visibility remain separately outstanding.
-
 
 ## Attendance school calendar and correction windows — ATT-REQ-001 / SCH-REQ-001 (authored, not verified)
 
@@ -668,7 +675,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - `app/api/schools/[schoolId]/attendance-policy`, `app/schools/[schoolId]/attendance-policy`: authenticated, active tenant `school:configure` admin editor and private POST with reasoned audit. Existing Form Teacher, HM and Principal permissions are not broadened.
 - `school-date-policy.test.ts` and `policy.integration.test.ts`: authored, NOT executed. Missing DB migration verification, full CI, browser, holiday/calendar exception policy and historical acceptance. ATT-REQ-001/SCH-REQ-001/SEC-REQ-001 remain **partially authored, incomplete**.
 
-
 ## Attendance SQL bypass hardening — ATT-REQ-001/T-ATT-001 (unverified)
 
 - Finding: prior DB SUBMITTED-event trigger verified original actor and **at least one** attendance entry, but did not require all active class/session enrolled pupils. API full-roster check was insufficient against bypassing the application using direct SQL.
@@ -676,13 +682,11 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - Tests: synthetic direct-SQL partial-class transaction rejection and rollback in `routes.integration.test.ts`, read-only `scripts/attendance-ledger-guard.test.mjs` included in `npm test`. **Authored, not run**. Ten GitHub content static-consistency presence checks were executed; these do not meet PostgreSQL, authorization or CI acceptance.
 - Status remains **partially authored, unverified**; do not mark security/attendance complete.
 
-
 ## ATT-REQ-001 correction read/workspace extension — still unverified
 
 - `src/modules/attendance/corrections-read.ts` and `corrections-read-http.ts`: Form Teacher current-primary-responsibility approved-register/entry queries and exact HM/Principal active-section pending queue/detail; select originalMark alongside latest APPROVED revision effectiveMark. Pending and RETURNED proposals are excluded from corrected effective value.
 - `app/schools/[schoolId]/attendance-corrections` and `attendance-correction-reviews`: two separately server-restricted pages and client editors with explicit reasoned request/review interactions, bounded private projections.
 - `corrections.integration.test.ts`: extended synthetic disposable-DB cases on cross-tenant/role denial, queue lacking pupil data, per-item stage/grant checks, pending/returned/approved overlay status and original mark retention. **Authored; not executed**. Related security, lifecycle, timezone, complete browser and local CI-equivalent gates remain pending.
-
 
 ## Correction subset ATT-REQ-001 / T-ATT-001 — authored, unverified
 
@@ -691,14 +695,12 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - `src/modules/attendance/corrections.integration.test.ts`: synthetic real-session coverage for stale marks, skipped/overlapping revisions, returned and approved review, wrong/foreign/revoked actor, forged direct inserts, immutable events and concurrent request attempts. **Tests authored; NOT EXECUTED**.
 - No correction UI, authorized effective-mark read, school configuration, migration/test/local CI gate evidence. ATT-REQ-001, TEN-REQ-001 and SEC-REQ-001 remain **not complete**.
 
-
 ## Attendance reviewer and Form Teacher workspaces — ATT-REQ-001 (additional unverified evidence)
 
 - `src/modules/attendance/read-service.ts`: one-statement authenticated active PRIMARY Form Teacher roster; verified-stored-section Head/Principal queue and detail; bounded 500-pupil view and 100-item queue, generic unauthorized denials; private GET handlers in `app/api/schools/[schoolId]/attendance/roster` and `attendance-reviews`.
 - `src/modules/attendance/navigation.ts` and `app/schools/[schoolId]/attendance*`: independently restricted server page options and client submission/review editors. No default pupil mark and no broad student record visibility.
 - T-ATT-001 additional evidence: `reads.integration.test.ts` covers active-role exact class access, unauthorized subject-teacher denial, HM/Principal stage and verified scope, queue projection, detail minimization, revocation, query validation and server-page navigation. **Authored, NOT executed**.
 - ATT-REQ-001 remains **partially authored and unverified** because corrections, configuration and full CI/browser acceptance are missing; SEC/TEN release gates unchanged.
-
 
 ## Phase 6 attendance mutation candidate — ATT-REQ-001 (unverified)
 
@@ -707,29 +709,28 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - T-ATT-001: `eligibility.test.ts` role/section policy cases and `routes.integration.test.ts` synthetic disposable database cases for duplicates, forged enrollment, role revocation, actor history, concurrent submissions and reviewer grants. **Tests authored, not executed**.
 - Status: **Partially authored, unverified; NOT complete**. There is no teacher roster read/UI, reviewer queue/UI, approved correction/revision history, configured timezone or full acceptance/security evidence. TEN-REQ-001/SEC-REQ-001 remain independently open.
 
-
 The matrix below links requirements to the canonical domains and expected roadmap phases. This is a specification-first matrix and can be used as the implementation baseline before code exists.
 
-| Requirement ID | Module | Role/Permission | Workflow | Data Entity | API/UI Area | Test Case | Roadmap Phase | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PLAT-REQ-001 | Platform administration | Platform Super Admin | Tenant lifecycle | Tenant, Subscription | Admin console | T-PLAT-001 | Phase 3 | Specified |
-| TEN-REQ-001 | Tenant isolation | All roles | Cross-tenant access validation | Tenant scope context | API auth, middleware | T-TEN-001 | Phase 2 | Specified |
-| SCH-REQ-001 | School setup | School Super Admin, HM, Principal | Academic structure | School, Class, Subject | Config screens | T-SCH-001 | Phase 4 | Specified |
-| USR-REQ-001 | Identity and auth | Platform and school roles | Permission assignment | UserRole, ScopeConstraint | Auth service | T-USR-001 | Phase 2 | Specified |
-| ADM-REQ-001 | Admissions | School admin | Student admission lifecycle | Student, Guardian, Enrollment | Student records | T-ADM-001 | Phase 4 | Specified |
-| TCH-REQ-001 | Teacher assignments | HM, Principal, Teacher | Assignment and conflict validation | TeacherClassSubjectAssignment | Staff assignment screens | T-TCH-001 | Phase 5 | Specified |
-| ATT-REQ-001 | Attendance | Form Teacher, HM, Principal | Submit/approve attendance | AttendanceRegister, AttendanceEntry, AttendanceEvent | Private POST only (no UI/read) | T-ATT-001 | Phase 6 | Partially authored — unverified |
-| LES-REQ-001 | Lesson notes | Teacher, HM, Principal | Approval and release | LessonNote | Academic planning | T-LES-001 | Phase 6 | Specified |
-| ASM-REQ-001 | Assessments | Teacher, HM, Principal | CBT and assessment scoring | Assessment, Score | Assessment UI | T-ASM-001 | Phase 7 | Specified |
-| RES-REQ-001 | Results and report cards | Teacher, HM, Principal, School Super Admin, verified Student/Parent | Independently review, explicitly publish and enforce recipient visibility | ResultSheetEvidence, PrivateOfficialReportComposition, ReportPublication, ReportGuardianAcknowledgment | Results and report workspaces | T-RES-001; questions.integration.test.ts; verify-phase8-browser.mjs | Phase 8 | Implemented; local acceptance passed at ce14d17; main integration pending |
-| FEE-REQ-001 | Fees and payments | School owner/admin and explicitly permitted verified recipients | Independent manual accounting, private evidence, immutable receipts, exact balances and releases | FeeObligation and append-only financial ledgers | Staff finance / verified recipient portal | T-FEE-001 | Phase 9 | Implemented; locally accepted; development PR pending |
+| Requirement ID | Module                   | Role/Permission                                                     | Workflow                                                                                         | Data Entity                                                                                            | API/UI Area                               | Test Case                                                           | Roadmap Phase | Status                                                                    |
+| -------------- | ------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------- |
+| PLAT-REQ-001   | Platform administration  | Platform Super Admin                                                | Tenant lifecycle                                                                                 | Tenant, Subscription                                                                                   | Admin console                             | T-PLAT-001                                                          | Phase 3       | Specified                                                                 |
+| TEN-REQ-001    | Tenant isolation         | All roles                                                           | Cross-tenant access validation                                                                   | Tenant scope context                                                                                   | API auth, middleware                      | T-TEN-001                                                           | Phase 2       | Specified                                                                 |
+| SCH-REQ-001    | School setup             | School Super Admin, HM, Principal                                   | Academic structure                                                                               | School, Class, Subject                                                                                 | Config screens                            | T-SCH-001                                                           | Phase 4       | Specified                                                                 |
+| USR-REQ-001    | Identity and auth        | Platform and school roles                                           | Permission assignment                                                                            | UserRole, ScopeConstraint                                                                              | Auth service                              | T-USR-001                                                           | Phase 2       | Specified                                                                 |
+| ADM-REQ-001    | Admissions               | School admin                                                        | Student admission lifecycle                                                                      | Student, Guardian, Enrollment                                                                          | Student records                           | T-ADM-001                                                           | Phase 4       | Specified                                                                 |
+| TCH-REQ-001    | Teacher assignments      | HM, Principal, Teacher                                              | Assignment and conflict validation                                                               | TeacherClassSubjectAssignment                                                                          | Staff assignment screens                  | T-TCH-001                                                           | Phase 5       | Specified                                                                 |
+| ATT-REQ-001    | Attendance               | Form Teacher, HM, Principal                                         | Submit/approve attendance                                                                        | AttendanceRegister, AttendanceEntry, AttendanceEvent                                                   | Private POST only (no UI/read)            | T-ATT-001                                                           | Phase 6       | Partially authored — unverified                                           |
+| LES-REQ-001    | Lesson notes             | Teacher, HM, Principal                                              | Approval and release                                                                             | LessonNote                                                                                             | Academic planning                         | T-LES-001                                                           | Phase 6       | Specified                                                                 |
+| ASM-REQ-001    | Assessments              | Teacher, HM, Principal                                              | CBT and assessment scoring                                                                       | Assessment, Score                                                                                      | Assessment UI                             | T-ASM-001                                                           | Phase 7       | Specified                                                                 |
+| RES-REQ-001    | Results and report cards | Teacher, HM, Principal, School Super Admin, verified Student/Parent | Independently review, explicitly publish and enforce recipient visibility                        | ResultSheetEvidence, PrivateOfficialReportComposition, ReportPublication, ReportGuardianAcknowledgment | Results and report workspaces             | T-RES-001; questions.integration.test.ts; verify-phase8-browser.mjs | Phase 8       | Implemented; local acceptance passed at ce14d17; main integration pending |
+| FEE-REQ-001    | Fees and payments        | School owner/admin and explicitly permitted verified recipients     | Independent manual accounting, private evidence, immutable receipts, exact balances and releases | FeeObligation and append-only financial ledgers                                                        | Staff finance / verified recipient portal | T-FEE-001                                                           | Phase 9       | Implemented; locally accepted; development PR pending                     |
 
 | RES-REQ-001 | Results and report cards | Teacher, HM, Principal, School Super Admin | Approve and publish report cards | ResultSheet, ReportCard | Results area | T-RES-001 | Phase 8 | Specified |
 | FEE-REQ-001 | Existing fee configuration, obligations, review/allocation, waiver/reversal foundation plus exact accounts, school receipts, private images and explicit recipient releases | Owner review/configuration/reports; Admin own submissions; current verified student/guardian published accounts only | School locks, strict input, exact minor units, immutable history, independent actors, idempotency and current tenant/identity authorization | Existing ledgers plus FeeAccountRelease, FeeReceipt, PaymentEvidenceAttachment and FeeAccountBalance view; 58 migrations verified | Private no-store staff/recipient pages and APIs; eleven default-OFF flags | T-FEE-001: 207 guards, 414 Vitest tests, 11 real Chromium scenarios, exact checksums/fresh bootstrap, accessibility/privacy/concurrency, build/lint/types/audit PASS; see PHASE9_CLOUD_ACCEPTANCE_20261106.md | Phase 9 | Locally accepted manual school accounting; PR pending GitHub API; no live provider, refund or production release |
 | COM-REQ-001 | Communication | School admin, Teacher, Parent | Notice board and class announcements | Notice, Announcement | Communication UI | T-COM-001 | Phase 10 | Partial: P10-01–03 implemented with authenticated browser evidence; full P10-07/08 and integration acceptance outstanding |
-| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: P10-04–06 catalog, approved private assets and learning work implemented/tested; full cumulative acceptance outstanding |
+| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: P10-04–06 catalog, approved assets and learning work implemented/tested; current authenticated learning browser passed 8/8 including enrollment revocation and single-pupil asset rights; full cumulative acceptance outstanding |
 | SEC-REQ-001 | Security | All roles | Security and session controls | UserSession, AuditEvent | Auth and security | T-SEC-001 | Phase 1 | Specified |
-| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: never-submitted lesson draft lifecycle slice implemented; D-063 protected-history retention and D-064 notification audience limits apply; full cumulative and integrated acceptance remain open |
+| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: supported lesson-draft lifecycle passed current 12/12 database and 7/7 authenticated browser checks, including 30/90-day expiry and PURGE_BLOCKED; broader source coverage/operational scheduling and cumulative acceptance remain open under D-063/D-064 |
 | AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: notice/class and learning/resource inboxes, registered audit inspection and transactional source capture; remaining source/security adapters and P10-08 outstanding |
 | SUB-REQ-001 | Subscription management | Platform Super Admin | Plans and entitlements | Subscription, Plan | Platform admin | T-SUB-001 | Phase 3 | Specified |
 | OPS-REQ-001 | Engineering operations | Engineering team | CI, migrations, monitoring | BuildConfig, Migration | DevOps and repos | T-OPS-001 | Phase 1 | Specified |

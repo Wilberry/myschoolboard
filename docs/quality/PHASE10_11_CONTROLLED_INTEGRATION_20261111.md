@@ -124,17 +124,37 @@ provider is activated.
   Playwright module and the repository's axe-core passed a no-database
   synthetic WCAG 2.1 AA smoke. This validates tooling only, not authenticated
   lifecycle workflows or application accessibility.
-- Full cumulative Node/Vitest, production build, dependency audit, and
-  authenticated lifecycle/accessibility workflows remain to be run. The
-  native authenticated workflows still require their separately verified
-  disposable fixture identities and database runners.
+- At this original checkpoint, full cumulative Node/Vitest, production build,
+  dependency audit, and authenticated lifecycle/accessibility workflows
+  remained to be run. The 12 November addendum below records the subsequently
+  completed integrated Phase 11 checks; other residual gates remain open.
 - No shared/production database, GitHub Actions, push, merge to `main` or
   deployment was used.
 
 ## Remaining tasks and exit gate
 
-Complete and record fresh and Phase 10-to-integrated forward migration checks,
-cumulative local test/build/audit results and feasible authenticated browser
-coverage. Keep the unresolved lifecycle/operational recipient contract pending
-under D-064. Phase 10, Phase 11 and this integration remain **PARTIAL** until
-their documented cumulative acceptance gates pass.
+The initial integration checkpoint recorded the pending cumulative work below.
+The 12 November addendum documents the fresh integrated Phase 11 lifecycle,
+retention and authenticated-browser execution now completed. Phase 10, Phase 11
+and this integration remain **PARTIAL** pending the specific residual gates in
+that addendum and the acceptance-gap matrix.
+
+## Current integrated Phase 11 retention and browser evidence — 12 November 2026
+
+At exact integrated source `839744e55df1c381de9821e7302eb16ab5cd8ed1`, a fresh
+nonce-attested PostgreSQL 17 tmpfs database passed Prisma generation, deployment
+of all 89 migrations and exact checksum verification. The lifecycle integration
+suite passed 12/12, including concurrent mutation serialization, rollback and
+exact replay, 30/90-day database-clock boundaries, bounded idempotent expiry,
+protected-history `PURGE_BLOCKED`, immutable audit/outbox capture and D-064
+Phase 10 worker isolation. The production build passed.
+
+The authenticated Chrome 148.0.7778.96 lifecycle browser passed 7/7: trash and
+tenant isolation, native privacy/print, restoration, platform recovery and
+holds, history/accessibility/keyboard, current-authority revocation and
+sign-out. The owned DB/container, fixture, browser profiles and print PDF were
+cleaned; ports 5434 and 3000 were free. D-063 remains enforced; no physical
+purge was performed. No production schedule was run, no generic source
+adapter was added, and D-064 lifecycle notification audiences remain pending.
+Accordingly this closes the tested retention/recovery slice but not whole
+DEL-REQ-001.

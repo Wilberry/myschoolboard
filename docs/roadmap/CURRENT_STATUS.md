@@ -10,29 +10,30 @@ lesson-draft trash, immutable `TrashEvent` and `TrashEventOutbox` are present
 beside Phase 10's typed source-event/delivery architecture. Under D-064 no
 audience resolver is registered for trash events, so the lifecycle outbox
 remains capture-only and undisclosed; no actor/subject recipient is inferred.
-The branch is not accepted until schema validation, fresh migration/checksum
-verification, notification-isolation integration tests and relevant local
-regressions pass. PRs #111 and #112 remain draft.
+The branch is not accepted until full Phase 10/11 requirements and release
+gates pass. PRs #111 and #112 remain draft.
 
 The focused lifecycle suite now passes 12/12 on a fresh nonce-attested 89
 migration database; the 87-to-89 forward upgrade preserved synthetic identity
 and membership counts. Integrated formatting, ESLint and TypeScript also pass.
-A browser-tool smoke verified sign-in/out, the school trash page, and concealed
-access for signed-out/unaffiliated synthetic users. The earlier 527-test,
-207-guard, build and dependency-audit results remain tied to their recorded
-source checkpoint, not a current-HEAD cumulative rerun. Likewise, the 7/7
-Phase 11 browser run is a focused prior slice, not whole-phase acceptance; see
-the [controlled integration checkpoint](../quality/PHASE10_11_CONTROLLED_INTEGRATION_20261111.md).
+A current fresh integrated run at `839744e55df1c381de9821e7302eb16ab5cd8ed1`
+passed all 89 exact migration checksums, lifecycle integration 12/12,
+production build and authenticated Phase 11 browser 7/7, including retention
+boundaries, legal holds, restoration, revocation and accessibility. This is
+the supported lesson-draft lifecycle slice, not whole DEL-REQ-001 acceptance.
+The earlier 527-test, 207-guard and dependency-audit results remain tied to
+their recorded source checkpoint, not a current-HEAD cumulative rerun. See the
+[controlled integration checkpoint](../quality/PHASE10_11_CONTROLLED_INTEGRATION_20261111.md).
 
-Focused authenticated Phase 10 browser evidence now also includes attendance
-notification scenarios (4/4), result-sheet notification scenarios (6/6) and
-learning assignment scenarios (6/6, including terminal student identity
-revocation) on fresh nonce-attested disposable databases. The latter runs
-regenerated the Prisma client, verified all 89 migration checksums, built the
-production app and used Chrome 148.0.7778.96 with axe-core. These are
-source-specific slices, not cumulative P10-08 acceptance; enrollment revocation,
-asset-rights browser intersection and full Phase 10/11 requirements and release
-gates remain PARTIAL. See the [12 November cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+Focused authenticated Phase 10 browser evidence includes attendance
+notifications (4/4), result-sheet notifications (6/6), and learning assignments
+(8/8, including terminal identity revocation, audited enrollment withdrawal and
+approved asset-rights intersection). The latest learning run at
+`64c7333376c0960a50f1a66c73f9d443a7227f86` regenerated Prisma Client, verified
+all 89 migration checksums, built the production app and used Chrome
+148.0.7778.96 with axe-core. These are source-specific slices, not cumulative
+P10-08 acceptance; Phase 10/11 remain PARTIAL. See the
+[12 November cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
 ## Phase 10 permission-change evidence — 9 November 2026
 
@@ -51,7 +52,6 @@ Remaining operational source contracts, Phase 11 event integration and full P10-
 browser/privacy acceptance remain open. See the
 [permission audit checkpoint](../quality/PHASE10_PERMISSION_AUDIT_20261109.md).
 
-
 ## Phase 10 security notification delivery — 8 November 2026
 
 Actual account-security outbox events now deliver to their current subject or,
@@ -62,7 +62,6 @@ Actual checks: 207 guards, 512 Vitest tests, 83 exact/fresh migrations, static/b
 checks and five native Chromium workflows, including actual CLI role revocation.
 Remaining P10-07/P10-08 gates stay open. See the
 [delivery checkpoint](../quality/PHASE10_SECURITY_INAPP_20261108.md).
-
 
 ## Phase 10 account-security evidence — 8 November 2026
 
@@ -76,7 +75,6 @@ Chromium privacy/accessibility/security workflows. Source notification delivery,
 permission/credential-change coverage and remaining P10-08 gates stay open. See
 [authentication checkpoint](../quality/PHASE10_AUTHENTICATION_SECURITY_20261108.md).
 
-
 ## Phase 10 subscription-boundary observations — 8 November 2026
 
 A current-platform-operator worker observes persisted expiry using database time,
@@ -85,7 +83,6 @@ outbox records. Restricted platform metadata reads preserve inactive-school
 academic denials. School delivery remains pending until its operational reader
 exists. See the [boundary checkpoint](../quality/PHASE10_SUBSCRIPTION_BOUNDARIES_20261108.md).
 P10-07 and P10-08 remain partial.
-
 
 ## Phase 10 module retry and paged recovery — 8 November 2026
 
@@ -97,7 +94,6 @@ and multi-page recovery are verified; all intended recipients receive once.
 See the [recovery checkpoint](../quality/PHASE10_MODULE_RECOVERY_20261108.md).
 P10-07/P10-08 remain partial.
 
-
 ## Phase 10 academic notification adapters — 8 November 2026
 
 Attendance, corrections, lessons and result-sheet review add seven source-owned
@@ -107,7 +103,6 @@ Actual local checks: 207 guards, 493 Vitest tests, 77 exact migration checksums,
 independent fresh bootstrap, lint, TypeScript, formatting and production build.
 P10-07 operational/security adapters and P10-08 remain open. See the
 [academic checkpoint](../quality/PHASE10_ACADEMIC_NOTIFICATIONS_20261108.md).
-
 
 ## Phase 10 report/financial alerts and unified inbox — 8 November 2026
 
@@ -120,7 +115,6 @@ three family Chromium workflows and scoped fee-versus-library denial. Eleven
 source contracts now exist; remaining P10-07/P10-08 gates stay open. See the
 [family checkpoint](../quality/PHASE10_REPORT_FINANCIAL_NOTIFICATIONS_20261108.md).
 
-
 ## Phase 10 source capture and learning/resource adapters — 8 November 2026
 
 Thirty-six school ledgers capture minimal immutable source envelopes/outbox rows
@@ -131,7 +125,6 @@ unknown source contracts stay pending. Actual local verification: 207 guards,
 learning/audit Chromium workflows passed. P10-07 remains partial and P10-08 open.
 See the [source checkpoint](../quality/PHASE10_SOURCE_ADAPTER_CHECKPOINT_20261108.md).
 
-
 ## Phase 10 registered audit inspection — 8 November 2026
 
 P10-07 now includes owner-only minimal metadata inspection across 33 registered
@@ -140,7 +133,6 @@ UI. Actual PostgreSQL permission/revocation/pagination and Chromium accessibilit
 cross-tab sign-out checks pass. Notification source adapters and the complete
 security-audit pipeline remain outstanding; whole Phase 10 remains PARTIAL.
 See the [audit checkpoint](../quality/PHASE10_AUDIT_INSPECTION_20261108.md).
-
 
 ## Phase 10 learning assignments — 8 November 2026
 
@@ -152,7 +144,6 @@ PostgreSQL tests and five authenticated native Chromium workflows pass. Fresh
 Phase 10 is not merge-ready. See the
 [learning checkpoint](../quality/PHASE10_LEARNING_CHECKPOINT_20261108.md).
 
-
 ## Phase 10 catalog and raster assets — 8 November 2026
 
 P10-04/P10-05 implement versioned physical/digital catalog metadata, independent
@@ -160,7 +151,6 @@ review, typed audiences, quarantine/inspection, independent rights, private rast
 delivery and withdrawal. Seven authenticated Chromium workflows passed.
 P10-06/P10-07 and full P10-08 remain outstanding; Phase 10 is not merge-ready.
 See the [catalog checkpoint](../quality/PHASE10_LIBRARY_ASSETS_CHECKPOINT_20261107.md).
-
 
 ## Phase 10 notices and class channel — 7 November 2026
 
@@ -170,8 +160,6 @@ stale responses, sign-out, accessibility and printing. P10-03 adds a separate
 class channel and durable class inbox; six class Chromium scenarios passed.
 P10-04–08 remain incomplete; Phase 10 is not merge-ready.
 See [current checkpoint](../quality/PHASE10_NOTICES_CLASS_ACCEPTANCE_20261107.md).
-
-
 
 ## Phase 10 engineering analysis — 6 November 2026
 
@@ -248,7 +236,6 @@ No main, worktree, actions, shared DB, or deployment changed.
 See `docs/quality/PHASE9_DISPOSABLE_DATABASE_VERIFICATION_RUNBOOK.md`
 and D-P9-008 / ADR-P9-008.
 
-
 ## Phase 9 — explicit applied fee waivers with anti-overcredit (AUTHORED, NOT VERIFIED; 2026-10-16)
 
 The isolated `feature/phase9-fees-payments-foundation` branch
@@ -286,7 +273,6 @@ Phase 8 and Phase 9 acceptance remain NOT VERIFIED/BLOCKED.
 See `docs/quality/PHASE9_APPLIED_WAIVER_CHECKPOINT_20261016.md`
 and D-P9-007 / ADR-P9-007.
 
-
 ## Phase 9 — advisory waiver/correction proposals (AUTHORED, NOT VERIFIED; 2026-10-16)
 
 Isolated branch `feature/phase9-fees-payments-foundation` now adds
@@ -308,7 +294,6 @@ shared database, GitHub Actions or deployment was touched.
 FEE-REQ-001 and Phase 9 acceptance remain BLOCKED.
 See `docs/quality/PHASE9_FEE_ADJUSTMENT_PROPOSALS_CHECKPOINT_20261016.md`,
 D-P9-006, ADR-P9-006.
-
 
 ## Phase 9 — audited internal manual allocation reversal (AUTHORED, NOT VERIFIED; 2026-10-16)
 
@@ -340,7 +325,6 @@ shared database work performed. Phase 8 remains separately
 unaccepted. Full Phase 9 FEE-REQ-001 remains PARTIAL/BLOCKED.
 See `docs/quality/PHASE9_MANUAL_REVERSAL_CHECKPOINT_20261016.md`,
 D-P9-005 and ADR-P9-005.
-
 
 ## Phase 9 — manual reviewed-claim allocation preview (AUTHORED, NOT VERIFIED, 2026-10-16)
 
@@ -375,7 +359,6 @@ Neither main, the Phase 8 verification worktree nor any shared DB was
 modified. FEE-REQ-001 and Phase 9 acceptance remain BLOCKED.
 See `docs/quality/PHASE9_MANUAL_ALLOCATION_CHECKPOINT_20261016.md`;
 D-P9-004 / ADR-P9-004.
-
 
 ## Phase 9 — unverified bank-reference claims and independent review (AUTHORED; 2026-10-16)
 
@@ -418,7 +401,6 @@ D-P9-003 and ADR-P9-003. Next: actual disposable-PostgreSQL
 verification before acceptance, then an independent append-only
 adjustment/reversal/payment allocation/receipt and balance milestone.
 
-
 ## Phase 9 — explicit immutable student fee obligation slice (AUTHORED, NOT VERIFIED; 2026-10-16)
 
 Following the isolated fee-configuration foundation on
@@ -447,7 +429,6 @@ Phase 1 and active Phase 8 local worktrees were untouched; Phase 8
 is not accepted/deployed. Next is payment evidence + separately
 reviewed verification and financial ledger under unchanged security
 gates. See `docs/quality/PHASE9_FEE_OBLIGATION_CHECKPOINT_20261016.md`.
-
 
 ## Phase 9 — Fee configuration foundation (AUTHORED, NOT VERIFIED; 2026-10-16)
 
@@ -480,7 +461,6 @@ tenant deletion/revision races on a disposable DB. See
 `docs/quality/PHASE9_FEE_CONFIGURATION_CHECKPOINT_20261016.md`
 and D-P9-001 / ADR-P9-001.
 
-
 ## Phase 7 reviewed-only manual academic gradebook foundation — AUTHORED, NOT VERIFIED
 
 **Status:** In development. MySchoolBoard has not yet launched.
@@ -491,7 +471,6 @@ and D-P9-001 / ADR-P9-001.
 **Progress:** The foundation for Phases 1–7 is in place. Some subscriptions,
 admissions, student examinations, and broader parent/student services are still
 being completed; Phase 8 acceptance does not mark those unrelated modules done.
-
 
 ## Phase 8 local acceptance — 6 November 2026
 

@@ -107,21 +107,80 @@ Result: **6/6 learning browser scenarios passed** at source commit
 slice. Terminal enrollment revocation, source-asset rights intersection in the
 browser, persisted BFCache, and broader P10-08 acceptance remain open.
 
+## Phase 10 learning enrollment and approved asset-rights browser — 12 November 2026
+
+At source commit `64c7333376c0960a50f1a66c73f9d443a7227f86`, the guarded
+learning browser runner passed **8/8** authenticated scenarios. The six
+previously passing scenarios were retained; two additional cases used actual
+synthetic same-school enrollment and rights records:
+
+- **PASS** `P10-TASK-BR-07` — two independently verified, enrolled pupils read
+  the same assignment; only the pupil named by the approved student-scoped
+  catalog release fetched and submitted its synthetic PNG. The peer's feed
+  contained no asset reference, its download and forged image submission were
+  denied, and its text-only submission succeeded. Guardian and foreign-school
+  access remained denied.
+- **PASS** `P10-TASK-BR-08` — the school owner used the existing audited
+  enrollment-withdrawal API. The already-authenticated pupil then lost task,
+  submission and asset access and the reloaded protected page concealed the
+  task. The other enrolled pupil retained task/submission access but remained
+  denied the first pupil's image.
+
+The run used a fresh labeled, mountless PostgreSQL 17 tmpfs database on
+loopback, a live nonce attestation, fresh Prisma generation, all 89 migrations
+and exact applied checksums, and a production build. The focused fixture test
+passed **1** (22 filtered); Chrome **148.0.7778.96** and axe-core passed the
+responsive/accessibility checks. The owned database was removed and ports 5434
+and 3001 were free. This closes the two scoped learning-browser gates, not
+whole-phase P10-08; persisted BFCache and broader cumulative acceptance remain
+open.
+
+## Phase 11 integrated retention and authenticated browser — 12 November 2026
+
+At integrated source commit `839744e55df1c381de9821e7302eb16ab5cd8ed1`, a
+new PostgreSQL 17 tmpfs database was physically verified (no mounts,
+loopback-only), nonce-attested, bootstrapped from empty and checksum-verified.
+Prisma generation and production build passed. The focused lifecycle suite
+passed **12/12**:
+
+- default-off, role and tenant isolation;
+- concurrent exact retries, source freeze and concurrent restore/custody
+  mutation serialization;
+- scoped restoration with tenant lineage, stale-key and other-teacher denial;
+- school/platform recovery separation, immutable holds and protected-history
+  deletion denial;
+- exact database-clock 30/90-day transitions, bounded retention processing,
+  idempotent `PURGE_BLOCKED` disposition and immutable source/audit retention;
+- one actual-event outbox envelope, Phase 10 worker isolation under D-064, and
+  atomic failure rollback followed by exactly-once retry; and
+- terminal source-authority revocation.
+
+The authenticated Chrome browser run passed **7/7** on the same fresh synthetic
+environment: trash/isolation, native blur/print privacy, authorized restore,
+platform recovery/holds, history/accessibility/keyboard, authority revocation
+and sign-out. Browser-owned native profiles and print PDFs are now uniquely
+scoped and removed after the process exits. The disposable container, fixture
+and environment file were removed; ports 5434 and 3000 were free. This verifies
+the current integrated supported lesson-draft lifecycle slice. It does not
+authorize physical purge: D-063 remains in force. No production scheduler or
+generic additional-source adapter was exercised; lifecycle notification
+delivery remains pending under D-064.
+
 ## Completed local gates
 
-| Gate                                        | Outcome                              | Scope / qualification                                                                            |
-| ------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Fresh disposable PostgreSQL 17 migrations   | **PASS: 89/89**                      | Tmpfs, loopback-only, nonce-attested; fresh migration bootstrap                                  |
-| Exact applied migration checksums           | **PASS**                             | Staged checksum report at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                             |
-| Cumulative Vitest                           | **PASS: 527/527 tests, 58/58 files** | Sequential run, ~911 seconds, at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                      |
-| Node regression guards                      | **PASS: 207/207**                    | Separate local terminal evidence                                                                 |
-| Prettier, ESLint, TypeScript                | **PASS**                             | Separate local terminal evidence                                                                 |
-| Next.js production build                    | **PASS**                             | Separate local terminal evidence                                                                 |
-| Dependency audit                            | **PASS: 0 vulnerabilities reported** | `npm audit --audit-level=high` in local terminal evidence                                        |
-| Phase 11 authenticated browser              | **PASS: 7/7 checks**                 | Isolated disposable DB and synthetic fixtures; source `e33eced4d0c13a7a4d7cbbfa1930f1ef0fe79183` |
-| Phase 10 authenticated notice/inbox browser | **PASS: 12/12 checks**               | Isolated disposable DB and synthetic fixtures; source `e8644318fcb9d56293e2dae83dcc2e6cf7d7ec9b` |
-| Phase 10 result-sheet authenticated browser | **PASS: 6/6 checks**                  | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `5a23445b8089e043807fd61b234052f2f0ab1683` |
-| Phase 10 learning authenticated browser | **PASS: 6/6 checks** | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `009a0128c01802670725e79833006a09a931499f` |
+| Gate                                        | Outcome                              | Scope / qualification                                                                                     |
+| ------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Fresh disposable PostgreSQL 17 migrations   | **PASS: 89/89**                      | Tmpfs, loopback-only, nonce-attested; fresh migration bootstrap                                           |
+| Exact applied migration checksums           | **PASS**                             | Staged checksum report at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                                      |
+| Cumulative Vitest                           | **PASS: 527/527 tests, 58/58 files** | Sequential run, ~911 seconds, at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                               |
+| Node regression guards                      | **PASS: 207/207**                    | Separate local terminal evidence                                                                          |
+| Prettier, ESLint, TypeScript                | **PASS**                             | Separate local terminal evidence                                                                          |
+| Next.js production build                    | **PASS**                             | Separate local terminal evidence                                                                          |
+| Dependency audit                            | **PASS: 0 vulnerabilities reported** | `npm audit --audit-level=high` in local terminal evidence                                                 |
+| Phase 11 authenticated browser              | **PASS: 7/7 checks**                 | Fresh integrated disposable DB and synthetic fixtures; source `839744e55df1c381de9821e7302eb16ab5cd8ed1`  |
+| Phase 10 authenticated notice/inbox browser | **PASS: 12/12 checks**               | Isolated disposable DB and synthetic fixtures; source `e8644318fcb9d56293e2dae83dcc2e6cf7d7ec9b`          |
+| Phase 10 result-sheet authenticated browser | **PASS: 6/6 checks**                 | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `5a23445b8089e043807fd61b234052f2f0ab1683` |
+| Phase 10 learning authenticated browser     | **PASS: 8/8 checks**                 | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `64c7333376c0960a50f1a66c73f9d443a7227f86` |
 
 ## Phase 10 authenticated browser scenarios — 12/12 PASS
 
@@ -154,15 +213,15 @@ Covers trash and cross-tenant isolation, native hidden-tab/privacy and printing,
 
 ## Incomplete acceptance and strict policy boundaries
 
-- **P10-07 / P10-08: PARTIAL.** The notice/inbox, attendance, result-sheet and learning identity-revocation browser slices are verified, but are not equivalent to a fresh cumulative authenticated browser run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Asset-rights intersection and enrollment revocation remain distinct learning gates. Reconcile existing per-slice evidence and the full requirements traceability before sign-off.
+- **P10-07 / P10-08: PARTIAL.** The notice/inbox, attendance, result-sheet, learning identity/enrollment revocation and approved-asset-rights browser slices are verified, but do not constitute a fresh cumulative authenticated run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Persisted BFCache and whole-phase requirements traceability remain open.
 - **D-064: BLOCKED / PENDING CONTRACT.** Do not infer or enable recipient audiences for membership/ScopeGrant, school/subscription operational lifecycle events or Phase 11 trash outbox. Preserve source capture without falsely recording delivery success. Specify and separately test source-specific recipients, inactive-school visibility, authorization, revocation and retention before expanding delivery.
-- **DEL-REQ-001 (Phase 11): PARTIAL at whole-phase level.** These seven browser scenarios and existing lifecycle database tests materially strengthen acceptance, but whole-module requirements traceability, retention/expiry and recovery operations still need final reconciliation.
+- **DEL-REQ-001 (Phase 11): PARTIAL at whole-phase level.** The current integrated source passed 12/12 lifecycle database tests and 7/7 authenticated browser workflows, including exact 30/90-day boundaries and `PURGE_BLOCKED`. The tested source scope remains never-submitted lesson drafts; generic additional-source adapters and production scheduling/operations are not verified. D-063 prohibits physical purge of protected history; D-064 keeps unsupported lifecycle notification recipients pending.
 - **D-063: PROTECTED.** Protected academic and audit history remains non-purgeable (`PURGE_BLOCKED`); no physical purge is authorized.
 - Known Phase 10 browser limitation: genuine persisted BFCache restoration was not asserted in this harness; delivery crash/retry concurrency and revocation have separate database coverage. Keep any unverified release gate open.
 - No production/shared databases, external notification providers, GitHub Actions, push, merge or deployment were involved in these local verification runs.
 
 ## Next acceptance actions
 
-1. Reconcile the existing Phase 10 and 11 slice/browser evidence and all critical requirement IDs against D-023, D-063, D-064, security, privacy and operations requirements.
-2. Run only **missing** authenticated workflows and failure-recovery cases with nonce-attested disposable synthetic databases; do not repeat the 527-test cumulative suite without a relevant code or requirement change.
+1. Reconcile all remaining Phase 10 P10-07/P10-08 requirements and critical IDs against D-023, security, privacy and operations requirements; the current learning browser gaps are BFCache and whole-phase cumulative coverage.
+2. Keep Phase 11 limited to its documented supported source until additional source and operational retention contracts exist; do not interpret `PURGE_BLOCKED` as permission to erase history.
 3. Keep PR #111 and PR #112 draft and `main` unchanged until acceptance is explicit and evidence-backed.

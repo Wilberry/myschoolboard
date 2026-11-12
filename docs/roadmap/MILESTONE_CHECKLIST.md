@@ -3,49 +3,51 @@
 ## Controlled Phase 10–11 integration — 11 November 2026
 
 - [x] Created an isolated integration branch from Phase 10; Phase 11 reconciled
-  without merging either feature branch into `main`.
+      without merging either feature branch into `main`.
 - [x] Preserved both Phase 10 capabilities and Phase 11 lifecycle APIs/schema;
-  integrated migration inventory is 89 (87 + 2).
+      integrated migration inventory is 89 (87 + 2).
 - [x] Kept lifecycle notifications capture-only under D-064; no audience,
-  delivery, actor/subject inference, or external send was added.
+      delivery, actor/subject inference, or external send was added.
 - [x] Fresh nonce-attested PostgreSQL 17 bootstrap and all 89 exact integrated
-  migration checksums passed.
+      migration checksums passed.
 - [x] Phase 10's 87-to-89 forward upgrade preserved synthetic User, School and
-  Membership counts; lifecycle integration passed 12/12 including the
-  concurrent restore/custody-removal and D-064 delivery-isolation regressions.
+      Membership counts; lifecycle integration passed 12/12 including the
+      concurrent restore/custody-removal and D-064 delivery-isolation regressions.
 - [x] Integrated format, ESLint and TypeScript passed; authenticated browser
-  smoke verified the trash route and fail-closed unaffiliated access.
+      smoke verified the trash route and fail-closed unaffiliated access.
 - [x] Authenticated result-sheet notification browser acceptance passed 6/6
-  on Chrome 148.0.7778.96 using a fresh nonce-attested 89-migration database,
-  exact checksums and a production build; see the cumulative checkpoint.
-- [x] Learning assignment browser acceptance passed 6/6, including terminal
-  student identity-link revocation against the existing authorized APIs.
-- [ ] Fresh combined-database migration/checksum, cross-phase outbox isolation,
-  full cumulative tests, production build, dependency audit, and lifecycle
-  accessibility/browser acceptance. (Fresh/checksum, production build and
-  focused lifecycle/result-sheet browser portions are now complete;
-  cross-phase isolation remains part of the full cumulative suite.)
+      on Chrome 148.0.7778.96 using a fresh nonce-attested 89-migration database,
+      exact checksums and a production build; see the cumulative checkpoint.
+- [x] Learning assignment browser acceptance passed 8/8, including terminal
+      identity revocation, real audited enrollment withdrawal, and the approved
+      asset-rights intersection across two independently verified pupils.
+- [x] Current integrated Phase 11 source passed fresh 89-migration checksum
+      verification, lifecycle integration 12/12, production build and authenticated
+      lifecycle browser 7/7, including exact retention boundaries and holds.
+- [ ] Fresh current-HEAD cumulative test rerun and remaining Phase 10
+      acceptance; the documented 527-test, guard and dependency-audit results
+      are from their recorded earlier source. D-064 recipients stay pending
+      and whole-phase acceptance remains open.
 
 ## Phase 10 permission-change evidence — 9 November 2026
 
 - [x] Actual membership role/status/identity and ScopeGrant changes captured
-  immutably with no-op suppression and no actor inference.
+      immutably with no-op suppression and no actor inference.
 - [x] Source envelope/outbox atomicity and injected rollback verified.
 - [x] Owner-only school audit projection and account-delete cascade evidence
-  verified; school cleanup does not emit orphan events.
+      verified; school cleanup does not emit orphan events.
 - [x] Credential-change evidence/delivery focused integration test passes.
 - [x] 207 guards, TypeScript, Prisma generation, exact/fresh 87-migration checks.
 - [x] Complete assignment integration: 23 passed; cumulative Vitest: 515 passed
-  across 57 files; cumulative Node guards: 207 passed.
+      across 57 files; cumulative Node guards: 207 passed.
 - [x] Formatting, ESLint, TypeScript, production build and dependency audit
-  passed; audit reported zero vulnerabilities.
+      passed; audit reported zero vulnerabilities.
 - [x] Integrated-browser owner notice, read/unread, student visibility and
-  keyboard-focus checks passed.
+      keyboard-focus checks passed.
 - [x] Owner approved D-064: uncontracted permission, operational lifecycle and
-  Phase 11 lifecycle outboxes remain pending; no recipient is inferred.
+      Phase 11 lifecycle outboxes remain pending; no recipient is inferred.
 - [ ] Complete remaining P10-07 source/audience contracts, Phase 11 event
-  integration, and native Chromium/axe plus full P10-08 privacy acceptance.
-
+      integration, and native Chromium/axe plus full P10-08 privacy acceptance.
 
 ## Phase 10 security in-app delivery — 8 November 2026
 
@@ -55,7 +57,6 @@
 - [x] 207 guards, 512 tests, 83 exact/fresh migrations and five native Chromium workflows.
 - [ ] Remaining school operational and permission/credential-change adapters.
 - [ ] Full cumulative source/browser/privacy/load acceptance and integration review.
-
 
 ## Phase 10 authentication evidence — 8 November 2026
 
@@ -67,7 +68,6 @@
 - [ ] Security notification delivery and remaining permission/credential-change adapters.
 - [ ] Remaining operational notifications and cumulative P10-08 acceptance/review.
 
-
 ## Phase 10 subscription boundaries — 8 November 2026
 
 - [x] Bounded database-clock expiry observation, uniqueness and concurrent workers.
@@ -76,7 +76,6 @@
 - [x] Independently verified fresh 79-migration bootstrap and exact checksums.
 - [ ] School operational notification reader/delivery and authenticated UI acceptance.
 - [ ] Permission/authentication security coverage and remaining P10-08 gates.
-
 
 ## Phase 10 module recovery — 8 November 2026
 
@@ -87,7 +86,6 @@
 - [x] Independent fresh 78-migration bootstrap and exact checksums.
 - [ ] Remaining operational/security adapters and cumulative acceptance.
 
-
 ## Phase 10 academic source adapters — 8 November 2026
 
 - [x] Seven exact attendance/correction/lesson/result-review recipient contracts.
@@ -97,7 +95,6 @@
 - [ ] Remaining lifecycle/subscription/permission/authentication source contracts.
 - [ ] Complete cumulative P10-08 browser, worker recovery/load and release review.
 
-
 ## Phase 10 family-source notifications — 8 November 2026
 
 - [x] Six report/acknowledgment/financial contracts with source-owned visibility.
@@ -106,7 +103,6 @@
 - [x] 207 guards, 492 Vitest tests, exact/fresh 76 migrations and three family Chromium workflows.
 - [ ] Remaining attendance/lesson/result-review/lifecycle/security source contracts.
 - [ ] Complete P10-08 retries/recovery/load/browser/privacy/integration review.
-
 
 ## Phase 10 initial source adapters — 8 November 2026
 
@@ -118,7 +114,6 @@
 - [ ] Remaining attendance/lesson/result/report/fee/operational/security adapters.
 - [ ] Module failure/replay/paging/load/recovery and full P10-08 acceptance.
 
-
 ## Phase 10 audit inspection — 8 November 2026
 
 - [x] Owner-only private registered-ledger metadata inspection.
@@ -126,7 +121,6 @@
 - [x] Authenticated audit UI accessibility and cross-tab sign-out acceptance.
 - [ ] Remaining P10-07 source-event adapters, authentication and permission audit.
 - [ ] Full P10-08 cumulative acceptance and integration review.
-
 
 ## Phase 10 learning checkpoint — 8 November 2026
 
@@ -139,7 +133,6 @@
 
 See the [checkpoint](../quality/PHASE10_LEARNING_CHECKPOINT_20261108.md).
 
-
 ## Phase 10 catalog/asset checkpoint — 8 November 2026
 
 - [x] P10-04/05 local catalog/raster implementation and seven browser checks.
@@ -150,7 +143,6 @@ See the [checkpoint](../quality/PHASE10_LEARNING_CHECKPOINT_20261108.md).
 - [ ] Full P10-08 integration/stress/operational acceptance and review.
 
 This is local evidence, not whole-phase or production acceptance.
-
 
 ## Phase 10 implementation checkpoint — 7 November 2026
 
@@ -164,8 +156,6 @@ This is local evidence, not whole-phase or production acceptance.
 - [ ] P10-08 cumulative acceptance, integration review and whole-phase acceptance.
 
 Evidence: [checkpoint](../quality/PHASE10_NOTICES_CLASS_ACCEPTANCE_20261107.md).
-
-
 
 ## Phase 10 engineering analysis — 6 November 2026
 
@@ -230,8 +220,6 @@ superseded by this acceptance record, not retroactively changed to passes.
 `api.github.com`, preventing the established PR workflow. Main remains
 `aa74a0f0265fe113ad8cb4fe9440cd7f51a1b27d`. No production release is authorized.
 
-
-
 - [x] Teacher preparation and source reconciliation, including a real DB roster race.
 - [x] Independent verified-section academic review and school owner approval.
 - [x] Explicit adopted grading/aggregation policy and immutable source/composition.
@@ -291,7 +279,7 @@ superseded by this acceptance record, not retroactively changed to passes.
 - [x] School-owner private no-store approval POST (evidence ID + reason only), bounded metadata-only ledger GET, school-gated page and navigation.
 - [x] Tests authored for role/tenant denial, duplicate/replayed approval, reviewer revocation, later policy adoption, second independent approval and immutable history.
 - [ ] Apply/check migrations on disposable loopback PostgreSQL and execute full unchanged security, tests, quality and audit gates. CI failure cause unresolved.
-- [ ] Complete official report-card calculation, explicitly configured visibility, a separately audited *release* decision, and versioned corrections after verification. No student/guardian result exposure.
+- [ ] Complete official report-card calculation, explicitly configured visibility, a separately audited _release_ decision, and versioned corrections after verification. No student/guardian result exposure.
 
 ## Phase 8 protected final publication readiness predicate — [ ] AUTHORED, BLOCKED
 
@@ -341,11 +329,10 @@ Tests added: pure readiness Vitest, synthetic authenticated teacher/wrong-role/f
 - [ ] Finish genuine 200% Chrome zoom, other Phase 1–7 browser/privacy/accessibility cases, and outstanding full feature requirements (subscriptions, admissions lifecycle and student CBT) with targeted tests.
 - [ ] Declare full functional Phase 1–7 acceptance and production readiness **only** after their separately documented criteria have actual evidence. Merging the tested development baseline does not tick this box.
 
-
 ## Phase 3 subscription status visibility — source only, 2026-10-31
 
 - [x] Author platform-only, no-store subscription status and operator
-  aggregate pupil/staff usage visibility with no personal records.
+      aggregate pupil/staff usage visibility with no personal records.
 - [x] Preserve NOT_TRACKED billing and NOT_ENABLED entitlements.
 - [ ] Execute current-SHA DB and browser role/tenant/suspended-school tests.
 - [ ] Complete entitlement policy and full Phase 3 acceptance.
@@ -353,57 +340,57 @@ Tests added: pure readiness Vitest, synthetic authenticated teacher/wrong-role/f
 ## Phase 3 subscription foundation — 2026-10-31 (UNVERIFIED)
 
 - [x] Author additive platform plan and non-overlapping school subscription
-  period models, SQL constraints/triggers, platform-only no-store routes,
-  independent actor and tenant checks, and tests.
+      period models, SQL constraints/triggers, platform-only no-store routes,
+      independent actor and tenant checks, and tests.
 - [x] Update the browser session's migration inventory constant to 37
-  while retaining the exact applied checksum audit.
+      while retaining the exact applied checksum audit.
 - [ ] In the verified disposable PostgreSQL worktree, apply only the new
-  additive migration after exact Docker/URL checks; verify all 37 checksums.
+      additive migration after exact Docker/URL checks; verify all 37 checksums.
 - [ ] Run Prisma generation, new policy/SQL/route integration tests including
-  concurrent overlap; all cumulative Node/Vitest, lint, format, typecheck,
-  build, strict and full audit. Verify append-only and role guards at the
-  precise candidate commit SHA.
+      concurrent overlap; all cumulative Node/Vitest, lint, format, typecheck,
+      build, strict and full audit. Verify append-only and role guards at the
+      precise candidate commit SHA.
 - [ ] Verify the newly authored `/platform` console in a production-compiled
-  synthetic browser: Platform Super Admin positive access, ordinary school
-  role/anonymous denial, private HTML/RSC, form validation, keyboard, print,
-  and 200% zoom.
+      synthetic browser: Platform Super Admin positive access, ordinary school
+      role/anonymous denial, private HTML/RSC, form validation, keyboard, print,
+      and 200% zoom.
 - [ ] Complete subscription lifecycle policy, historical renewal visibility,
-  large-campus pagination, entitlement/quota enforcement and operational audit views
-  without automatic billing or school activation.
+      large-campus pagination, entitlement/quota enforcement and operational audit views
+      without automatic billing or school activation.
 - [ ] Continue other mandatory Phase 1–7 acceptance items; no merge or
-  production deployment on this authored-only evidence.
+      production deployment on this authored-only evidence.
 
 ## Phase 1–7 authenticated pupil browser checkpoint — 2026-10-31 (SCOPED; NOT ACCEPTED)
 
 - [x] Confirm exact branch and application commit
-  `verify/pr97-integrated-pupil-workflow` /
-  `686891dac5887601df401d35acc4b222159bd403`; preserve the existing
-  uncommitted documentation and workflow edits.
+      `verify/pr97-integrated-pupil-workflow` /
+      `686891dac5887601df401d35acc4b222159bd403`; preserve the existing
+      uncommitted documentation and workflow edits.
 - [x] Confirm the private configuration exists without displaying it;
-  pass protected disposable-target preflight and 36/36 read-only migration
-  checksums.
+      pass protected disposable-target preflight and 36/36 read-only migration
+      checksums.
 - [x] Execute the synthetic positive pupil workflow and production-browser
-  list/detail, wrong-school, unlinked-student and unlinked-parent probes.
+      list/detail, wrong-school, unlinked-student and unlinked-parent probes.
 - [x] Persist positive student evidence before separately guarded
-  `BROWSER_PUPIL_REVOKE=1` revocation.
+      `BROWSER_PUPIL_REVOKE=1` revocation.
 - [x] Verify same-session API denial and clean fresh-browser post-revocation
-  page/API/Flight, Back/Forward, duplicate-tab and print-after-navigation
-  results.
+      page/API/Flight, Back/Forward, duplicate-tab and print-after-navigation
+      results.
 - [x] Pass final focused workflow tests (9/9), local guards (108/108),
-  configured formatting, ESLint, TypeScript and `git diff --check`.
+      configured formatting, ESLint, TypeScript and `git diff --check`.
 - [x] Pass protected disposable-target preflight and all 36 exact migration
-  checksum comparisons.
+      checksum comparisons.
 - [ ] Resolve the unattributed positive Flight responses with no cache header
-  and `s-maxage=31536000`; the captured route is unavailable, so do not
-  infer that either response was private lesson data or conclude its cache
-  policy is safe.
+      and `s-maxage=31536000`; the captured route is unavailable, so do not
+      infer that either response was private lesson data or conclude its cache
+      policy is safe.
 - [ ] Capture stale snapshot and print behavior in the original already-open
-  browser tab after revocation; fresh navigation does not establish erasure
-  of prior browser content.
+      browser tab after revocation; fresh navigation does not establish erasure
+      of prior browser content.
 - [ ] Complete remaining BR-01..BR-10 and BR-13 subcases, broader BR-11 and
-  BR-12, full BR-14/15 and positive guardian relationship acceptance.
+      BR-12, full BR-14/15 and positive guardian relationship acceptance.
 - [ ] Complete all Phase 1–7 exit gates. BR-16 positive guardian access
-  remains NOT IMPLEMENTED; do not claim full acceptance.
+      remains NOT IMPLEMENTED; do not claim full acceptance.
 
 No migration, production/shared database, reset, deletion, push, deployment,
 or GitHub Actions operation occurred. See the
@@ -414,16 +401,16 @@ and [local checkpoint](../quality/PHASE1_7_PR97_LOCAL_CHECKPOINT.md).
 
 - [x] Confirm clean exact checkout `686891dac5887601df401d35acc4b222159bd403`.
 - [x] Verify this worktree's PostgreSQL 17 `postgres-test` Docker target:
-  healthy, tmpfs-backed, no host bind, loopback-only port 5434.
+      healthy, tmpfs-backed, no host bind, loopback-only port 5434.
 - [x] Run guarded local preflight; it failed closed before database access
-  because required test configuration is absent.
+      because required test configuration is absent.
 - [ ] Restore private synthetic-only test configuration locally; do not share
-  credentials or borrow another worktree's environment.
+      credentials or borrow another worktree's environment.
 - [ ] Run migration checksum verification and the production-compiled
-  authenticated browser scenarios; capture positive pupil access before
-  considering explicit guarded revocation.
+      authenticated browser scenarios; capture positive pupil access before
+      considering explicit guarded revocation.
 - [ ] Complete BR-01..BR-16. BR-16 positive guardian portal remains
-  NOT IMPLEMENTED; negative parent access was not tested in this attempt.
+      NOT IMPLEMENTED; negative parent access was not tested in this attempt.
 
 No database access, application request, fixture mutation, revocation, browser
 status capture or code change occurred. See the
@@ -433,15 +420,15 @@ and [local checkpoint](../quality/PHASE1_7_PR97_LOCAL_CHECKPOINT.md).
 ## Phase 1–7 minimatch remediation — 2026-10-31 (ISOLATED CANDIDATE)
 
 - [x] Identify the 16 moderate audit entries as one minimatch globparts DoS
-  advisory in seven development-only ESLint/TypeScript-ESLint consumers.
+      advisory in seven development-only ESLint/TypeScript-ESLint consumers.
 - [x] Resolve consumers to patched `minimatch@11.0.3` in isolated branch
-  `verify/minimatch-ghsa-20261031`; reviewed dependency-only commit:
-  `5ca6f63643fc646db1bd3084138751ef632ffbbe`.
+      `verify/minimatch-ghsa-20261031`; reviewed dependency-only commit:
+      `5ca6f63643fc646db1bd3084138751ef632ffbbe`.
 - [x] Pass clean `npm ci`, both audits (zero findings), 106/106 local guards,
-  formatting, ESLint, TypeScript, and configured production build.
+      formatting, ESLint, TypeScript, and configured production build.
 - [ ] Integrate and revalidate the override on the active Phase 1–7 branch.
 - [ ] Run disposable-DB regression/migration checks and automated browser
-  security acceptance (private HTML/RSC, history, print, revocation).
+      security acceptance (private HTML/RSC, history, print, revocation).
 - [ ] Complete guardian relationship workflows and full BR-01..BR-16 matrix.
 
 The candidate uses a deliberate semver override because current dependents
@@ -453,19 +440,19 @@ patterns; full database-backed regression was unavailable. See the
 ## Phase 1–7 follow-up verification — 2026-10-30 (PARTIAL; NOT ACCEPTED)
 
 - [x] Record owner-reported linked-pupil Chromium access, lesson list/detail,
-  Back/Forward, duplicate tabs, authorized print preview and basic keyboard
-  focus/navigation at `d8e80e0`.
+      Back/Forward, duplicate tabs, authorized print preview and basic keyboard
+      focus/navigation at `d8e80e0`.
 - [x] Distinguish the streamed School B not-found UI (document HTTP 200) from
-  the private student-lessons API denial (HTTP 404, `private, no-store`).
+      the private student-lessons API denial (HTTP 404, `private, no-store`).
 - [x] Verify an isolated dependency candidate removes the reported Next.js,
-  Zod and fast-uri advisories; strict and full npm audits return zero findings.
+      Zod and fast-uri advisories; strict and full npm audits return zero findings.
 - [ ] Execute automated browser assertions for private HTML/RSC, browser
-  history, duplicate tabs, print and authorized post-revocation denial.
+      history, duplicate tabs, print and authorized post-revocation denial.
 - [ ] Complete positive/revoked guardian relationship acceptance. Guardian
-  relationship and portal implementation are currently NOT IMPLEMENTED.
+      relationship and portal implementation are currently NOT IMPLEMENTED.
 - [ ] Execute final disposable-database integration and exact-commit
-  Phase 1–7 exit gates; integrate/review the dependency candidate before
-  considering the base branch's dependency blocker resolved.
+      Phase 1–7 exit gates; integrate/review the dependency candidate before
+      considering the base branch's dependency blocker resolved.
 
 Evidence and constraints:
 [Phase 1–7 local checkpoint](../quality/PHASE1_7_PR97_LOCAL_CHECKPOINT.md);
@@ -477,9 +464,9 @@ Evidence and constraints:
 - [x] Verify 36 exact migration hashes after restoring the empty local tmpfs schema.
 - [x] Pass formatting after two local corrections, lint, TypeScript and build.
 - [x] Observe production-browser cross-school denial and synthetic teacher
-  assignment option removal after authorized revocation.
+      assignment option removal after authorized revocation.
 - [ ] Complete BR-01..BR-16 including populated academic/student workflows,
-  section boundaries/revocation, history, print and accessibility.
+      section boundaries/revocation, history, print and accessibility.
 - [ ] Resolve audit gate and complete integrated review against main.
 
 Scope, limitations and actual command results:
@@ -488,104 +475,102 @@ Scope, limitations and actual command results:
 ## Phase 1–7 local regression success — 2026-10-21
 
 - [x] Exact `5fc40e2`: clean, isolated worktree and
-  verified local disposable PostgreSQL 17, 36 migrations.
+      verified local disposable PostgreSQL 17, 36 migrations.
 - [x] `npm test`: **59/59 source guards** and **302/302
-  Vitest tests** passed (37/37 files; zero skipped).
+      Vitest tests** passed (37/37 files; zero skipped).
 - [x] Format, ESLint, TypeScript, production build
-  and production-only audit (zero findings) passed.
+      and production-only audit (zero findings) passed.
 - [ ] Run the newly authored **read-only migration
-  checksum verifier**, including six pure Node unit
-  cases and actual comparison against the disposable
-  database; no deployment/migration changes.
+      checksum verifier**, including six pure Node unit
+      cases and actual comparison against the disposable
+      database; no deployment/migration changes.
 - [ ] Resolve, safely replace, or obtain an **explicit
-  owner-approved scoped and expiring security
-  disposition** for the five high development-tooling
-  package findings derived from unpatched
-  `GHSA-vfj7-8cjw-p6xm`. The unchanged strict
-  audit continues failing; neither an exception nor
-  a repaired dependency is currently verified.
+      owner-approved scoped and expiring security
+      disposition** for the five high development-tooling
+      package findings derived from unpatched
+      `GHSA-vfj7-8cjw-p6xm`. The unchanged strict
+      audit continues failing; neither an exception nor
+      a repaired dependency is currently verified.
 - [ ] Run authenticated browser/print/privacy/a11y
-  checks for exact school, class, section, teacher,
-  student/guardian, revocation and history isolation.
+      checks for exact school, class, section, teacher,
+      student/guardian, revocation and history isolation.
 - [ ] Complete the final merge review, including
-  stacked PR base/head reconciliation and actual
-  current-`main` change boundaries. **Do not merge
-  into `main` or deploy before release gates
-  and distinct owner approval.**
-
+      stacked PR base/head reconciliation and actual
+      current-`main` change boundaries. **Do not merge
+      into `main` or deploy before release gates
+      and distinct owner approval.**
 
 ## Phase 1–7 cumulative matrix 2026-10-20 — active blocker
 
 - [x] On exact `fa4eb78`, local format, lint, TypeScript,
-  synthetic-target preflight and the six repaired integration
-  fixture suites **42/42** passed.
+      synthetic-target preflight and the six repaired integration
+      fixture suites **42/42** passed.
 - [x] The complete `npm test` command passed **59/59** source
-  guards; Vitest **284 passed, 18 skipped** (37 files:
-  **34 passed, three failed**). The 18 skipped cases are NOT
-  verified: the remaining three suites stopped in their default
-  10-second `beforeAll` fixtures.
+      guards; Vitest **284 passed, 18 skipped** (37 files:
+      **34 passed, three failed**). The 18 skipped cases are NOT
+      verified: the remaining three suites stopped in their default
+      10-second `beforeAll` fixtures.
 - [ ] Verify `fix/phase1-7-remaining-auth-setup-hooks`: six
-  synthetic authentication/tenant fixture `beforeAll` hooks
-  now have **45-second per-hook** budgets; test assertions,
-  global config, app authorization and DB schema are unchanged.
+      synthetic authentication/tenant fixture `beforeAll` hooks
+      now have **45-second per-hook** budgets; test assertions,
+      global config, app authorization and DB schema are unchanged.
 - [ ] Re-run the complete `npm test`, production build,
-  `npm audit --audit-level=high`, and
-  `npm audit --omit=dev --audit-level=high` on the same
-  exact commit, retaining nonzero audit results.
+      `npm audit --audit-level=high`, and
+      `npm audit --omit=dev --audit-level=high` on the same
+      exact commit, retaining nonzero audit results.
 - [ ] Resolve or formally disposition the unpatched
-  `braces` security advisory before any merge/release,
-  review historical migrations, and complete authenticated
-  browser school-role/revocation, student/guardian, privacy,
-  printing and accessibility checks.
+      `braces` security advisory before any merge/release,
+      review historical migrations, and complete authenticated
+      browser school-role/revocation, student/guardian, privacy,
+      printing and accessibility checks.
 - [ ] **Do not merge Phase 1–7 to `main` before the complete
-  security and release verification exit gates pass.**
-
+      security and release verification exit gates pass.**
 
 ## Phase 1–7 full-matrix follow-up — 2026-10-20
 
 - [x] Earlier exact commit `1404636`: 24/24 targeted assessment
-  questions and lesson-review integration tests passed, with validated
-  local tmpfs PostgreSQL 17, 36 migrated schema revisions.
+      questions and lesson-review integration tests passed, with validated
+      local tmpfs PostgreSQL 17, 36 migrated schema revisions.
 - [x] Cumulative `npm test` run at `1404636` completed **59/59**
-  source guards; Vitest **260 passed, 42 skipped; 6 of 37 suites failed**
-  in their 10-second synthetic `beforeAll` fixtures. The 42 skipped
-  cases are **not passed evidence**.
+      source guards; Vitest **260 passed, 42 skipped; 6 of 37 suites failed**
+      in their 10-second synthetic `beforeAll` fixtures. The 42 skipped
+      cases are **not passed evidence**.
 - [ ] Locally validate the six isolated, per-hook **45-second** fixture
-  budget amendments on `fix/phase1-7-full-suite-fixture-hooks`;
-  no test assertion, business rule, or global timeout changed.
+      budget amendments on `fix/phase1-7-full-suite-fixture-hooks`;
+      no test assertion, business rule, or global timeout changed.
 - [ ] Rerun the complete `npm test` matrix on the exact new commit
-  against the verified disposable PostgreSQL target; capture actual
-  pass/fail/skip totals.
+      against the verified disposable PostgreSQL target; capture actual
+      pass/fail/skip totals.
 - [ ] Rerun `npm run build`, unchanged strict
-  `npm audit --audit-level=high`, and
-  `npm audit --omit=dev --audit-level=high` with correct exit codes.
+      `npm audit --audit-level=high`, and
+      `npm audit --omit=dev --audit-level=high` with correct exit codes.
 - [ ] Complete browser authentication, cross-tenant/revoked student and
-  staff privacy, print/a11y, historical migration checksum, and
-  release-readiness gates. Audit and release acceptance **BLOCKED**;
-  no merge to `main` or deployment.
-
+      staff privacy, print/a11y, historical migration checksum, and
+      release-readiness gates. Audit and release acceptance **BLOCKED**;
+      no merge to `main` or deployment.
 
 ## Cumulative Phase 1–7 verification checkpoint — 2026-10-19
 
 - [x] Local developer-run Prettier, ESLint, TypeScript, Prisma Client
-  generation and Next.js production build on experimental commit
-  `2b361ed`; the reported build generated 31 static pages.
+      generation and Next.js production build on experimental commit
+      `2b361ed`; the reported build generated 31 static pages.
 - [x] Local source guards `6/6` on `2b361ed`.
 - [x] Targeted teacher-assignment/concurrency Vitest `58/58` on earlier
-  experimental commit `7c30263` using the verified local disposable
-  PostgreSQL 17 tmpfs service. This is NOT proof of complete full-stack
-  integration on the later commit.
+      experimental commit `7c30263` using the verified local disposable
+      PostgreSQL 17 tmpfs service. This is NOT proof of complete full-stack
+      integration on the later commit.
 - [ ] Execute the full `npm test` including attendance correction,
-  question-bank and lesson-review authentication fixtures against the
-  previously verified disposable database. The narrowly scoped fixture
-  `beforeAll` 45-second change is **authored only**, not verified.
+      question-bank and lesson-review authentication fixtures against the
+      previously verified disposable database. The narrowly scoped fixture
+      `beforeAll` 45-second change is **authored only**, not verified.
 - [ ] Resolve or formally disposition the five previously reported
-  high-severity dev-tooling package audit entries from `braces`
-  without disabling `npm audit --audit-level=high`. Upstream patched
-  release not available as of 2026-10-19.
+      high-severity dev-tooling package audit entries from `braces`
+      without disabling `npm audit --audit-level=high`. Upstream patched
+      release not available as of 2026-10-19.
 - [ ] Complete role/tenant isolation browser checks, migration checksum
-  safety review, and all cumulative release/security exit criteria.
-  **Phase 1–7 acceptance BLOCKED; no merge to `main` or deployment.**
+      safety review, and all cumulative release/security exit criteria.
+      **Phase 1–7 acceptance BLOCKED; no merge to `main` or deployment.**
+
 ## Phase 8 teacher result-source preparation — AUTHORED; ACCEPTANCE PENDING
 
 - [x] Add teacher-only private/no-store source-preparation page and GET route using the existing independently authorized CBT and reviewed-written-mark readers.
@@ -596,7 +581,6 @@ Scope, limitations and actual command results:
 - [ ] Verify authenticated teacher positive access, wrong-role/cross-school denials, exact academic scope, roster mismatch, assignment revocation and browser privacy after access changes.
 - [ ] Complete Phase 8 acceptance and RES-REQ-001 only after all documented workflow stages have actual evidence; this preflight does not approve or publish results.
 
-
 ## Phase 7 returned-original-mark correction remediation — AUTHORED, UNVERIFIED
 
 `feature/phase7-returned-manual-mark-remediation` resolves the returned-proposal dead end in the original manual grade review workflow. A **terminally RETURNED initial manual mark** may now be amended only through a new immutable reasoned `AssessmentManualCorrectionRequest` by its current exact assigned teacher, followed by the same independently verified PRIMARY HEAD_OF_SECTION or SECONDARY PRINCIPAL academic decision. SQL requires the original initial review to exist (APPROVED or RETURNED), the same active original teacher/enrollment/school and mark limits, a changed bounded value, and no already pending correction. It does **not** change or overwrite the original mark or returned decision.
@@ -606,243 +590,235 @@ Current teacher correction context shows a returned original's approved value as
 ## Phase 9 — cumulative verification and database target attestation (2026-10-18)
 
 - [x] Audited the existing loopback-only local runner and
-  identified the absence of a proof INSIDE the target database;
-  TCP forwarding can make a shared database look local.
+      identified the absence of a proof INSIDE the target database;
+      TCP forwarding can make a shared database look local.
 - [x] Authored Phase 9 stricter wrapper requiring an
-  operator-provisioned per-disposable-test-DB secret nonce,
-  existing synthetic target controls, all finance write
-  gates OFF, sanitized libpq connection parameters and
-  read-only psql attestation **before migrations/seed**.
+      operator-provisioned per-disposable-test-DB secret nonce,
+      existing synthetic target controls, all finance write
+      gates OFF, sanitized libpq connection parameters and
+      read-only psql attestation **before migrations/seed**.
 - [x] Authored fake-spawn cases for missing/incorrect nonce,
-  untrusted PG overrides, unsafe URL options, wrong DB,
-  command ordering and abort-before-npm. Registered
-  tests and source guard in existing test/local guard scripts
-  without changing GitHub CI or local CI command order.
+      untrusted PG overrides, unsafe URL options, wrong DB,
+      command ordering and abort-before-npm. Registered
+      tests and source guard in existing test/local guard scripts
+      without changing GitHub CI or local CI command order.
 - [x] Added exact safe runbook and D-P9-008 / ADR-P9-008.
 - [x] Isolated V8 static guard: 2/2 structural predicates
-  passed against freshly fetched GitHub source files.
+      passed against freshly fetched GitHub source files.
 - [ ] **NOT EXECUTED:** actual Node test suite,
-  physical disposable DB attestation, Prisma schema
-  validation/generation, cumulative PostgreSQL migrations,
-  authenticated finance integration/races, typecheck,
-  build and strict `npm audit --audit-level=high`.
+      physical disposable DB attestation, Prisma schema
+      validation/generation, cumulative PostgreSQL migrations,
+      authenticated finance integration/races, typecheck,
+      build and strict `npm audit --audit-level=high`.
 - [ ] Phase 9 FEE-REQ-001 and full security acceptance
-  remain BLOCKED; never run on shared/live DB or enable
-  live payment writes.
-
+      remain BLOCKED; never run on shared/live DB or enable
+      live payment writes.
 
 ## Phase 9 — bounded applied fee waivers (2026-10-16)
 
 - [x] Authored append-only `FeeWaiverApplication` with
-  same-school original debt, WAIVER proposal, independent
-  APPROVED decision and actual School Super Admin actor.
-  UUID request/key and source-linked unique constraints
-  prevent double application; SQL copies exact minor units.
+      same-school original debt, WAIVER proposal, independent
+      APPROVED decision and actual School Super Admin actor.
+      UUID request/key and source-linked unique constraints
+      prevent double application; SQL copies exact minor units.
 - [x] Authored SQL school-locked
-  `sum(all VERIFIED bank-reference claims)+sum(applied waivers)
-  <= original debt`, including manually reversed allocations.
-  Added companion INSERT guards for future VERIFIED reviews
-  and manual allocations after an applied waiver.
+      `sum(all VERIFIED bank-reference claims)+sum(applied waivers)
+<= original debt`, including manually reversed allocations.
+      Added companion INSERT guards for future VERIFIED reviews
+      and manual allocations after an applied waiver.
 - [x] Owner-only private no-store GET/POST, strict
-  decisionId/UUID/reason and exact retry, distinct default-OFF
-  waiver + master finance switches. Non-WAIVER corrections
-  remain advisory.
+      decisionId/UUID/reason and exact retry, distinct default-OFF
+      waiver + master finance switches. Non-WAIVER corrections
+      remain advisory.
 - [x] Extended exact-decimal owner-only internal preview
-  with applied waived money, adjusted charge and adjusted
-  arithmetic remainder. Original fee and historic verified
-  claims remain immutable. No settlement, refund or receipt.
+      with applied waived money, adjusted charge and adjusted
+      arithmetic remainder. Original fee and historic verified
+      claims remain immutable. No settlement, refund or receipt.
 - [x] Authored synthetic actor/tenant/policy/cap/replay and
-  future-after-waiver verified-claim guard tests and
-  source-invariant predicates.
+      future-after-waiver verified-claim guard tests and
+      source-invariant predicates.
 - [ ] **NOT EXECUTED:** actual cumulative migration against
-  confirmed disposable PostgreSQL, Prisma schema validation/
-  generation, authenticated Vitest and concurrency/SQL forgery
-  tests, TS/lint/format/build, browser/privacy review, strict
-  dependency audit and full release gates.
+      confirmed disposable PostgreSQL, Prisma schema validation/
+      generation, authenticated Vitest and concurrency/SQL forgery
+      tests, TS/lint/format/build, browser/privacy review, strict
+      dependency audit and full release gates.
 - [ ] Design separately audited effective CORRECTION_PROPOSAL,
-  waiver correction/reversal, real settled payments, actual
-  refunds, reconciliation and verified receipts.
+      waiver correction/reversal, real settled payments, actual
+      refunds, reconciliation and verified receipts.
 - [ ] FEE-REQ-001 Phase 9 acceptance remains BLOCKED and
-  writes must remain default-OFF on shared/live data.
-
+      writes must remain default-OFF on shared/live data.
 
 ## Phase 9 — advisory waiver / fee correction governance (2026-10-16)
 
 - [x] Authored immutable tenant-bound FeeAdjustmentProposal and
-  FeeAdjustmentDecision with reason, actor, time, original fee and
-  independent review (WAIVER/CORRECTION_PROPOSAL; APPROVED/REJECTED).
+      FeeAdjustmentDecision with reason, actor, time, original fee and
+      independent review (WAIVER/CORRECTION_PROPOSAL; APPROVED/REJECTED).
 - [x] Authored school-locked SQL validators for real SCHOOL_ADMIN
-  proposer, independent SCHOOL_SUPER_ADMIN reviewer, fee amount
-  <= unchanged original, no history mutation, unique request/review.
+      proposer, independent SCHOOL_SUPER_ADMIN reviewer, fee amount
+      <= unchanged original, no history mutation, unique request/review.
 - [x] Authored strict no-store own-admin proposal queue, owner queue
-  and independent decision route. No client actor/money spoofing,
-  actual adjustment application, paid status or receipt route.
+      and independent decision route. No client actor/money spoofing,
+      actual adjustment application, paid status or receipt route.
 - [x] Authored synthetic real-session idempotency, denial, direct
-  SQL tamper and unchanged-fee/preview tests; source guard registered.
+      SQL tamper and unchanged-fee/preview tests; source guard registered.
 - [x] Added separately default-OFF adjustment-proposal flag.
 - [ ] Execute cumulative disposable PostgreSQL migrations,
-  Prisma schema validation, actual integration/concurrency tests,
-  Node source guards, TS/lint/format/build, browser/privacy review
-  and strict dependency-security audit.
+      Prisma schema validation, actual integration/concurrency tests,
+      Node source guards, TS/lint/format/build, browser/privacy review
+      and strict dependency-security audit.
 - [ ] Design and verify actual accounting-effective adjustments,
-  refund and settlement events, reconciliation, receipts and
-  verified student/guardian access.
+      refund and settlement events, reconciliation, receipts and
+      verified student/guardian access.
 - [ ] FEE-REQ-001 and Phase 9 are NOT ACCEPTED/DEPLOYED.
-
 
 ## Phase 9 — manual allocation correction and reversal review (2026-10-16)
 
 - [x] Authored immutable `ManualAllocationReversalRequest` tied to
-  exactly one original manual allocation; current active School Admin
-  alone may request whole-amount correction with UUID request key
-  and reason; PostgreSQL copies original amount/currency/time.
+      exactly one original manual allocation; current active School Admin
+      alone may request whole-amount correction with UUID request key
+      and reason; PostgreSQL copies original amount/currency/time.
 - [x] Authored separate immutable `ManualAllocationReversalDecision`
-  (APPROVED/REJECTED), requiring an independently verified same-school
-  School Super Admin, unique terminal decision, school-locked SQL
-  repeat authorization and no history mutation.
+      (APPROVED/REJECTED), requiring an independently verified same-school
+      School Super Admin, unique terminal decision, school-locked SQL
+      repeat authorization and no history mutation.
 - [x] Authored scoped private no-store request/list and independent
-  decision POST APIs, strict payloads and idempotent exact replay.
-  Default-OFF master and new manual reversal write switches retained.
+      decision POST APIs, strict payloads and idempotent exact replay.
+      Default-OFF master and new manual reversal write switches retained.
 - [x] Updated owner-only internal preview to display gross allocation,
-  approved reversals, effective net allocation, non-reusable claims
-  and exact decimal remaining without PAID/refund/receipt claims.
+      approved reversals, effective net allocation, non-reusable claims
+      and exact decimal remaining without PAID/refund/receipt claims.
 - [x] Authored synthetic role/tenant/duplicate/replay/direct database
-  forgery tests, approved/rejected state scenarios, nonmutating
-  history and preview arithmetic. New source guard added to full
-  existing `npm test` / local guard commands.
+      forgery tests, approved/rejected state scenarios, nonmutating
+      history and preview arithmetic. New source guard added to full
+      existing `npm test` / local guard commands.
 - [ ] **NOT EXECUTED:** Prisma/schema and migration verification,
-  actual disposable PostgreSQL current-role/tenant/lock/concurrency
-  tests, Node/Vitest, lint/format/typecheck/build, privacy/browser
-  tests and strict dependency audit.
+      actual disposable PostgreSQL current-role/tenant/lock/concurrency
+      tests, Node/Vitest, lint/format/typecheck/build, privacy/browser
+      tests and strict dependency audit.
 - [ ] Plan separately audited actual settlement, refund/charge
-  adjustments/reversals, receipts, provider callbacks and
-  child-relationship-scoped finance views. This slice is
-  INTERNAL preview-only, not the final financial ledger.
+      adjustments/reversals, receipts, provider callbacks and
+      child-relationship-scoped finance views. This slice is
+      INTERNAL preview-only, not the final financial ledger.
 - [ ] Phase 9 FEE-REQ-001 acceptance remains BLOCKED.
-
 
 ## Phase 9 — append-only manually reviewed payment allocations (2026-10-16)
 
 - [x] Authored school-locked `ManualPaymentAllocation` with exact
-  obligation/reference/verified-decision chain, SQL-copied money,
-  one immutable allocation per evidence/decision, idempotency
-  request key, current School Super Admin author and reason.
+      obligation/reference/verified-decision chain, SQL-copied money,
+      one immutable allocation per evidence/decision, idempotency
+      request key, current School Super Admin author and reason.
 - [x] Authored owner-only no-store GET with scoped final SQL and
-  exact numeric-string charge/reviewed/allocated/unallocated/remaining
-  projections. A FULL_MANUAL_ALLOCATION is explicitly NOT paid/settled.
+      exact numeric-string charge/reviewed/allocated/unallocated/remaining
+      projections. A FULL_MANUAL_ALLOCATION is explicitly NOT paid/settled.
 - [x] Authored private default-OFF POST with strict actor/decision/
-  replay checking, serialized transactions and no client money input.
+      replay checking, serialized transactions and no client money input.
 - [x] Authored synthetic concurrent duplicate, foreign role, rejected
-  review, SQL actor tampering, history mutation, duplicate request,
-  default-disabled and preview arithmetic test cases; added Node
-  source guard to existing test and local guard scripts.
+      review, SQL actor tampering, history mutation, duplicate request,
+      default-disabled and preview arithmetic test cases; added Node
+      source guard to existing test and local guard scripts.
 - [ ] **NOT EXECUTED:** disposable PostgreSQL SQL migrations/
-  concurrency/tenant deletion, actual synthetic authenticated Vitest,
-  Prisma validation/generate, TypeScript, static lint/format/build,
-  browser/privacy checks and strict `npm audit --audit-level=high`.
+      concurrency/tenant deletion, actual synthetic authenticated Vitest,
+      Prisma validation/generate, TypeScript, static lint/format/build,
+      browser/privacy checks and strict `npm audit --audit-level=high`.
 - [ ] Implement immutable adjustment/reversal/refund ledgers before
-  official outstanding balances. Distinguish banking settlement,
-  payment provider callbacks, receipts and independent reconciliation
-  from human-claimed references and manually allocated previews.
+      official outstanding balances. Distinguish banking settlement,
+      payment provider callbacks, receipts and independent reconciliation
+      from human-claimed references and manually allocated previews.
 - [ ] Phase 9 full requirements and security exit remains BLOCKED.
-  No production payments, receipt issue, parent/student finance views
-  or merge/deployment authorized.
-
+      No production payments, receipt issue, parent/student finance views
+      or merge/deployment authorized.
 
 ## Phase 9 — payment reference evidence and separate manual review (2026-10-16)
 
 - [x] Authored append-only `PaymentEvidence` for one issued school
-  obligation; `SUBMITTED` is not verified funds. Unique school
-  request and reference-digest keys, amount/currency bounds, explicit
-  submitter evidence, immutable history and tenant-composite foreign keys.
+      obligation; `SUBMITTED` is not verified funds. Unique school
+      request and reference-digest keys, amount/currency bounds, explicit
+      submitter evidence, immutable history and tenant-composite foreign keys.
 - [x] Authored independent `PaymentVerificationDecision`: active
-  same-school SCHOOL_SUPER_ADMIN different from submitting SCHOOL_ADMIN,
-  one terminal VERIFIED/REJECTED event, explicit bank-funds attestation
-  only on verified, same bank reference digest and SQL school-locked
-  verified-amount cap. No silent UPDATE or second decision.
+      same-school SCHOOL_SUPER_ADMIN different from submitting SCHOOL_ADMIN,
+      one terminal VERIFIED/REJECTED event, explicit bank-funds attestation
+      only on verified, same bank reference digest and SQL school-locked
+      verified-amount cap. No silent UPDATE or second decision.
 - [x] Authored private no-store claim GET/POST and independent review
-  POST; role-based per-school school-admin own-only claim projection;
-  school-owner bounded queue. No file/provider/status spoofing,
-  student/parent read, payment record, receipt or actual settlement.
+      POST; role-based per-school school-admin own-only claim projection;
+      school-owner bounded queue. No file/provider/status spoofing,
+      student/parent read, payment record, receipt or actual settlement.
 - [x] Authored synthetic authenticated tests: duplicate idempotency,
-  changed request, wrong reference, excess verified amount, spoofed
-  actor/tenant, separated reviewer and immutable decisions.
+      changed request, wrong reference, excess verified amount, spoofed
+      actor/tenant, separated reviewer and immutable decisions.
 - [x] Added independent default-OFF evidence and review environment
-  flags in addition to existing Phase 9 master finance-write switch.
+      flags in addition to existing Phase 9 master finance-write switch.
 - [ ] **NOT EXECUTED:** PostgreSQL migration and trigger acceptance,
-  Prisma validation/generation, database/role/replay/concurrent-approval
-  tests, Node/Vitest, lint/typecheck/build, full CI security audit and
-  browser/privacy review on a confirmed disposable environment.
+      Prisma validation/generation, database/role/replay/concurrent-approval
+      tests, Node/Vitest, lint/typecheck/build, full CI security audit and
+      browser/privacy review on a confirmed disposable environment.
 - [ ] Implement private file uploads only after malware/type/size,
-  secure tenant storage and scoped retrieval.
+      secure tenant storage and scoped retrieval.
 - [ ] Next roadmap slice: append-only verified payment allocations,
-  reasoned reversals/refunds, arithmetic balance projection, verified
-  receipts and reconciliation with strict school relationship access.
+      reasoned reversals/refunds, arithmetic balance projection, verified
+      receipts and reconciliation with strict school relationship access.
 - [ ] Phase 9 FEE-REQ-001 exit remains BLOCKED; this is not live.
-
 
 ## Phase 9 — exact student fee obligations (AUTHORED; 2026-10-16)
 
 - [x] Schema + additive migration: one immutable fee obligation per
-  school/pupil/session/term/category, reference exact immutable revision,
-  current school actor + active enrollment/section/period checked in SQL.
+      school/pupil/session/term/category, reference exact immutable revision,
+      current school actor + active enrollment/section/period checked in SQL.
 - [x] SQL locks same School row as fee configuration, derives student,
-  class, period, price and currency from trusted rows, rejects stale
-  price version, prevents silent charge changes/deletions/truncations.
+      class, period, price and currency from trusted rows, rejects stale
+      price version, prevents silent charge changes/deletions/truncations.
 - [x] Private no-store GET/POST, school-owner-only, with single UUID
-  idempotency key and same-payload replay; never accepts client money,
-  issuer, pupil, school period, or verification state.
+      idempotency key and same-payload replay; never accepts client money,
+      issuer, pupil, school period, or verification state.
 - [x] Default-OFF `PHASE9_FEE_WRITE_ENABLED` environment switch for
-  category, fee policy and charge POSTs; synthetic integration cases
-  stub ON only in test session.
+      category, fee policy and charge POSTs; synthetic integration cases
+      stub ON only in test session.
 - [x] Source invariant guard extended with debt ledger; its **3
-  predicates passed** in GitHub-fetched isolated V8, not Node.
+      predicates passed** in GitHub-fetched isolated V8, not Node.
 - [ ] Run full Node test file and synthetic database integration suite
-  in an operator-confirmed disposable PostgreSQL environment, including
-  proper casefold/string issues, stale version, cross school, replay
-  collision race, revocation, invalid enrollment and triggers.
+      in an operator-confirmed disposable PostgreSQL environment, including
+      proper casefold/string issues, stale version, cross school, replay
+      collision race, revocation, invalid enrollment and triggers.
 - [ ] Inspect PostgreSQL migrations against Prisma generated schema,
-  audit previous trigger/deletion-cascade safety and concurrency races.
+      audit previous trigger/deletion-cascade safety and concurrency races.
 - [ ] Run unchanged format, lint, typecheck, build, all tests and strict
-  `npm audit --audit-level=high`; no weakening security controls.
+      `npm audit --audit-level=high`; no weakening security controls.
 - [ ] Design separate actual payment upload/evidence and independent
-  verification authorization, idempotent callbacks (simulation only),
-  refunds/reversals, verified receipt, allocation and reconciliation.
+      verification authorization, idempotent callbacks (simulation only),
+      refunds/reversals, verified receipt, allocation and reconciliation.
 - [ ] **Exit BLOCKED:** obligations not verified, no real collection.
-
 
 ## Phase 9 — fee configuration foundation checkpoint (2026-10-16)
 
 - [x] Select a committed Phase 7 baseline independent of uncommitted
-  Phase 8 verification changes; create isolated `feature/phase9-fees-payments-foundation`.
+      Phase 8 verification changes; create isolated `feature/phase9-fees-payments-foundation`.
 - [x] Author school-owned immutable FeeCategory and FeeStructureRevision:
-  explicit category/session/term/target/currency/positive minor-unit amount,
-  version and actor evidence; no payment or obligation side effects.
+      explicit category/session/term/target/currency/positive minor-unit amount,
+      version and actor evidence; no payment or obligation side effects.
 - [x] Author additive PostgreSQL migration: active school and current
-  School Super Admin actor, exact live scope, nonclosed academic periods,
-  composite tenant FKs, school-lock revision serializing, immutable guards.
+      School Super Admin actor, exact live scope, nonclosed academic periods,
+      composite tenant FKs, school-lock revision serializing, immutable guards.
 - [x] Author private configuration-only GET/POST routes with actual auth
-  session, server-derived actor ID, strict request validation, bounded
-  school-authorized reads and no-store responses.
+      session, server-derived actor ID, strict request validation, bounded
+      school-authorized reads and no-store responses.
 - [x] Author synthetic authenticated integration tests and Node source guard;
-  register guard in full test commands without weakening prior tests.
+      register guard in full test commands without weakening prior tests.
 - [ ] Apply full cumulative Prisma SQL migrations to **only** operator-confirmed
-  disposable PostgreSQL, verify migration history/checksums, schema generate
-  and validate. Never migrate or reset a shared DB.
+      disposable PostgreSQL, verify migration history/checksums, schema generate
+      and validate. Never migrate or reset a shared DB.
 - [ ] Execute Phase 9 node guards, synthetic Vitest DB tests, SQL direct
-  insert forged actor/foreign tenant checks, immutable UPDATE/DELETE/TRUNCATE,
-  exact school-deletion cascade and simultaneous version concurrency.
+      insert forged actor/foreign tenant checks, immutable UPDATE/DELETE/TRUNCATE,
+      exact school-deletion cascade and simultaneous version concurrency.
 - [ ] Execute unchanged format/lint/typecheck/build/CI-equivalent and strict
-  high-severity dependency audit; resolve actual failures before acceptance.
+      high-severity dependency audit; resolve actual failures before acceptance.
 - [ ] Validate school-only finance UI, identity, privacy, browser access,
-  keyboard/navigation and explicit class/term selection before enabling.
+      keyboard/navigation and explicit class/term selection before enabling.
 - [ ] Next: pin each issued immutable student/enrollment fee obligation to
-  its exact fee-structure revision, deduplicate issue requests, preserve
-  historical charge amounts, create adjustment/reversal ledger and then
-  separate upload evidence/verification/reconciliation and receipt control.
+      its exact fee-structure revision, deduplicate issue requests, preserve
+      historical charge amounts, create adjustment/reversal ledger and then
+      separate upload evidence/verification/reconciliation and receipt control.
 - [ ] Phase 9 FEE-REQ-001 exit gate: **BLOCKED / NOT VERIFIED**;
-  neither Phase 8 nor Phase 9 is accepted or deployed.
-
+      neither Phase 8 nor Phase 9 is accepted or deployed.
 
 ## Phase 7 reviewed-only manual academic gradebook foundation — AUTHORED, NOT VERIFIED
 
@@ -852,20 +828,17 @@ For each student/written component, it distinguishes **PENDING_TEACHER_MARK**, *
 
 Synthetic authenticated actual-session test cases compare unapproved original, initial APPROVED, pending correction, approved later revision, teacher-only and foreign role/tenant denial; Node source guard included in existing npm test/verify:local:guards. **AUTHORED BUT NOT EXECUTED**. No migration added in this slice (upstream approval/correction migrations remain unexecuted). Phase 6 and 7 prerequisite gates, PostgreSQL, full CI/security audit BLOCKED. D-049/ADR-035.
 
-
 ## Phase 7 independent manual mark corrections — AUTHORED, UNVERIFIED
 
 `feature/phase7-manual-mark-correction-decisions` implements immutable, sequential `AssessmentManualCorrectionRequest` and one terminal `AssessmentManualCorrectionDecision` per request. Original active same-school TEACHER/assignment may propose changed 0..max integer points **only after independently APPROVED initial mark**, with a 5–500 character reason. The school-row-locked PostgreSQL insert guard checks active exact original teacher, school/class/section/subject/session/term, original pupil/enrollment, rejects a second pending request, rejects a proposed value equal to the last approved effective mark and assigns the next revision and UTC timestamp. The reviewer must be the separately verified exact class-section **HEAD_OF_SECTION for PRIMARY** or **PRINCIPAL for SECONDARY**. Shared initial-mark SQL reviewer validation runs again on each terminal correction decision; stale/duplicate decisions and historical UPDATE/DELETE/TRUNCATE are prohibited.
 
-A correction is not an overwrite. The initial mark remains and effective *academic-approved* points are the latest APPROVED correction revision, or the approved initial mark when no correction has been approved; pending and RETURNED revisions remain audit-only. Current exact TEACHER may see their own approved mark history and request correction; verified-section reviewer sees only eligible pending requests via repeated final SQL joins. Private no-store routes and school-gated teacher/reviewer pages authored. Synthetic real-session correction/review/return/race/immutability tests and Node guards authored but NOT EXECUTED. No official result publication or CBT key exposure, no live data or merge. D-048/ADR-034. Local disposable PostgreSQL, full CI, strict audit, prior Phase 6/7 gates BLOCKED.
-
+A correction is not an overwrite. The initial mark remains and effective _academic-approved_ points are the latest APPROVED correction revision, or the approved initial mark when no correction has been approved; pending and RETURNED revisions remain audit-only. Current exact TEACHER may see their own approved mark history and request correction; verified-section reviewer sees only eligible pending requests via repeated final SQL joins. Private no-store routes and school-gated teacher/reviewer pages authored. Synthetic real-session correction/review/return/race/immutability tests and Node guards authored but NOT EXECUTED. No official result publication or CBT key exposure, no live data or merge. D-048/ADR-034. Local disposable PostgreSQL, full CI, strict audit, prior Phase 6/7 gates BLOCKED.
 
 ## Phase 7 manual mark initial academic review — AUTHORED, NOT VERIFIED
 
 `feature/phase7-manual-mark-section-approval` introduces immutable `AssessmentManualMarkDecision` with a unique original proposal link and terminal `APPROVED` or `RETURNED` outcome, reviewer identity, reason and trusted SQL UTC clock. Only an ACTIVE same-school **HEAD_OF_SECTION for PRIMARY** or **PRINCIPAL for SECONDARY** with a **verified SECTION grant for the actual proposal class's current section** may make a decision. School, member, original teacher/assignment, academic term, ENROLLED student and matching ACTIVE enrollment are independently checked inside PostgreSQL. No reviewer can self-approve, forge a user ID, amend a decision or submit a second outcome. The decision is approval of the initial manual mark, not final or publicly released results.
 
 The private reviewer queue final query repeats verified section, role/stage, current student and assignment joins; only its own relevant initial pending proposals are returned. The reviewer UI and private no-store decision API preserve reasons and do not expose answer keys. Synthetic authenticated tests for wrong role/section, duplicate and immutable audit and read-only Node guard authored, NOT EXECUTED. Phase 6/prior Phase 7 DB migration and full strict local CI/security acceptance remain BLOCKED. D-047 / ADR-033; Phase 7 partial.
-
 
 ### Phase 7 written/offline manual marks: unapproved proposals (UNVERIFIED)
 
@@ -875,7 +848,6 @@ The private reviewer queue final query repeats verified section, role/stage, cur
 - [ ] Next reviewed correction/teacher marking workflows: immutable reasoned change requests, verified exact-section HM/Principal approval, separate policy-governed adoption into approved gradebook, and controlled Phase 8 result/report publishing; never directly overwrite a teacher proposal.
 - [ ] Execute full local CI-equivalent and `npm audit --audit-level=high` without waivers, including all previous Phase 6/7 tests; do not merge or deploy until accepted.
 
-
 ### Phase 7 grading policy revision drafts and provisional preview (UNVERIFIED)
 
 - [ ] Validate additive `20261012330000_phase7_grading_policy_revisions` on explicitly disposable PostgreSQL after cumulative migrations: exact cross-tenant context FKs, SQL actor/role/active period, row-serialized versioning under concurrent requests, weights sum 100, immutable history, school deletion lifecycle.
@@ -883,7 +855,6 @@ The private reviewer queue final query repeats verified section, role/stage, cur
 - [ ] Execute synthetic real-session school super admin vs teacher/HM/Principal/admin/foreign actor, immutable revisions, latest contextual teacher-only preview, no revision/no score PENDING, no answer key or official-result disclosure.
 - [ ] Review school-specific CA/exam marking policy, subjective/manual score corrections, teacher/head/principal validation, explicit official report-card policy and Phase 8 release separately; do NOT treat provisional preview as official.
 - [ ] Run all local CI-equivalent, Prisma, browser/a11y, SQL injection/tenant/migration and `npm audit --audit-level=high` checks; no release/merge until all dependencies pass.
-
 
 ### Phase 7 restricted marking and class-sheet milestone (UNVERIFIED)
 
@@ -893,16 +864,13 @@ The private reviewer queue final query repeats verified section, role/stage, cur
 - [ ] Browser/accessibility test private marking and class sheet workspaces. Confirm no student/parent/official grade endpoint or CSV export; resolve school-specific CA/exam weights, manual/theory marks, grade boundaries, approval and archival as separately audited future decisions.
 - [ ] Run unchanged full disposable PostgreSQL local CI-equivalent, strict `npm audit --audit-level=high`, all Phase 6 prerequisite suites and cumulative migrations. Do not mark ASM-REQ-001 complete or merge/deploy until verified.
 
-
 ## Phase 7 internal objective CBT auto-scoring (AUTHORED, NOT VERIFIED)
 
 `feature/phase7-cbt-objective-scoring` adds immutable `AssessmentAttemptScore` (one per exact school/attempt) with max/earned weighted marks, basis-point percentage, correct count, pass threshold and UTC timestamp. An authenticated current ACTIVE exact original TEACHER for the assessment class/subject/session invokes an **internal-only** serializable scoring function after a terminal submitted attempt on a sealed, APPROVED and PUBLISHED (not withdrawn) active assessment. SQL BEFORE INSERT repeats the exact actor/teacher/assignment/term/submission authorization and **computes all numeric results itself** by joining the private `AssessmentQuestionKey` in the database and selecting each question's highest accepted response revision, counting unanswered questions as zero. The service never selects keys or accepts numeric grades from the client. Score records cannot be updated/deleted/truncated or duplicated; idempotent calls return the one original snapshot. Student scoring/result endpoints and official report publication remain absent. Synthetic correct/latest-response, unauthorized scoring, replay and immutable audit tests plus Node guards AUTHORED BUT NOT EXECUTED; no migrations or full CI/e2e/audit run. This is objective marking only—manual theory marking, review and official results are separate. D-043/ADR-029. Phase 6 and Phase 7 exit BLOCKED.
 
-
 ## Phase 7 key-blind enrolled-student CBT resume (authored, NOT VERIFIED)
 
 Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCbtAttempt`: an **internal-only** single final SQL query for one exact signed-in, active STUDENT membership → unrevoked administrator-attested StudentAccountLink → ENROLLED StudentRecord and ACTIVE exact class/session StudentEnrollment → sealed, separately APPROVED and PUBLISHED/not WITHDRAWN assessment, current teacher assignment/class/section/subject/session/term, and an unsubmitted attempt strictly inside its server deadline. Returns bounded (up to 50) ordered question prompts/options/points and **only that student's latest saved answer option/revision** with an attempt's ID/number/title/server time bounds; no answer key, `correctIndex`, grade, other student, pupil PII or staff questions. After submission, expiry, revocation or withdrawal, the query returns NOT_FOUND. This foundation deliberately creates **no student-facing API or browser path** pending full Phase 6/student/DB security acceptance. Synthetic real-session test cases for owner/wrong actor/tenant/latest revision/after-submission and read-only Node guards are AUTHORED BUT NOT EXECUTED. All previous strict local CI/audit gates still required. See D-042 / ADR-028.
-
 
 ### Phase 7 CBT immutable autosave and submission (unverified)
 
@@ -913,7 +881,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Build independently authorized, minimum-data **key-blind** question and resume read, safe real student HTTP delivery only after Phase 6 local verification; subsequently implement restricted scoring/teacher moderation/class record sheets and separate result publication.
 - [ ] Run all local CI-equivalent tests and `npm audit --audit-level=high` with no security-waivers, record exact tested commit and results. Keep all PRs draft/unmerged.
 
-
 ### Phase 7 internal CBT admission reservations (authoring checkpoint; unverified)
 
 - [ ] Validate cumulative additive migration `20261012300000_phase7_cbt_attempt_admission` on owner-confirmed disposable loopback PostgreSQL: school/draft/student/member/link/enrollment composite FKs, SQL checked 1–3 attempt numbers and immutable deadline, no direct SQL actor/enrollment/clock spoofing or tampering.
@@ -922,7 +889,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Ensure server UTC clock sets startedAt/deadlineAt, ignores fabricated timestamps/attemptNumber, handles exact closing boundary, counts abandoned reservations and respects maxAttempts. No student API currently exists.
 - [ ] Next: independently reviewed, idempotent resume/answer/autosave/submit/expiry ledger and key-blind student question projection, safe scoring and official class record sheet workflow. Do not enable student CBT until Phase 6 prerequisite, disposable database acceptance, full CI-equivalent and strict high-severity audit all pass.
 
-
 ### Phase 7 assessment publication authorization (unverified)
 
 - [ ] On confirmed disposable PostgreSQL, validate `20261012290000_phase7_assessment_publication` with preceding cumulative migrations and Prisma drift, actor/membership FKs, immutable append-only event/withdrawal checks and school deletion lifecycle.
@@ -930,7 +896,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Execute forged direct SQL actor, duplicate/parallel publish, rejected withdrawal before publish, terminal withdrawal, revoked membership and audit mutation/rollback tests. No early question/key/score/student disclosures.
 - [ ] Browser-test private School Super Admin publication workflow/accessibility and no automatic CBT activation; confirm returned draft and withdrawn assessment never enter a future student queue.
 - [ ] Add verified student publication reader only AFTER Phase 6 identity/enrollment CI evidence and separate CBT attempt clock/number SQL enforcement; complete full local CI-equivalent/security audit before milestone signoff.
-
 
 ### Phase 7 assessment section review and CBT admission-preflight checkpoint (unverified)
 
@@ -941,7 +906,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Next safe milestone: separately controlled exam publication/release, verified exact enrolled student attempt ledger with atomic count and timing, idempotent autosave and submit; no student delivery before full local CI-equivalent and Phase 6 verification.
 - [ ] Run unchanged high-severity dependency audit and full local CI-equivalent on one commit with all cumulative suites. Never mark ASM-REQ-001 complete based on static checks.
 
-
 ### Phase 7 assessment draft configuration (unverified)
 
 - [ ] On confirmed disposable PostgreSQL, validate additive draft + seal migration, FK and SQL actor/term/question-key constraints after cumulative Phase 6 + question bank migrations; verify school deletion and rollback.
@@ -950,7 +914,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Perform teacher form keyboard accessibility and raw HTTP privacy checks: neither questions nor configured draft endpoints expose correct answer keys or student exam attempts.
 - [ ] Build a separately approved CBT assessment publication, verified active student enrollment, idempotent attempts/autosave/submit, per-attempt max and scoring/score validation before any live CBT/result exposure. Full unchanged local CI-equivalent and strict dependency audit remain mandatory.
 
-
 ### Phase 7 assessment question bank — unverified development checklist
 
 - [ ] Validate additive `20261012260000_phase7_question_bank` on approved disposable PostgreSQL against the full cumulative migrations and Prisma generate/validate/drift; verify new school/assignment composite foreign keys and actor triggers.
@@ -958,7 +921,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Browser-test authoring accessibility and review metadata-only projection; inspect raw HTTP responses/caches and ensure no question keys or student exam routes are exposed.
 - [ ] Build assessment configurations, bounded scoring/attempt rule definitions, and a separate future gated CBT delivery model before attempting a student release.
 - [ ] Run unchanged full local CI-equivalent and `npm audit --audit-level=high` on the owner-confirmed disposable test environment. Do not mark Phase 7 or Phase 6 completed based on draft code.
-
 
 ### Phase 6 learner visibility and schemes of work acceptance (UNVERIFIED)
 
@@ -969,7 +931,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Execute Next browser/accessibility and all earlier student, teacher, attendance, corrections, calendar, lesson-review suites; mandatory local CI-equivalent including `npm audit --audit-level=high` without disabling existing security gates.
 - [ ] Mark ATT-REQ-001 and LES-REQ-001 complete only after executing and recording passing acceptance results against exact commit, including no outstanding high-severity audit blockers.
 
-
 ### Phase 6 approved lesson release (unverified)
 
 - [ ] Apply only to disposable PostgreSQL and run release/withdrawal trigger and audit tamper tests, including concurrent reviewers, stage/scope revocation and stale approved revision.
@@ -977,14 +938,12 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Implement explicit verified STUDENT membership → StudentRecord identity linkage and per-school/session/class/term enrollment reader with no inferred links.
 - [ ] Run full browser accessibility and unchanged local CI-equivalent verification and strict dependency audit; leave LES-REQ-001 incomplete until all acceptance cases pass.
 
-
 ### Phase 6 teaching-day calendar acceptance (all unverified)
 
 - [ ] Run additive SchoolAttendanceDayRevision migration on disposable PostgreSQL; test same-date write locking, forged membership, sequential revision, immutable history and no retroactive reclassification when any AttendanceRegister exists.
 - [ ] Execute synthetic active administrator/foreign teacher denial and direct-SQL SUBMITTED event non-teaching-day tests, plus existing all-roster/section-review/correction suites.
 - [ ] Browser-test bounded calendar list, explicit reasoned designation, denied status, UTC/timezone boundaries and accessibility.
 - [ ] Preserve mandatory strict dependency audit and full local CI-equivalent; do not call Phase 6 complete before executed exit evidence.
-
 
 ### School timezone and attendance-window policy — unverified checklist
 
@@ -994,7 +953,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Add live HTTP/Next UI keyboard and accessibility tests for policy editor; confirm audit actor, reason and version without ever altering historic attendance.
 - [ ] Run unchanged full local CI-equivalent with explicit disposable DB, including format, lint, typecheck, whole Vitest/Node tests, build, and strict `npm audit --audit-level=high`; no waivers.
 
-
 ### Direct-SQL incomplete-roster prevention (unverified)
 
 - [ ] Apply review-only `20261012200000_attendance_complete_roster_guard` **after** the earlier attendance migrations, only against confirmed disposable test PostgreSQL; assert full two-pupil register + immutable SUBMITTED event succeeds and a one-pupil direct-write attempt atomically rolls back.
@@ -1002,14 +960,12 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Verify concurrency with enrollment changes, currently active student status transitions, Form Teacher revocation, stopped school/session, direct SQL tamper and explicit tenant deletion cascade. Capture exact test SHA, commands and output.
 - [ ] Retain blocker until full local CI-equivalent is executed successfully; GitHub Actions billing remains separately blocked.
 
-
 ### Attendance correction readers / browser workspaces (verification still required)
 
 - [ ] Run Form Teacher exact-class approved-register and effective-mark reads on disposable PostgreSQL, including withdrawn historical student entry access only via current class/session PRIMARY responsibility.
 - [ ] Run pending correction queue/detail tests for empty unauthorized queues, no pupil identities or marks in index, stage-specific reviewer grants, foreign-school concealment, immediate scope revocation.
 - [ ] Verify Form Teacher correction request and separate HM/Principal correction approval screens, explicit mark/reason, keyboard accessibility, stale mark/error messaging and immutable original on actual Next browser.
 - [ ] Execute all new and existing Phase 2–6 tests, migration integrity, full build and unchanged high-severity dependency audit gate; record exit codes and exact tested commit.
-
 
 ### Phase 6 immutable correction candidate (all unchecked; unverified)
 
@@ -1019,7 +975,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Build least-privilege effective-mark reads, correction review queue, correction screens and school-configured correction windows/timezones.
 - [ ] Execute unchanged complete local CI-equivalent and strict `npm audit --audit-level=high` gate; no risk acceptance or waiver inferred.
 
-
 ### Scoped attendance read and UI candidate — still pending verification
 
 - [ ] Validate the Form Teacher roster endpoint only returns enrollment/name/mark inputs for an active exact PRIMARY responsibility in the same school/session/class, with no teacher-wide access.
@@ -1027,14 +982,12 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Run the newly authored real-session database read-suite (including inactive membership, revoked ScopeGrant, empty unauthorized queues and server page choices) against the explicitly disposable PostgreSQL database.
 - [ ] Check browser navigation, full-roster marking, submit/duplicate/stale feedback, review detail, keyboard/focus and screen reader controls in local Next; run unchanged local CI-equivalent verification and audit gate.
 
-
 ### Attendance register candidate — pending Phase 6 exit checks
 
 - [ ] Review and apply the additive attendance migration on **only** the operator-confirmed disposable PostgreSQL test DB; verify schema drift, composite tenant relationships, trigger validation, deferred events and school-deletion cascade.
 - [ ] Run authored attendance policy unit tests and authenticated PostgreSQL API integration suite, including class/date collisions, duplicate/partial roster, role/grant revocation, direct event/entry tampering and concurrent submissions; retain command output and tested commit SHA.
 - [ ] Run unchanged CI-equivalent preflight, format, lint, typecheck, full tests, Next build and `npm audit --audit-level=high`; audit findings remain mandatory blockers.
 - [ ] Add Form Teacher-scoped active roster read and UI, HM/Principal submitted-queue reader and decision UI, explicit immutable correction/revision model and school timezone policy before marking ATT-REQ-001 complete.
-
 
 ## Phase 0 — Documentation baseline complete
 
@@ -1095,7 +1048,6 @@ Cumulative `feature/phase7-cbt-private-resume-reader` implements `readInternalCb
 - [ ] Apply timetable GiST extension/constraint migration on an explicitly disposable PostgreSQL DB; prove exact tenant foreign keys and concurrency-safe teacher, class and room conflict rejection.
 - [ ] Run slot-create/cancel route tests and existing teacher/Form Teacher tenant/audit suites; verify exact active session/term/teacher relationship and preserved cancellation audit.
 - [ ] Add school-admin timetable listing and editing UI plus room lifecycle policies, then progress to Phase 6 attendance and lesson planning.
-
 
 - [ ] Apply the Form Teacher schema/migration on an explicitly disposable local test database, inspect PostgreSQL partial unique indexes and school-bound foreign keys, and confirm legacy subject assignments remain untouched.
 - [ ] Verify six new real-session route/DB scenarios, audit event immutability, support-policy transition rules, school membership deactivation, atomic handover, and denial of unauthorized subject/child access.
@@ -1161,6 +1113,6 @@ All subsequent phases remain pending until their entry criteria and required pro
 - [ ] Run the **actual** registered Node test, full PostgreSQL migrations and grading/authorization regression, Prisma validate/generate, format/lint/types/build, dependency audit and full CI; no recipient release until accepted.
 
 - [ ] Phase 8 merged SQL compatibility repair: verify PostgreSQL-safe reviewer
-  aliases, apply forward-only grading-scale `bandBasis` width migration 48 to a
-  protected disposable test DB, and rerun full local integration and browser
-  privacy gates. Authored; **NOT YET ACCEPTED** (2026-11-05).
+      aliases, apply forward-only grading-scale `bandBasis` width migration 48 to a
+      protected disposable test DB, and rerun full local integration and browser
+      privacy gates. Authored; **NOT YET ACCEPTED** (2026-11-05).
