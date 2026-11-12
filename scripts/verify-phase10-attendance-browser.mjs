@@ -164,9 +164,15 @@ try {
           r.request().method() === "POST" &&
           r.url().includes(item.id + "/state"),
       );
-      await article
+      const confirmation = form.page.waitForEvent("dialog");
+      const click = article
         .getByRole("button", { name: "Mark read", exact: true })
         .click();
+      const dialog = await confirmation;
+      assert.equal(dialog.type(), "confirm");
+      assert.equal(dialog.message(), "Confirm: mark read?");
+      await dialog.accept();
+      await click;
       assert.equal((await done).status(), 201);
       const current = await inbox(form);
       assert.equal(current.body.items.find((x) => x.id === item.id).read, true);
