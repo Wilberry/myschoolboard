@@ -82,6 +82,19 @@ it("captures real successful sessions, unknown failures and exactly one HTTP fai
       (e) => e.kind === "AUTH_SUCCEEDED" && e.actorUserId === users.owner,
     ),
   ).toBe(true);
+  const credentialSet = success.find((e) => e.kind === "CREDENTIAL_SET");
+  if (!credentialSet)
+    throw new Error("Synthetic credential-set evidence missing");
+  expect(credentialSet).toMatchObject({
+    method: "DATABASE_CREDENTIAL",
+    actorUserId: null,
+    sessionRecordId: null,
+  });
+  expect(
+    await prisma.authSecurityOutbox.count({
+      where: { eventId: credentialSet.id, state: "PENDING" },
+    }),
+  ).toBe(1);
   const before = await prisma.authSecurityEvidence.count({
     where: { kind: "AUTH_FAILED" },
   });
@@ -501,6 +514,35 @@ it("captures and delivers actual password credential changes without storing cre
       }),
     );
     expect(JSON.stringify(evidence)).not.toContain(changedPassword);
+
+    const removed = await prisma.account.updateMany({
+      where: { userId: users.owner, providerId: "credential" },
+      data: { password: null },
+    });
+    expect(removed.count).toBe(1);
+    const removalEvidence = await prisma.authSecurityEvidence.findFirstOrThrow({
+      where: { subjectUserId: users.owner, kind: "CREDENTIAL_REMOVED" },
+      orderBy: { recordedAt: "desc" },
+    });
+    expect(removalEvidence).toMatchObject({
+      method: "DATABASE_CREDENTIAL",
+      actorUserId: null,
+      sessionRecordId: null,
+    });
+    expect(
+      await prisma.authSecurityOutbox.count({
+        where: { eventId: removalEvidence.id, state: "PENDING" },
+      }),
+    ).toBe(1);
+    await expect(
+      deliverSecurityBatchForActor(users.operator, removalEvidence.id),
+    ).resolves.toMatchObject({ delivered: 1 });
+    expect(
+      await prisma.securityDelivery.count({
+        where: { eventId: removalEvidence.id, recipientUserId: users.owner },
+      }),
+    ).toBe(1);
+    expect(JSON.stringify(removalEvidence)).not.toContain(changedPassword);
   } finally {
     vi.stubEnv("PHASE10_SECURITY_INAPP_ENABLED", "false");
   }
