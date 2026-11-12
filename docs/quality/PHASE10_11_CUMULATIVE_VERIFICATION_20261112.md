@@ -156,6 +156,23 @@ and 3001 were free. This closes the two scoped learning-browser gates, not
 whole-phase P10-08; persisted BFCache and broader cumulative acceptance remain
 open.
 
+## Phase 10 authenticated-browser cleanup hardening — 12 November 2026
+
+At source commit `20d82ffd290d3232b1bb2ea9d2464bd61781c72d`, the seven Phase 10
+authenticated-browser runners use a shared cleanup helper that terminates the
+owned Chrome process group, waits for exit, and removes its private profile.
+If the process group cannot be stopped, the runner fails and retains the
+profile rather than deleting files that may still be in use. The focused
+regression command `npm run test:phase10-browser-process` passed **2/2**.
+Formatting, ESLint, syntax checks for all seven runners, and `git diff --check`
+passed. A local headless Chrome smoke also started the DevTools endpoint,
+terminated the process group, and verified profile removal.
+
+This is harness hygiene, not new authenticated application-browser acceptance.
+The disposable-database preflight stopped before connecting because the
+required `TEST_DATABASE_DISPOSABLE=1` attestation was not configured; no
+database was accessed or modified by that attempt.
+
 ## Phase 11 integrated retention and authenticated browser — 12 November 2026
 
 At integrated source commit `839744e55df1c381de9821e7302eb16ab5cd8ed1`, a

@@ -42,6 +42,13 @@ all 89 migration checksums, built the production app and used Chrome
 P10-08 acceptance; Phase 10/11 remain PARTIAL. See the
 [12 November cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
+At `20d82ffd290d3232b1bb2ea9d2464bd61781c72d`, all seven Phase 10 browser
+harnesses share bounded Chrome process-group shutdown and private-profile
+cleanup. The focused cleanup test passed 2/2, and local Chrome startup/shutdown
+smoke passed. This does not add authenticated application-browser evidence;
+the disposable database preflight stopped before connecting because the
+required test-database attestation was not configured.
+
 ## Phase 10 permission-change evidence — 9 November 2026
 
 P10-07 now has an additive immutable Membership/ScopeGrant audit adapter,
