@@ -192,6 +192,46 @@ try {
     "P10-ATTENDANCE-BR-04 responsive accessibility and signed-out denial",
     async () => {
       await form.page.setViewportSize({ width: 375, height: 850 });
+      const mobileLayout = await form.page.evaluate(() => {
+        const viewport = window.innerWidth;
+        const elements = [...document.querySelectorAll("body *")]
+          .map((element) => {
+            const rect = element.getBoundingClientRect();
+            const classes =
+              typeof element.className === "string"
+                ? element.className
+                    .trim()
+                    .split(" ")
+                    .filter(Boolean)
+                    .slice(0, 3)
+                    .join(".")
+                : "";
+            return {
+              tag: element.tagName.toLowerCase(),
+              classes,
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+            };
+          })
+          .filter(
+            (element) => element.right > viewport + 1 || element.left < -1,
+          )
+          .sort((a, b) => b.right - a.right)
+          .slice(0, 10);
+
+        return {
+          viewport,
+          documentWidth: document.documentElement.scrollWidth,
+          bodyWidth: document.body.scrollWidth,
+          elements,
+        };
+      });
+      console.error(
+        "P10-ATTENDANCE-MOBILE-LAYOUT",
+        JSON.stringify(mobileLayout),
+      );
+
       assert.ok(
         await form.page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
