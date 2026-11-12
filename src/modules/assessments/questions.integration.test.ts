@@ -2357,7 +2357,10 @@ describe("Phase 7 exact-assignment private question bank", () => {
     expect(zeroWeighted).toEqual([{ valid: true }]);
   });
 
-  it("prepares DB-frozen single-subject evidence, independently reviews it and versions later changes", async () => {
+  it("prepares and delivers DB-frozen result-sheet review notifications with current audience suppression", async () => {
+    vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED", "true");
     // Dedicated exact subject avoids relying on unrelated CBT attempt state.
     const newSubjectId = "res-review-subject-" + suffix;
     const newAssignmentId = "res-review-assignment-" + suffix;
@@ -2470,6 +2473,8 @@ describe("Phase 7 exact-assignment private question bank", () => {
       ["principal", false],
       ["teacher", false],
       ["student", false],
+      ["other", false],
+      ["foreign", false],
     ] as const) {
       expect(
         (
@@ -2479,6 +2484,38 @@ describe("Phase 7 exact-assignment private question bank", () => {
         )[0].allowed,
       ).toBe(expected);
     }
+    async function deliverTo(eventId: string, recipientMembershipId: string) {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const delivery = await prisma.moduleDelivery.findFirst({
+          where: { schoolId: schoolA, eventId, recipientMembershipId },
+        });
+        if (delivery) return delivery;
+        const batch = await deliverModuleBatch(schoolA, users.super);
+        if (batch.failed)
+          throw Error(
+            `Synthetic module delivery failed for ${batch.sourceType}`,
+          );
+        if (!batch.processed) break;
+      }
+      throw Error(
+        "Result-sheet notification was not delivered to its current audience",
+      );
+    }
+    const headDelivery = await deliverTo(pendingSource.id, members.head);
+    context.headers = new Headers({ cookie: cookies.head });
+    const headInbox = await readModuleInbox(schoolA);
+    expect(
+      headInbox.items.find((item) => item.id === headDelivery.id),
+    ).toMatchObject({
+      href: `/schools/${schoolA}/result-sheet-reviews`,
+      read: false,
+      text: "A school workflow update is available",
+    });
+    expect(
+      Object.keys(
+        headInbox.items.find((item) => item.id === headDelivery.id) ?? {},
+      ).sort(),
+    ).toEqual(["createdAt", "href", "id", "read", "text"]);
     const firstRow = await prisma.resultSheetEvidence.findFirstOrThrow({
       where: { schoolId: schoolA, id: firstId },
     });
@@ -2581,6 +2618,39 @@ describe("Phase 7 exact-assignment private question bank", () => {
         >`SELECT can_read_module_notification(${schoolA},${resultReviewSource.id}::uuid,${users.teacher}) AS allowed`
       )[0].allowed,
     ).toBe(true);
+    expect(
+      await prisma.moduleDeliverySuppression.findFirst({
+        where: { schoolId: schoolA, deliveryId: headDelivery.id },
+      }),
+    ).toBeTruthy();
+    context.headers = new Headers({ cookie: cookies.head });
+    expect(
+      (await readModuleInbox(schoolA)).items.some(
+        (item) => item.id === headDelivery.id,
+      ),
+    ).toBe(false);
+    const teacherDelivery = await deliverTo(
+      resultReviewSource.id,
+      members.teacher,
+    );
+    context.headers = new Headers({ cookie: cookies.teacher });
+    expect(
+      (await readModuleInbox(schoolA)).items.find(
+        (item) => item.id === teacherDelivery.id,
+      ),
+    ).toMatchObject({
+      href: `/schools/${schoolA}/result-sheet-evidence`,
+      read: false,
+      text: "A school workflow update is available",
+    });
+    context.headers = new Headers({ cookie: cookies.teacher });
+    expect(
+      Object.keys(
+        (await readModuleInbox(schoolA)).items.find(
+          (item) => item.id === teacherDelivery.id,
+        ) ?? {},
+      ).sort(),
+    ).toEqual(["createdAt", "href", "id", "read", "text"]);
     expect((await approved.json()).status).toBe(
       "ACADEMIC_REVIEW_ONLY_NOT_PUBLISHED",
     );

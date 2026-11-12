@@ -1,5 +1,31 @@
 # Requirements Traceability Matrix
 
+## ATT-REQ-001 attendance notification browser slice — 12 November 2026
+
+At integration commit `adfee0ec19dc7791c6f2e965ad28e68408574f17`, the class
+selector CSS is bounded to its container and the focused authenticated
+attendance notification browser run passed **4/4** scenarios: current exact
+Form Teacher delivery/privacy, support and foreign-school isolation, inbox
+read/deep link, and 375px responsive axe/signed-out checks. A fresh
+nonce-attested disposable PostgreSQL 17 tmpfs database, exact migrations and a
+production build were used. This closes only the attendance browser slice;
+result-sheet notification browser coverage and full Phase 10/P10-08 acceptance
+remain open. Evidence: [cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
+## P10-07 result-sheet notification delivery slice — 12 November 2026
+
+The existing result-sheet review integration case now verifies actual Phase 10
+worker delivery, not only the SQL recipient predicate: a current verified
+section reviewer receives the pending evidence notification; the evidence
+delivery is suppressed after review changes the current audience; and the
+teacher receives the result-review notification linking to the authorized
+evidence workflow. The inbox projection remains generic and omits marks and
+source payloads. On a fresh nonce-attested PostgreSQL 17 tmpfs database, Prisma
+generation, all 89 migrations, exact checksums and the focused test passed
+(1 passed; 19 other tests filtered). This does not constitute authenticated
+result-sheet browser acceptance or complete P10-07/P10-08.
+Evidence: [cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
 ## Combined Phase 10/11 integration status — 11 November 2026
 
 On isolated `integration/phase10-11-d064`, both branches' schema, migration

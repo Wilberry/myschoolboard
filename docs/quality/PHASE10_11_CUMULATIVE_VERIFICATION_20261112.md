@@ -3,12 +3,52 @@
 ## Scope and provenance
 
 - Integration branch: `integration/phase10-11-d064`.
+- Latest focused attendance UI fix and browser run: `adfee0ec19dc7791c6f2e965ad28e68408574f17`.
 - Integrated Vitest and migration checksum evidence: `ac107ea41ec88d9688d6717e09693c0a5f7ae64b` (prior source checkpoint).
 - Phase 11 authenticated browser evidence source: `e33eced4d0c13a7a4d7cbbfa1930f1ef0fe79183`.
 - Phase 10 authenticated browser evidence source and current HEAD: `e8644318fcb9d56293e2dae83dcc2e6cf7d7ec9b`.
 - The later commits modify browser verification harnesses/evidence, not application implementation. This document **does not claim a cumulative re-run at the current HEAD**.
 - This newer checkpoint supersedes _pending test-run_ statements in the 11 November integration snapshot; it does not supersede that document's policy blocks or unaccepted requirements.
 - Reports were read from private disposable local test runs and reduced to non-sensitive outcomes. Database passwords, nonces, authentication fixtures, raw logs, session cookies and PDFs are **not included**.
+
+## Phase 10 attendance notification browser — 12 November 2026
+
+The attendance class selector is constrained to its parent width by a scoped
+`#attendance-class` rule in `app/globals.css`; the browser assertion was not
+weakened and horizontal overflow was not hidden. The production build passed
+with the required synthetic local environment. A fresh, labeled, mountless
+PostgreSQL 17 tmpfs database bound only to loopback was used by the guarded
+runner, with nonce attestation, fresh migrations and exact checksum
+verification. Synthetic accounts exercised all four browser scenarios:
+
+- **PASS** `P10-ATTENDANCE-BR-01` — current exact Form Teacher delivery and metadata privacy.
+- **PASS** `P10-ATTENDANCE-BR-02` — support and foreign-school isolation.
+- **PASS** `P10-ATTENDANCE-BR-03` — inbox read and authorized attendance deep link.
+- **PASS** `P10-ATTENDANCE-BR-04` — 375px responsive layout, axe WCAG checks and signed-out denial.
+
+Result: **4/4 attendance browser scenarios passed** at
+`adfee0ec19dc7791c6f2e965ad28e68408574f17`. The disposable runner removed its
+owned database container and left ports 5434 and 3001 free. This is focused
+attendance acceptance only; result-sheet notification browser coverage,
+persisted BFCache coverage and whole-phase acceptance remain separate gates.
+
+## Phase 10 result-sheet notification delivery — 12 November 2026
+
+Extended the existing result-sheet evidence/review integration case to exercise
+the real module delivery worker. On a fresh nonce-attested PostgreSQL 17 tmpfs
+database, Prisma generation, all 89 migrations, exact checksum verification and
+the focused test passed. The test verifies that the current verified section
+reviewer receives the pending evidence notification, approval suppresses that
+now-ineligible delivery, and the exact current teacher receives the review
+notification with the result-sheet evidence deep link. Inbox content remains
+generic and does not expose marks or source payloads.
+
+Command:
+`npx vitest run src/modules/assessments/questions.integration.test.ts -t 'prepares and delivers DB-frozen result-sheet review notifications with current audience suppression'`
+
+Result: **1 passed, 19 filtered/skipped**. This is database-backed worker,
+audience and suppression coverage; an authenticated result-sheet browser
+workflow remains unverified.
 
 ## Completed local gates
 
