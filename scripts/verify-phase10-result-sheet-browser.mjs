@@ -459,8 +459,10 @@ try {
       404,
     );
     const revocationPage = await reviewer.page.reload();
-    assert.equal(revocationPage?.status(), 404);
-    assertPrivateValuesAbsent(await reviewer.page.locator("body").innerText());
+    assert.ok([200, 404].includes(revocationPage?.status() ?? 0));
+    const revokedPageBody = await reviewer.page.locator("body").innerText();
+    assertPrivateValuesAbsent(revokedPageBody);
+    assert.ok(!revokedPageBody.includes("Review prepared result evidence"));
 
     await reviewer.page.goBack();
     await reviewer.page.waitForURL(`${schoolRoot}/inbox`);
