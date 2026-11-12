@@ -800,6 +800,8 @@ it("intersects approved image rights with each pupil instead of widening the tas
   expect((await submissions(school, n.releaseId)).submissions[0].id).toBe(
     work.id,
   );
+  actor("teacher");
+  await review(school, work.id, intent({ action: "RETURN" }));
   const signed = await auth.api.signUpEmail({
     body: {
       email: `p10-task-other-${tag}@example.test`,
@@ -859,11 +861,13 @@ it("intersects approved image rights with each pupil instead of widening the tas
       requestKey: randomUUID(),
     }),
   ).rejects.toMatchObject({ code: "NOT_FOUND" });
-  await submit(school, n.releaseId, {
+  const otherWork = await submit(school, n.releaseId, {
     expectedSubmissionRevision: 0,
     text: "Independent authorized text only",
     requestKey: randomUUID(),
   });
+  actor("teacher");
+  await review(school, otherWork.id, intent({ action: "RETURN" }));
   browserAssetFixture = {
     assignmentReleaseId: n.releaseId,
     assetReleaseId: image.id,
