@@ -633,8 +633,39 @@ try {
     },
   );
   await check(
-    "P10-BR-07 withdrawal removes feed/inbox and denies historical deep link",
+    "P10-BR-07 withdrawal suppresses feed and genuine persisted BFCache restoration",
     async () => {
+      await open(student, url + "/" + release);
+      assert.ok(
+        await student.page
+          .getByRole("heading", { name: title, exact: true })
+          .isVisible(),
+      );
+      await student.page.evaluate((expectedTitle) => {
+        window.__phase10LifecycleEvents = [];
+        for (const type of ["pagehide", "pageshow"]) {
+          window.addEventListener(
+            type,
+            (event) => {
+              const heading = [
+                ...document.querySelectorAll("h1,h2,h3,h4"),
+              ].find(
+                (element) => element.textContent?.trim() === expectedTitle,
+              );
+              window.__phase10LifecycleEvents.push({
+                type: event.type,
+                persisted: event.persisted,
+                protectedTitleVisible:
+                  Boolean(heading) &&
+                  heading.getClientRects().length > 0 &&
+                  getComputedStyle(heading).visibility === "visible",
+              });
+            },
+            { capture: true },
+          );
+        }
+      }, title);
+      await open(student, url);
       await form(owner, "Withdraw school notice", {}, notice);
       assert.equal(
         (await api(student, `/my-notices?releaseId=${release}`)).status(),
@@ -644,6 +675,44 @@ try {
         !(await (await api(student, "/notifications")).json()).items.some((n) =>
           n.href.endsWith(release),
         ),
+      );
+      await student.page.goBack();
+      await student.page.waitForURL(url + "/" + release);
+      await until(() =>
+        student.page.evaluate(
+          () =>
+            window.__phase10LifecycleEvents?.some(
+              (event) => event.type === "pageshow" && event.persisted,
+            ) ?? false,
+        ),
+      );
+      const restoredEvents = await student.page.evaluate(
+        () => window.__phase10LifecycleEvents,
+      );
+      assert.ok(
+        restoredEvents.some(
+          (event) => event.type === "pagehide" && event.persisted,
+        ),
+        "The private page must enter the browser back-forward cache",
+      );
+      assert.equal(
+        restoredEvents.find(
+          (event) => event.type === "pageshow" && event.persisted,
+        )?.protectedTitleVisible,
+        false,
+        "Protected content must be concealed before BFCache-restored page handlers run",
+      );
+      await student.page
+        .getByText(
+          "Communication records unavailable. Your access or the school’s visibility policy may have changed.",
+          { exact: true },
+        )
+        .waitFor();
+      assert.equal(
+        await student.page
+          .getByRole("heading", { name: title, exact: true })
+          .isVisible(),
+        false,
       );
       await student.page.bringToFront();
       await student.page
@@ -759,7 +828,11 @@ try {
     nativeChromium: true,
     checks: results,
     limitations: [
-      "Genuine persisted BFCache restoration is not asserted.",
+      ...(results.some((result) =>
+        result.name.includes("genuine persisted BFCache restoration"),
+      )
+        ? []
+        : ["Genuine persisted BFCache restoration is not asserted."]),
       "Retry/lease/concurrent crash recovery and terminal revocations have separate PostgreSQL integration coverage; full browser counterparts remain gates.",
     ],
   };
