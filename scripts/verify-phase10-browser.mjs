@@ -3,16 +3,18 @@ import { readFile, mkdtemp, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
+import { verifyPhase9DatabaseIdentity } from "./verify-phase9-disposable.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ??
     "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core",
 );
-const identity = JSON.parse(
-  await readFile(process.env.PHASE10_DISPOSABLE_IDENTITY_FILE, "utf8"),
+const identityPath = process.env.PHASE10_DISPOSABLE_IDENTITY_FILE;
+const localAttested = process.env.PHASE10_BROWSER_LOCAL_ATTESTED === "1";
+assert.ok(
+  localAttested ? !identityPath : Boolean(identityPath),
+  "Require exactly one Phase 10 browser database identity mode",
 );
-assert.equal(identity.phase, "phase10");
-assert.equal(identity.root, process.cwd());
 function docker(args) {
   return execFileSync(
     "docker",
@@ -20,22 +22,34 @@ function docker(args) {
     { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   );
 }
-const physical = JSON.parse(docker(["inspect", identity.id]))[0];
-assert.equal(physical.Config.Labels["codex.task"], "phase10");
-assert.deepEqual(physical.Mounts, []);
-assert.ok(physical.HostConfig.Tmpfs["/var/lib/postgresql/data"]);
-assert.ok(physical.State.Running);
-assert.equal(
-  JSON.parse(docker(["inspect", identity.runner]))[0].HostConfig.NetworkMode,
-  "container:" + identity.id,
-);
-docker([
-  "exec",
-  identity.runner,
-  "node",
-  "scripts/verify-phase9-disposable.mjs",
-  "--preflight",
-]);
+let identity = null;
+if (localAttested) {
+  // Explicit host-local mode: fail closed unless the real database's nonce
+  // matches the operator-owned disposable fixture and auth uses local port 3001.
+  verifyPhase9DatabaseIdentity(process.env);
+  assert.equal(process.env.BETTER_AUTH_URL, "http://localhost:3001");
+} else {
+  // Preserve the original, independently isolated Phase 10 runner contract.
+  identity = JSON.parse(await readFile(identityPath, "utf8"));
+  assert.equal(identity.phase, "phase10");
+  assert.equal(identity.root, process.cwd());
+  const physical = JSON.parse(docker(["inspect", identity.id]))[0];
+  assert.equal(physical.Config.Labels["codex.task"], "phase10");
+  assert.deepEqual(physical.Mounts, []);
+  assert.ok(physical.HostConfig.Tmpfs["/var/lib/postgresql/data"]);
+  assert.ok(physical.State.Running);
+  assert.equal(
+    JSON.parse(docker(["inspect", identity.runner]))[0].HostConfig.NetworkMode,
+    "container:" + identity.id,
+  );
+  docker([
+    "exec",
+    identity.runner,
+    "node",
+    "scripts/verify-phase9-disposable.mjs",
+    "--preflight",
+  ]);
+}
 const fixturePath = process.env.PHASE10_BROWSER_FIXTURE_FILE;
 assert.match(fixturePath ?? "", /^\/tmp\/phase10-[\w-]+\.json$/);
 const f = JSON.parse(await readFile(fixturePath, "utf8"));
@@ -43,7 +57,25 @@ assert.match(f.school, /^p10-notices-/);
 const base = "http://localhost:3001",
   root = `/api/schools/${f.school}`,
   url = `${base}/schools/${f.school}/notices`;
-assert.equal(identity.port, 3001);
+if (identity) assert.equal(identity.port, 3001);
+function fixtureControl(operation, eventId) {
+  const args = [
+    ...(operation === "stage-delivery-failures" ? ["--import", "tsx"] : []),
+    "scripts/phase10-browser-disposable-control.mjs",
+    fixturePath,
+    operation,
+    ...(eventId ? [eventId] : []),
+  ];
+  if (identity) return docker(["exec", identity.runner, "node", ...args]);
+  // The fixture controller performs its own nonce read-only attestation and
+  // restricts all mutations to an exact, private, synthetic Phase 10 fixture.
+  return execFileSync(process.execPath, args, {
+    cwd: process.cwd(),
+    env: process.env,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+}
 assert.ok(process.env.DISPLAY);
 const profile = await mkdtemp("/tmp/phase10-chromium-");
 const child = spawn(
@@ -449,17 +481,7 @@ try {
         "STUDENTS_AND_GUARDIANS",
         "Synthetic browser retry notice",
       );
-      docker([
-        "exec",
-        identity.runner,
-        "node",
-        "--import",
-        "tsx",
-        "scripts/phase10-browser-disposable-control.mjs",
-        fixturePath,
-        "stage-delivery-failures",
-        id,
-      ]);
+      fixtureControl("stage-delivery-failures", id);
       await form(owner, "Retry failed school alert");
       for (let i = 0; i < 8; i++)
         assert.equal((await api(owner, "/notice-delivery", {})).status(), 200);
@@ -656,14 +678,7 @@ try {
           .getByRole("heading", { name: marker, exact: true })
           .isVisible(),
       );
-      docker([
-        "exec",
-        identity.runner,
-        "node",
-        "scripts/phase10-browser-disposable-control.mjs",
-        fixturePath,
-        "revoke-student-membership",
-      ]);
+      fixtureControl("revoke-student-membership");
       await until(
         async () =>
           !(await student.page
@@ -680,14 +695,7 @@ try {
           .getByRole("heading", { name: marker, exact: true })
           .isVisible(),
       );
-      docker([
-        "exec",
-        identity.runner,
-        "node",
-        "scripts/phase10-browser-disposable-control.mjs",
-        fixturePath,
-        "end-pupil-enrollment",
-      ]);
+      fixtureControl("end-pupil-enrollment");
       await parent.page
         .getByRole("button", { name: "Recheck access", exact: true })
         .click();
