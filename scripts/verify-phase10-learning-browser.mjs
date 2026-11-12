@@ -42,6 +42,14 @@ const f = JSON.parse(
 );
 assert.match(f.school, /^p10-tasks-/);
 assert.ok(f.studentAccountLinkId);
+assert.ok(f.assetRights?.assignmentReleaseId && f.assetRights.assetReleaseId);
+assert.ok(f.assetRights.studentId && f.assetRights.enrollmentId);
+assert.ok(
+  f.assetRights.otherStudentId &&
+    f.assetRights.otherEnrollmentId &&
+    f.emails.assetStudent &&
+    f.emails.assetOther,
+);
 const sourceSha = execFileSync("git", ["rev-parse", "HEAD"], {
   encoding: "utf8",
 }).trim();
@@ -122,6 +130,9 @@ async function api(a, path, body) {
     headers: { origin: base },
   });
 }
+function assertPrivateNoStore(response) {
+  assert.match(response.headers()["cache-control"] ?? "", /private.*no-store/i);
+}
 async function form(a, title, values = {}, article) {
   await refresh(a);
   const scope = article
@@ -194,6 +205,8 @@ try {
     teacher = await actor("teacher"),
     reviewer = await actor("reviewer"),
     student = await actor("student"),
+    assetStudent = await actor("assetStudent"),
+    assetOther = await actor("assetOther"),
     parent = await actor("parent"),
     foreign = await actor("foreign");
   const title = "Synthetic authenticated learning task " + randomUUID();
@@ -535,6 +548,150 @@ try {
       );
     },
   );
+  await check(
+    "P10-TASK-BR-07 approved asset rights intersection across enrolled pupils",
+    async () => {
+      const release = f.assetRights.assignmentReleaseId;
+      const assetRelease = f.assetRights.assetReleaseId;
+      const assetPath = `/library/asset-releases/${assetRelease}/download`;
+      const assignmentPath = `/my-learning-assignments?releaseId=${release}`;
+      const submissionsPath = `/learning-assignment-releases/${release}/submissions`;
+
+      const authorizedFeed = await api(assetStudent, assignmentPath);
+      assert.equal(authorizedFeed.status(), 200);
+      assertPrivateNoStore(authorizedFeed);
+      assert.deepEqual(
+        (await authorizedFeed.json()).tasks.map(
+          (entry) => entry.assetReleaseIds,
+        ),
+        [[assetRelease]],
+      );
+      const otherFeed = await api(assetOther, assignmentPath);
+      assert.equal(otherFeed.status(), 200);
+      assertPrivateNoStore(otherFeed);
+      assert.deepEqual(
+        (await otherFeed.json()).tasks.map((entry) => entry.assetReleaseIds),
+        [[]],
+      );
+
+      const image = await api(assetStudent, assetPath);
+      assert.equal(image.status(), 200);
+      assertPrivateNoStore(image);
+      assert.equal(image.headers()["content-type"], "image/png");
+      const bytes = await image.body();
+      assert.ok(bytes.length > 8);
+      assert.deepEqual(
+        [...bytes.subarray(0, 8)],
+        [137, 80, 78, 71, 13, 10, 26, 10],
+      );
+      const deniedImage = await api(assetOther, assetPath);
+      assert.equal(deniedImage.status(), 404);
+      assertPrivateNoStore(deniedImage);
+      for (const actor of [parent, foreign]) {
+        const denied = await api(actor, assetPath);
+        assert.equal(denied.status(), 404);
+        assertPrivateNoStore(denied);
+      }
+
+      const accepted = await api(assetStudent, submissionsPath, {
+        expectedSubmissionRevision: 0,
+        text: "Synthetic approved image reference submission",
+        assetReleaseIds: [assetRelease],
+        requestKey: randomUUID(),
+      });
+      assert.equal(accepted.status(), 201);
+      assertPrivateNoStore(accepted);
+      const forged = await api(assetOther, submissionsPath, {
+        expectedSubmissionRevision: 0,
+        text: "Synthetic attempt to forge another pupil's image reference",
+        assetReleaseIds: [assetRelease],
+        requestKey: randomUUID(),
+      });
+      assert.equal(forged.status(), 404);
+      assertPrivateNoStore(forged);
+      const textOnly = await api(assetOther, submissionsPath, {
+        expectedSubmissionRevision: 0,
+        text: "Synthetic authorized text-only submission",
+        requestKey: randomUUID(),
+      });
+      assert.equal(textOnly.status(), 201);
+      assertPrivateNoStore(textOnly);
+
+      await open(assetStudent, url + "?releaseId=" + release);
+      await assetStudent.page
+        .getByRole("heading", {
+          name: "Synthetic learning assignment",
+          exact: true,
+        })
+        .waitFor();
+      await open(assetOther, url + "?releaseId=" + release);
+      await assetOther.page
+        .getByRole("heading", {
+          name: "Synthetic learning assignment",
+          exact: true,
+        })
+        .waitFor();
+    },
+  );
+  await check(
+    "P10-TASK-BR-08 audited enrollment revocation denies an authenticated pupil while preserving peer access",
+    async () => {
+      const { studentId, enrollmentId, otherStudentId } = f.assetRights;
+      const release = f.assetRights.assignmentReleaseId;
+      const withdrawal = await api(
+        owner,
+        `/students/${encodeURIComponent(studentId)}/enrollments/${encodeURIComponent(enrollmentId)}/withdraw`,
+        { reason: "Synthetic authenticated learning enrollment withdrawal" },
+      );
+      assert.equal(withdrawal.status(), 200);
+      assertPrivateNoStore(withdrawal);
+      assert.equal((await withdrawal.json()).enrollment.status, "ENDED");
+
+      for (const path of [
+        `/my-learning-assignments?releaseId=${release}`,
+        `/learning-assignment-releases/${release}/submissions`,
+        `/library/asset-releases/${f.assetRights.assetReleaseId}/download`,
+      ]) {
+        const denied = await api(assetStudent, path);
+        assert.equal(denied.status(), 404);
+        assertPrivateNoStore(denied);
+      }
+
+      for (const path of [
+        `/my-learning-assignments?releaseId=${release}`,
+        `/learning-assignment-releases/${release}/submissions`,
+      ]) {
+        const stillAuthorized = await api(assetOther, path);
+        assert.equal(stillAuthorized.status(), 200);
+        assertPrivateNoStore(stillAuthorized);
+      }
+      const peerAsset = await api(
+        assetOther,
+        `/library/asset-releases/${f.assetRights.assetReleaseId}/download`,
+      );
+      assert.equal(peerAsset.status(), 404);
+      assertPrivateNoStore(peerAsset);
+      assert.notEqual(studentId, otherStudentId);
+
+      await assetStudent.page.bringToFront();
+      await assetStudent.page.reload();
+      await current(assetStudent);
+      assert.equal(
+        await assetStudent.page
+          .getByRole("heading", {
+            name: "Synthetic learning assignment",
+            exact: true,
+          })
+          .count(),
+        0,
+      );
+      assert.ok(
+        !(await assetStudent.page.locator("body").innerText()).includes(
+          "Synthetic instructions; no automatic grade",
+        ),
+      );
+    },
+  );
   if (process.env.PHASE10_AUDIT_BROWSER_ENABLED === "true") {
     await check(
       "P10-AUDIT-BR-01 owner metadata UI, tenant denial, accessibility and cross-tab sign-out",
@@ -606,7 +763,7 @@ try {
           outcome: failure ? "FAIL" : "PASS",
           limitations: [
             "No persisted BFCache assertion",
-            "Terminal enrollment revocation and approved asset-rights intersection remain separate acceptance work",
+            "This browser run covers learning enrollment revocation and approved asset scope, not whole-phase acceptance",
           ],
         },
         null,

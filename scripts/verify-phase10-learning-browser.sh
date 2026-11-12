@@ -97,6 +97,9 @@ cleanup() {
     fi
   fi
   rm -f -- "$fixture" "$reports/postgres.env"
+  if [ -d "$reports/assets" ]; then
+    rm -rf -- "$reports/assets"
+  fi
   for port in 5434 3001; do
     if (echo >/dev/tcp/127.0.0.1/"$port") 2>/dev/null; then
       echo "FAIL: port $port remains in use after cleanup"
@@ -153,7 +156,8 @@ export DEV_ADMIN_EMAIL=browser-admin@myschoolboard.test
 export DEV_ADMIN_PASSWORD="$(openssl rand -hex 24)"
 export PHASE9_TEST_DATABASE_NONCE="$nonce"
 export PHASE9_EVIDENCE_STORAGE_DIR="$reports/evidence"
-mkdir -m 700 "$reports/evidence"
+export PHASE10_LIBRARY_STORAGE_DIR="$reports/assets"
+mkdir -m 700 "$reports/evidence" "$reports/assets"
 export PHASE10_LEARNING_BROWSER_FIXTURE_FILE="$fixture"
 export PHASE10_BROWSER_FIXTURE_FILE="$fixture"
 export PHASE10_BROWSER_RESULTS_FILE="$reports/browser-results.json"
@@ -209,7 +213,7 @@ printf '\n=== Stage synthetic learning assignment and browser identity ===\n'
   exit 1
 }
 npx vitest run src/modules/learning-assignments/assignments.integration.test.ts \
-  -t 'requires explicit owner policy and defaults submission/Form permissions off' \
+  -t 'intersects approved image rights with each pupil instead of widening the task audience' \
   > "$reports/fixture.log" 2>&1 || {
     echo "FAIL: synthetic learning integration fixture (private log: $reports/fixture.log)"
     exit 1
@@ -225,6 +229,9 @@ const fixture = JSON.parse(readFileSync(process.env.PHASE10_BROWSER_FIXTURE_FILE
 assert.match(fixture.school, /^p10-tasks-/);
 assert.match(fixture.foreign, /^p10-tasks-.*-foreign$/);
 assert.ok(fixture.studentAccountLinkId && fixture.pupil && fixture.emails.student);
+assert.ok(fixture.assetRights?.assignmentReleaseId && fixture.assetRights.assetReleaseId);
+assert.ok(fixture.assetRights.studentId && fixture.assetRights.enrollmentId && fixture.assetRights.studentEmail);
+assert.ok(fixture.assetRights.otherStudentId && fixture.assetRights.otherEnrollmentId && fixture.assetRights.otherEmail);
 assert.ok(fixture.password);
 console.log("PASS: synthetic learning task and independently attested student identity staged privately");
 NODE
@@ -237,6 +244,7 @@ npm run build > "$reports/build.log" 2>&1 || {
 
 printf '\n=== Start headed production app ===\n'
 PHASE10_LEARNING_ASSIGNMENTS_ENABLED=true \
+  PHASE10_LIBRARY_STORAGE_DIR="$PHASE10_LIBRARY_STORAGE_DIR" \
   PHASE10_LIBRARY_ENABLED=true \
   PHASE10_ASSETS_ENABLED=true \
   setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
@@ -278,6 +286,8 @@ const report = JSON.parse(readFileSync(process.env.PHASE10_BROWSER_RESULTS_FILE,
 assert.equal(report.outcome, "PASS");
 assert.equal(report.sourceSha, process.env.PHASE10_BROWSER_SOURCE_SHA);
 assert.ok(report.checks.some((check) => check.name.includes("terminal student identity revocation") && check.outcome === "PASS"));
+assert.ok(report.checks.some((check) => check.name.includes("approved asset rights intersection") && check.outcome === "PASS"));
+assert.ok(report.checks.some((check) => check.name.includes("enrollment revocation") && check.outcome === "PASS"));
 for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
 console.log(`PASS: authenticated learning browser scenarios on source ${report.sourceSha}`);
 NODE

@@ -60,7 +60,23 @@ const responsibility = `${school}-form`;
 const users: Record<string, string> = {},
   members: Record<string, string> = {};
 const cookies: Record<string, string> = {};
-let task: string, releaseId: string, policyId: string, pupil: string;
+let task: string,
+  releaseId: string,
+  policyId: string,
+  pupil: string,
+  pupilEnrollmentId: string;
+let browserAssetFixture:
+  | {
+      assignmentReleaseId: string;
+      assetReleaseId: string;
+      studentId: string;
+      enrollmentId: string;
+      studentEmail: string;
+      otherStudentId: string;
+      otherEnrollmentId: string;
+      otherEmail: string;
+    }
+  | undefined;
 const intent = (extra = {}) => ({
   requestKey: randomUUID(),
   reason: "Synthetic learning workflow verification",
@@ -234,14 +250,16 @@ beforeAll(async () => {
       },
     })
   ).id;
-  await prisma.studentEnrollment.create({
-    data: {
-      schoolId: school,
-      studentId: pupil,
-      classId: room,
-      sessionId: session,
-    },
-  });
+  pupilEnrollmentId = (
+    await prisma.studentEnrollment.create({
+      data: {
+        schoolId: school,
+        studentId: pupil,
+        classId: room,
+        sessionId: session,
+      },
+    })
+  ).id;
   actor("admin");
   await attestStudentAccount(school, {
     studentId: pupil,
@@ -319,7 +337,12 @@ afterAll(async () => {
         members: { ...members, student: membership.id },
         pupil: student.id,
         studentAccountLinkId: browserStudentLink.id,
-        emails: { student: email },
+        emails: {
+          student: email,
+          assetStudent: browserAssetFixture?.studentEmail,
+          assetOther: browserAssetFixture?.otherEmail,
+        },
+        assetRights: browserAssetFixture,
         password: "Synthetic-learning-task-password-42",
       }),
       { mode: 0o600, flag: "wx" },
@@ -697,7 +720,8 @@ it("intersects approved image rights with each pupil instead of widening the tas
   vi.stubEnv("PHASE10_RASTER_INSPECTION_ENABLED", "true");
   vi.stubEnv(
     "PHASE10_LIBRARY_STORAGE_DIR",
-    await mkdtemp(join(tmpdir(), "myschoolboard-task-images-")),
+    process.env.PHASE10_LIBRARY_STORAGE_DIR ??
+      (await mkdtemp(join(tmpdir(), "myschoolboard-task-images-"))),
   );
   actor("teacher");
   const entry = await createCatalogEntry(
@@ -792,7 +816,7 @@ it("intersects approved image rights with each pupil instead of widening the tas
       status: "ENROLLED",
     },
   });
-  await prisma.studentEnrollment.create({
+  const otherEnrollment = await prisma.studentEnrollment.create({
     data: {
       schoolId: school,
       studentId: other.id,
@@ -836,6 +860,16 @@ it("intersects approved image rights with each pupil instead of widening the tas
     text: "Independent authorized text only",
     requestKey: randomUUID(),
   });
+  browserAssetFixture = {
+    assignmentReleaseId: n.releaseId,
+    assetReleaseId: image.id,
+    studentId: pupil,
+    enrollmentId: pupilEnrollmentId,
+    studentEmail: `p10-task-student-${tag}@example.test`,
+    otherStudentId: other.id,
+    otherEnrollmentId: otherEnrollment.id,
+    otherEmail: `p10-task-other-${tag}@example.test`,
+  };
 }, 30_000);
 it("restricts registered audit metadata to the current school owner without source contents", async () => {
   vi.stubEnv("PHASE10_AUDIT_ENABLED", "true");
