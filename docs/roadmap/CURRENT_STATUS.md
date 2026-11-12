@@ -25,10 +25,17 @@ The earlier 527-test, 207-guard and dependency-audit results remain tied to
 their recorded source checkpoint, not a current-HEAD cumulative rerun. See the
 [controlled integration checkpoint](../quality/PHASE10_11_CONTROLLED_INTEGRATION_20261111.md).
 
-Focused authenticated Phase 10 browser evidence includes attendance
-notifications (4/4), result-sheet notifications (6/6), and learning assignments
-(8/8, including terminal identity revocation, audited enrollment withdrawal and
-approved asset-rights intersection). The latest learning run at
+Focused authenticated Phase 10 browser evidence includes notices/inbox (12/12),
+attendance notifications (4/4), result-sheet notifications (6/6), and learning
+assignments (8/8, including terminal identity revocation, audited enrollment
+withdrawal and approved asset-rights intersection). The fresh notice run at
+`87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce` also passed the 15-test notice
+integration file, all 89 migration checksums, the production build and axe
+checks. On history return after withdrawal, the page reauthorized and denied the
+notice; genuine BFCache persistence was not exercised because Chromium excluded
+the private `no-store` response.
+
+The latest learning run at
 `64c7333376c0960a50f1a66c73f9d443a7227f86` regenerated Prisma Client, verified
 all 89 migration checksums, built the production app and used Chrome
 148.0.7778.96 with axe-core. These are source-specific slices, not cumulative
@@ -45,11 +52,11 @@ evidence has a passing focused integration test. Actual local evidence: 207
 guards, 23/23 assignment tests,
 515/515 cumulative Vitest tests (57 files), TypeScript, Prisma generation,
 87 exact checksums and fresh bootstrap, formatting, lint, production build and
-zero-vulnerability dependency audit. Integrated-browser checks verified owner
-notice access, read/unread, student visibility filtering and keyboard focus;
-the repository-native Chromium/axe harness remains unavailable locally.
-Remaining operational source contracts, Phase 11 event integration and full P10-08
-browser/privacy acceptance remain open. See the
+zero-vulnerability dependency audit. At that checkpoint, the repository-native
+Chromium/axe harness was unavailable; subsequent local Chrome/axe browser runs
+are recorded above. Remaining operational source contracts and full P10-08
+browser/privacy acceptance remain open.
+See the
 [permission audit checkpoint](../quality/PHASE10_PERMISSION_AUDIT_20261109.md).
 
 ## Phase 10 security notification delivery — 8 November 2026

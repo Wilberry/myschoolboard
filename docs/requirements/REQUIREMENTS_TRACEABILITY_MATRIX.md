@@ -14,6 +14,21 @@ covers broader attendance functionality and is not completed by notification
 delivery evidence. Evidence:
 [cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
+## P10-08 notice history-return and BFCache attempt — 12 November 2026
+
+At source `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`, the authenticated notice
+browser passed 12/12 workflows on Chrome 148.0.7778.96 with axe checks, after
+the notice integration file passed 15/15 on a fresh nonce-attested database.
+All 89 migrations and exact checksums, Prisma generation and the production
+build passed. Following actual notice withdrawal, browser history return
+performed a fresh authorization check and concealed the withdrawn content.
+Chromium did not persist the page; its non-restoration reasons included
+`response-cache-control-no-store` and
+`response-cache-control-no-store-with-js-network-request`. The `no-store`
+policy remains unchanged, and persisted BFCache is not verified or claimed as
+passing. This closes only the notice workflow slice, not all P10-08. Evidence:
+[cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
 ## P10-07 authenticated result-sheet browser slice — 12 November 2026
 
 At source commit `5a23445b8089e043807fd61b234052f2f0ab1683`, six authenticated

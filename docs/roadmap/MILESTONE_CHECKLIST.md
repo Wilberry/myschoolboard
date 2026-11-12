@@ -24,6 +24,10 @@
 - [x] Current integrated Phase 11 source passed fresh 89-migration checksum
       verification, lifecycle integration 12/12, production build and authenticated
       lifecycle browser 7/7, including exact retention boundaries and holds.
+- [x] Fresh Phase 10 notice browser passed 12/12 on Chrome/axe; its supporting
+      integration file passed 15/15, all 89 migration checksums and production
+      build passed. Chromium did not persist the private `no-store` page, so the
+      genuine BFCache gate remains explicitly open.
 - [ ] Fresh current-HEAD cumulative test rerun and remaining Phase 10
       acceptance; the documented 527-test, guard and dependency-audit results
       are from their recorded earlier source. D-064 recipients stay pending
@@ -46,8 +50,9 @@
       keyboard-focus checks passed.
 - [x] Owner approved D-064: uncontracted permission, operational lifecycle and
       Phase 11 lifecycle outboxes remain pending; no recipient is inferred.
-- [ ] Complete remaining P10-07 source/audience contracts, Phase 11 event
-      integration, and native Chromium/axe plus full P10-08 privacy acceptance.
+- [ ] Complete remaining P10-07 source/audience contracts and broad
+      cross-surface P10-08 privacy acceptance; unsupported recipients remain
+      pending under D-064.
 
 ## Phase 10 security in-app delivery — 8 November 2026
 
