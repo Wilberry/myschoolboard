@@ -89,7 +89,7 @@ if (operation === "revoke-reviewer-scope") {
         schoolId: fixture.school,
         deliveryId: fixture.pending.deliveryId,
       },
-      select: { id: true },
+      select: { deliveryId: true },
     });
     assert.ok(staleDelivery);
 
@@ -165,7 +165,7 @@ if (operation === "revoke-reviewer-scope") {
           schoolId: fixture.school,
           deliveryId: fixture.pending.deliveryId,
         },
-        select: { id: true },
+        select: { deliveryId: true },
       },
     );
     const finalRecipients = await prisma.moduleDelivery.findMany({
