@@ -799,31 +799,35 @@ try {
   console.error(e);
 } finally {
   try {
-    if (process.env.PHASE10_BROWSER_RESULTS_FILE)
-      await writeFile(
-        process.env.PHASE10_BROWSER_RESULTS_FILE,
-        JSON.stringify(
-          {
-            recordedAt: new Date().toISOString(),
-            browser: `Authenticated Google Chrome ${browserVersion ?? "(launch failed)"}`,
-            sourceSha,
-            checks: results,
-            outcome: failure ? "FAIL" : "PASS",
-            limitations: [
-              "No persisted BFCache assertion",
-              "This browser run covers learning enrollment revocation and approved asset scope, not whole-phase acceptance",
-            ],
-          },
-          null,
-          2,
-        ) + "\n",
-      );
-  } finally {
-    try {
-      await browser?.close();
-    } finally {
-      await stopPhase10Browser(child, profile);
-    }
+    await browser?.close();
+  } catch (error) {
+    failure ??= error;
+    console.error("Failed to close the learning browser", error);
   }
+  try {
+    await stopPhase10Browser(child, profile);
+  } catch (error) {
+    failure ??= error;
+    console.error("Failed to stop the learning browser process", error);
+  }
+  if (process.env.PHASE10_BROWSER_RESULTS_FILE)
+    await writeFile(
+      process.env.PHASE10_BROWSER_RESULTS_FILE,
+      JSON.stringify(
+        {
+          recordedAt: new Date().toISOString(),
+          browser: `Authenticated Google Chrome ${browserVersion ?? "(launch failed)"}`,
+          sourceSha,
+          checks: results,
+          outcome: failure ? "FAIL" : "PASS",
+          limitations: [
+            "No persisted BFCache assertion",
+            "This browser run covers learning enrollment revocation and approved asset scope, not whole-phase acceptance",
+          ],
+        },
+        null,
+        2,
+      ) + "\n",
+    );
 }
 if (failure) process.exitCode = 1;
