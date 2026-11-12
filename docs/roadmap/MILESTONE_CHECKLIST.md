@@ -15,11 +15,14 @@
   concurrent restore/custody-removal and D-064 delivery-isolation regressions.
 - [x] Integrated format, ESLint and TypeScript passed; authenticated browser
   smoke verified the trash route and fail-closed unaffiliated access.
+- [x] Authenticated result-sheet notification browser acceptance passed 6/6
+  on Chrome 148.0.7778.96 using a fresh nonce-attested 89-migration database,
+  exact checksums and a production build; see the cumulative checkpoint.
 - [ ] Fresh combined-database migration/checksum, cross-phase outbox isolation,
   full cumulative tests, production build, dependency audit, and lifecycle
-  accessibility/browser acceptance. (Fresh/checksum and focused lifecycle
-  portions are now complete; cross-phase isolation remains part of the full
-  cumulative suite.)
+  accessibility/browser acceptance. (Fresh/checksum, production build and
+  focused lifecycle/result-sheet browser portions are now complete;
+  cross-phase isolation remains part of the full cumulative suite.)
 
 ## Phase 10 permission-change evidence — 9 November 2026
 

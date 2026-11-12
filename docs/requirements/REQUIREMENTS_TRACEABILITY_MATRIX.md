@@ -9,8 +9,25 @@ Form Teacher delivery/privacy, support and foreign-school isolation, inbox
 read/deep link, and 375px responsive axe/signed-out checks. A fresh
 nonce-attested disposable PostgreSQL 17 tmpfs database, exact migrations and a
 production build were used. This closes only the attendance browser slice;
-result-sheet notification browser coverage and full Phase 10/P10-08 acceptance
-remain open. Evidence: [cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+full Phase 10/P10-08 acceptance remains open. The master ATT-REQ-001 row below
+covers broader attendance functionality and is not completed by notification
+delivery evidence. Evidence:
+[cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
+## P10-07 authenticated result-sheet browser slice — 12 November 2026
+
+At source commit `5a23445b8089e043807fd61b234052f2f0ab1683`, six authenticated
+browser scenarios passed against synthetic accounts and a fresh, nonce-attested
+PostgreSQL 17 tmpfs database: current reviewer audience and isolation; inbox
+privacy/read/deep link; independent-review suppression and exact teacher
+delivery/replay; reviewer-scope revocation and history privacy; 375px layout,
+axe accessibility and exact teacher-assignment revocation; and sign-out.
+Prisma generation, fresh deployment and exact checksums for all 89 migrations,
+the focused one-test fixture, and production build also passed. This is acceptance
+evidence for this result-sheet notification slice, not all P10-07 adapters
+(AUD-REQ-001/COM-REQ-001), cumulative P10-08, or whole-phase acceptance.
+Evidence:
+[cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
 ## P10-07 result-sheet notification delivery slice — 12 November 2026
 
@@ -23,7 +40,8 @@ evidence workflow. The inbox projection remains generic and omits marks and
 source payloads. On a fresh nonce-attested PostgreSQL 17 tmpfs database, Prisma
 generation, all 89 migrations, exact checksums and the focused test passed
 (1 passed; 19 other tests filtered). This does not constitute authenticated
-result-sheet browser acceptance or complete P10-07/P10-08.
+acceptance of other notification adapters or complete P10-07/P10-08. The
+separate authenticated browser result-sheet slice is recorded above.
 Evidence: [cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
 ## Combined Phase 10/11 integration status — 11 November 2026

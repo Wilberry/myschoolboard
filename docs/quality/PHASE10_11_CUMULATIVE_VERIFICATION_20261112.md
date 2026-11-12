@@ -6,8 +6,9 @@
 - Latest focused attendance UI fix and browser run: `adfee0ec19dc7791c6f2e965ad28e68408574f17`.
 - Integrated Vitest and migration checksum evidence: `ac107ea41ec88d9688d6717e09693c0a5f7ae64b` (prior source checkpoint).
 - Phase 11 authenticated browser evidence source: `e33eced4d0c13a7a4d7cbbfa1930f1ef0fe79183`.
-- Phase 10 authenticated browser evidence source and current HEAD: `e8644318fcb9d56293e2dae83dcc2e6cf7d7ec9b`.
-- The later commits modify browser verification harnesses/evidence, not application implementation. This document **does not claim a cumulative re-run at the current HEAD**.
+- Phase 10 notice/inbox browser evidence source: `e8644318fcb9d56293e2dae83dcc2e6cf7d7ec9b`.
+- Phase 10 result-sheet browser acceptance evidence source: `5a23445b8089e043807fd61b234052f2f0ab1683`.
+- The result-sheet commits modify fixture/test and browser verification harnesses, not application implementation. This document **does not claim a cumulative re-run at the current HEAD**.
 - This newer checkpoint supersedes _pending test-run_ statements in the 11 November integration snapshot; it does not supersede that document's policy blocks or unaccepted requirements.
 - Reports were read from private disposable local test runs and reduced to non-sensitive outcomes. Database passwords, nonces, authentication fixtures, raw logs, session cookies and PDFs are **not included**.
 
@@ -47,8 +48,39 @@ Command:
 `npx vitest run src/modules/assessments/questions.integration.test.ts -t 'prepares and delivers DB-frozen result-sheet review notifications with current audience suppression'`
 
 Result: **1 passed, 19 filtered/skipped**. This is database-backed worker,
-audience and suppression coverage; an authenticated result-sheet browser
-workflow remains unverified.
+audience and suppression coverage. The separate authenticated result-sheet
+browser slice below verifies delivery and current authorization through the
+production UI; neither slice completes overall P10-07/P10-08.
+
+## Phase 10 authenticated result-sheet browser — 12 November 2026
+
+The guarded browser runner used a fresh nonce-attested PostgreSQL 17 tmpfs
+database, loopback-only port binding, Prisma Client generation, fresh migration
+deployment and exact verification of all 89 applied migration checksums. The
+focused fixture test passed **1 test** (19 filtered/skipped), and the production
+build completed. Google Chrome **148.0.7778.96**, isolated Playwright and local
+axe-core then passed all six authenticated scenarios:
+
+- **PASS** `P10-RESULT-BR-01` — exact reviewer audience, source isolation,
+  private inbox shape, wrong-role/wrong-scope and cross-school denial.
+- **PASS** `P10-RESULT-BR-02` — confirmed persisted read state and keyboard
+  deep link to the current reviewer workspace.
+- **PASS** `P10-RESULT-BR-03` — independent review, stale reviewer delivery
+  suppression, exact teacher delivery and idempotent replay.
+- **PASS** `P10-RESULT-BR-04` — reviewer-scope revocation, reload and
+  back/forward privacy; no protected reviewer content returned after revocation.
+- **PASS** `P10-RESULT-BR-05` — both inbox and teacher evidence workspace fit
+  375px without horizontal overflow, axe WCAG checks, and notification/source
+  suppression after revoking the exact teacher assignments.
+- **PASS** `P10-RESULT-BR-06` — sign-out invalidates the old session and
+  protected reviewer data is denied.
+
+Result: **6/6 scenarios passed** at source commit
+`5a23445b8089e043807fd61b234052f2f0ab1683`. The runner removed its owned
+database and left ports 5434 and 3001 free. This verifies the result-sheet
+browser slice for P10-07 (`AUD-REQ-001`, `COM-REQ-001`) and a focused P10-08
+acceptance gate only; no genuine persisted BFCache restoration or whole-phase
+acceptance is claimed.
 
 ## Completed local gates
 
@@ -63,6 +95,7 @@ workflow remains unverified.
 | Dependency audit                            | **PASS: 0 vulnerabilities reported** | `npm audit --audit-level=high` in local terminal evidence                                        |
 | Phase 11 authenticated browser              | **PASS: 7/7 checks**                 | Isolated disposable DB and synthetic fixtures; source `e33eced4d0c13a7a4d7cbbfa1930f1ef0fe79183` |
 | Phase 10 authenticated notice/inbox browser | **PASS: 12/12 checks**               | Isolated disposable DB and synthetic fixtures; source `e8644318fcb9d56293e2dae83dcc2e6cf7d7ec9b` |
+| Phase 10 result-sheet authenticated browser | **PASS: 6/6 checks**                  | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `5a23445b8089e043807fd61b234052f2f0ab1683` |
 
 ## Phase 10 authenticated browser scenarios — 12/12 PASS
 
@@ -95,7 +128,7 @@ Covers trash and cross-tenant isolation, native hidden-tab/privacy and printing,
 
 ## Incomplete acceptance and strict policy boundaries
 
-- **P10-07 / P10-08: PARTIAL.** The 12-case browser run verifies the notices/inbox surface. It is not equivalent to a fresh cumulative authenticated browser run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Reconcile existing per-slice evidence and the full requirements traceability before sign-off.
+- **P10-07 / P10-08: PARTIAL.** The notice/inbox and result-sheet browser slices are verified, but are not equivalent to a fresh cumulative authenticated browser run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Reconcile existing per-slice evidence and the full requirements traceability before sign-off.
 - **D-064: BLOCKED / PENDING CONTRACT.** Do not infer or enable recipient audiences for membership/ScopeGrant, school/subscription operational lifecycle events or Phase 11 trash outbox. Preserve source capture without falsely recording delivery success. Specify and separately test source-specific recipients, inactive-school visibility, authorization, revocation and retention before expanding delivery.
 - **DEL-REQ-001 (Phase 11): PARTIAL at whole-phase level.** These seven browser scenarios and existing lifecycle database tests materially strengthen acceptance, but whole-module requirements traceability, retention/expiry and recovery operations still need final reconciliation.
 - **D-063: PROTECTED.** Protected academic and audit history remains non-purgeable (`PURGE_BLOCKED`); no physical purge is authorized.
