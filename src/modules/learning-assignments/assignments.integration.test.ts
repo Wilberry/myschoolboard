@@ -330,7 +330,7 @@ afterAll(async () => {
   await prisma.school.deleteMany({ where: { id: { in: [school, foreign] } } });
   await prisma.user.deleteMany({ where: { id: { in: Object.values(users) } } });
   await prisma.$disconnect();
-});
+}, 45_000);
 it("requires explicit owner policy and defaults submission/Form permissions off", async () => {
   actor("teacher");
   await expect(adopt(school, intent(settings))).rejects.toMatchObject({
