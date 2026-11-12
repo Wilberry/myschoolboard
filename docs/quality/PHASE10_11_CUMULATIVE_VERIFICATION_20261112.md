@@ -221,21 +221,68 @@ authorize physical purge: D-063 remains in force. No production scheduler or
 generic additional-source adapter was exercised; lifecycle notification
 delivery remains pending under D-064.
 
+## Phase 10 learning rerun and teardown diagnosis — 12 November 2026
+
+The learning runner was extended at `2221091cad22fdebdb9950c2308d1b95102636e4`
+to verify the positive pre-withdrawal baseline: the already-authenticated pupil
+could GET the released task and exact image-reference submission, and reload
+the private task detail before the existing audited enrollment-withdrawal API
+was called. The guarded run created a fresh loopback-only, mountless PostgreSQL
+17 tmpfs database; Prisma generation, all 89 migrations and exact checksums,
+the focused synthetic fixture test, and the production build passed. All eight
+browser assertions, including `P10-TASK-BR-07` and `P10-TASK-BR-08`, logged
+PASS. The runner nevertheless exited **FAIL** during teardown because
+`stopPhase10Browser` was referenced but not imported; its result JSON had been
+written too early and incorrectly reported PASS. The owned Chrome process was
+stopped by its exact PID and its profile was removed; the disposable database
+was removed and port 5434 was free.
+
+The missing import was committed at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`;
+`1ea346287cd98bd0d26ef7e15a324f683f0bf5d8` also makes cleanup failures set the
+result to FAIL before writing the report. Formatting, ESLint, Node syntax,
+TypeScript, and the shared browser-cleanup regression tests (2/2) passed.
+A guarded rerun at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` stopped before
+creating a database because an unrelated local SSH process owned loopback port 3001. It was not terminated. Therefore, the eight assertions are diagnostic
+evidence, **not** a clean current-source browser acceptance result; rerun the
+guarded suite when its required port is free.
+
+## Phase 11 fresh lifecycle integration rerun — 12 November 2026
+
+At source `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`, a newly created
+`postgres-test` service was physically verified as PostgreSQL 17, mountless,
+tmpfs-backed and bound only to `127.0.0.1:5434`. Prisma generation and fresh
+deployment passed; the read-only nonce attestation passed; all **89 exact
+applied migration checksums** passed; and
+`npx vitest run src/modules/trash/lifecycle.integration.test.ts` passed **12/12**
+in one file. This exercised the existing synthetic tenant/role, restore,
+concurrency, legal-hold, 30/90-day, bounded expiry, `PURGE_BLOCKED`,
+rollback/retry, outbox isolation and revocation cases. The temporary service
+was removed. The enclosing shell returned 1 only because its post-test summary
+grep did not match Vitest's spacing; the retained Vitest log confirms the test
+command itself exited successfully.
+
+No Phase 11 application code or migration changed in this rerun. DEL-REQ-001
+still has no deployed production scheduler or generic additional-source
+adapter; D-063 protected lesson/audit history remains preserved as
+`PURGE_BLOCKED`, and D-064 lifecycle events remain pending. The 7/7 lifecycle
+browser report remains tied to its previously recorded source; it was not
+re-attributed to this database-only rerun.
+
 ## Completed local gates
 
-| Gate                                        | Outcome                              | Scope / qualification                                                                                                                                                       |
-| ------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fresh disposable PostgreSQL 17 migrations   | **PASS: 89/89**                      | Tmpfs, loopback-only, nonce-attested; fresh migration bootstrap                                                                                                             |
-| Exact applied migration checksums           | **PASS**                             | Staged checksum report at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                                                                                                        |
-| Cumulative Vitest                           | **PASS: 527/527 tests, 58/58 files** | Sequential run, ~911 seconds, at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                                                                                                 |
-| Node regression guards                      | **PASS: 207/207**                    | Separate local terminal evidence                                                                                                                                            |
-| Prettier, ESLint, TypeScript                | **PASS**                             | Separate local terminal evidence                                                                                                                                            |
-| Next.js production build                    | **PASS**                             | Separate local terminal evidence                                                                                                                                            |
-| Dependency audit                            | **PASS: 0 vulnerabilities reported** | `npm audit --audit-level=high` in local terminal evidence                                                                                                                   |
-| Phase 11 authenticated browser              | **PASS: 7/7 checks**                 | Fresh integrated disposable DB and synthetic fixtures; source `839744e55df1c381de9821e7302eb16ab5cd8ed1`                                                                    |
-| Phase 10 authenticated notice/inbox browser | **PASS: 12/12 checks**               | Fresh nonce-attested 89-migration database, 15/15 integration tests, Chrome/axe; source `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; persisted BFCache blocked by `no-store` |
-| Phase 10 result-sheet authenticated browser | **PASS: 6/6 checks**                 | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `5a23445b8089e043807fd61b234052f2f0ab1683`                                                                   |
-| Phase 10 learning authenticated browser     | **PASS: 8/8 checks**                 | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `64c7333376c0960a50f1a66c73f9d443a7227f86`                                                                   |
+| Gate                                        | Outcome                              | Scope / qualification                                                                                                                                                                  |
+| ------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fresh disposable PostgreSQL 17 migrations   | **PASS: 89/89**                      | Tmpfs, loopback-only, nonce-attested; fresh migration bootstrap                                                                                                                        |
+| Exact applied migration checksums           | **PASS**                             | Staged checksum report at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                                                                                                                   |
+| Cumulative Vitest                           | **PASS: 527/527 tests, 58/58 files** | Sequential run, ~911 seconds, at `ac107ea41ec88d9688d6717e09693c0a5f7ae64b`                                                                                                            |
+| Node regression guards                      | **PASS: 207/207**                    | Separate local terminal evidence                                                                                                                                                       |
+| Prettier, ESLint, TypeScript                | **PASS**                             | Separate local terminal evidence                                                                                                                                                       |
+| Next.js production build                    | **PASS**                             | Separate local terminal evidence                                                                                                                                                       |
+| Dependency audit                            | **PASS: 0 vulnerabilities reported** | `npm audit --audit-level=high` in local terminal evidence                                                                                                                              |
+| Phase 11 authenticated browser              | **PASS: 7/7 checks**                 | Fresh integrated disposable DB and synthetic fixtures; source `839744e55df1c381de9821e7302eb16ab5cd8ed1`                                                                               |
+| Phase 10 authenticated notice/inbox browser | **PASS: 12/12 checks**               | Fresh nonce-attested 89-migration database, 15/15 integration tests, Chrome/axe; source `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; persisted BFCache blocked by `no-store`            |
+| Phase 10 result-sheet authenticated browser | **PASS: 6/6 checks**                 | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `5a23445b8089e043807fd61b234052f2f0ab1683`                                                                              |
+| Phase 10 learning authenticated browser     | **Historical PASS: 8/8 checks**      | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `64c7333376c0960a50f1a66c73f9d443a7227f86`; newer current-source run exited during teardown, rerun blocked on port 3001 |
 
 ## Phase 10 authenticated browser scenarios — 12/12 PASS
 

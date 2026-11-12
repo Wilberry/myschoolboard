@@ -56,6 +56,25 @@ current-subject delivery, authentication/session/logout evidence, and access
 revocation. P10-07 remains partial because supported-source coverage is not a
 fresh cumulative acceptance run and D-064 audiences stay pending.
 
+At `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`, a fresh mountless PostgreSQL 17
+tmpfs database passed nonce attestation and all 89 exact migration checksums;
+the Phase 11 lifecycle integration suite passed 12/12. The service was removed
+afterward. The overall shell wrapper returned 1 only in a final summary grep;
+the Vitest command itself passed. This did not rerun the browser, production
+build or cumulative suite. DEL-REQ-001 remains partial because protected
+history is `PURGE_BLOCKED`, no production scheduler or generic source adapter
+is present, and D-064 keeps trash notifications pending.
+
+The learning-browser run at `2221091cad22fdebdb9950c2308d1b95102636e4`
+recorded 8/8 scenario assertions, including a positive same-session
+pre-withdrawal assignment/submission read, but its process exited nonzero
+during teardown because the cleanup helper was not imported. The helper import
+is fixed at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`; report writing now
+propagates teardown failures at `1ea346287cd98bd0d26ef7e15a324f683f0bf5d8`.
+A guarded rerun stopped before DB creation because an unrelated local SSH
+listener occupied required port 3001. Current-source learning browser
+acceptance remains blocked; no shared listener was terminated.
+
 ## Phase 10 permission-change evidence — 9 November 2026
 
 P10-07 now has an additive immutable Membership/ScopeGrant audit adapter,

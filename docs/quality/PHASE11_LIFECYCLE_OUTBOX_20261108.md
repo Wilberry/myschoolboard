@@ -191,3 +191,21 @@ The disposable container and private evidence directory were created only
 for this run and cleaned up after validation. No real records, external
 notifications, GitHub Actions, production deployment, merge or push occurred.
 Phase 11 remains **PARTIAL**; Phase 10/11 outbox delivery still follows D-064.
+
+## Fresh integrated lifecycle rerun — 12 November 2026
+
+At source `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`, a newly created
+`postgres-test` container was verified as PostgreSQL 17, mountless,
+tmpfs-backed and bound only to `127.0.0.1:5434`. Prisma generation and fresh
+deployment, read-only nonce attestation, and exact checksums for all **89
+integrated migrations** passed. The focused lifecycle file passed **12/12**,
+covering its current tenant/role, restore, concurrency, hold, expiry,
+`PURGE_BLOCKED`, atomicity, outbox-isolation and revocation tests. The command
+itself exited successfully and the container was removed. The enclosing shell
+returned 1 only in a post-test grep used to print the summary; the retained
+private Vitest log confirmed one file and 12 passing tests.
+
+This rerun adds database evidence only: it did not rerun the authenticated
+browser, production build, cumulative suite or production scheduler. Protected
+lesson/audit history remains retained under D-063; no generic source
+disposition or Phase 10 lifecycle delivery is enabled under D-064.

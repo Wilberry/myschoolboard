@@ -1,6 +1,6 @@
 # Milestone Checklist
 
-## Controlled Phase 10–11 integration — 11 November 2026
+## Controlled Phase 10–11 integration — status through 12 November 2026
 
 - [x] Created an isolated integration branch from Phase 10; Phase 11 reconciled
       without merging either feature branch into `main`.
@@ -18,12 +18,22 @@
 - [x] Authenticated result-sheet notification browser acceptance passed 6/6
       on Chrome 148.0.7778.96 using a fresh nonce-attested 89-migration database,
       exact checksums and a production build; see the cumulative checkpoint.
-- [x] Learning assignment browser acceptance passed 8/8, including terminal
-      identity revocation, real audited enrollment withdrawal, and the approved
-      asset-rights intersection across two independently verified pupils.
-- [x] Current integrated Phase 11 source passed fresh 89-migration checksum
-      verification, lifecycle integration 12/12, production build and authenticated
-      lifecycle browser 7/7, including exact retention boundaries and holds.
+- [x] Historical learning assignment browser passed 8/8 at
+      `64c7333376c0960a50f1a66c73f9d443a7227f86`; the newer source at
+      `2221091cad22fdebdb9950c2308d1b95102636e4` also logged 8/8 scenario
+      assertions, including positive pre-withdrawal reads, but its process
+      failed during teardown. The cleanup import and truthful report ordering
+      are fixed; the current-source rerun is blocked because port 3001 is
+      occupied by an unrelated SSH listener.
+- [x] Integrated Phase 11 source at
+      `839744e55df1c381de9821e7302eb16ab5cd8ed1` passed 89 migration checksums,
+      lifecycle integration 12/12, production build and authenticated browser
+      7/7, including exact retention boundaries and holds.
+- [x] Phase 11 lifecycle integration rerun at
+      `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` passed 12/12 on a fresh
+      nonce-attested 89-migration database; no Phase 11 runtime code changed.
+- [ ] Re-run authenticated learning browser at current source with a clean
+      exit after required loopback port 3001 becomes available.
 - [x] Fresh Phase 10 notice browser passed 12/12 on Chrome/axe; its supporting
       integration file passed 15/15, all 89 migration checksums and production
       build passed. Chromium did not persist the private `no-store` page, so the
