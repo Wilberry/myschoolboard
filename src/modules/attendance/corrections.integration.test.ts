@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { writeFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { verifyPhase9DatabaseIdentity } from "@/scripts/verify-phase9-disposable.mjs";
 import {
@@ -408,15 +409,36 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
   }, 45_000);
   afterAll(async () => {
     vi.unstubAllEnvs();
-    await prisma.school.deleteMany({
-      where: { id: { in: [schoolA, schoolB] } },
-    });
-    await prisma.session.deleteMany({
-      where: { userId: { in: Object.values(users) } },
-    });
-    await prisma.user.deleteMany({
-      where: { id: { in: Object.values(users) } },
-    });
+    const fixture = process.env.PHASE10_ATTENDANCE_BROWSER_FIXTURE_FILE;
+    if (fixture) {
+      // Only retain an exact synthetic fixture inside a nonce-attested,
+      // disposable database. The normal test cleanup is unchanged.
+      verifyPhase9DatabaseIdentity(process.env);
+      if (!/^\/tmp\/phase10-attendance-[\w-]+\.json$/.test(fixture))
+        throw Error("Private synthetic attendance fixture path required");
+      await writeFile(
+        fixture,
+        JSON.stringify({
+          tag,
+          school: schoolA,
+          foreign: schoolB,
+          registerA,
+          registerB,
+          password: secret,
+        }),
+        { mode: 0o600, flag: "wx" },
+      );
+    } else {
+      await prisma.school.deleteMany({
+        where: { id: { in: [schoolA, schoolB] } },
+      });
+      await prisma.session.deleteMany({
+        where: { userId: { in: Object.values(users) } },
+      });
+      await prisma.user.deleteMany({
+        where: { id: { in: Object.values(users) } },
+      });
+    }
     await prisma.$disconnect();
   });
 
