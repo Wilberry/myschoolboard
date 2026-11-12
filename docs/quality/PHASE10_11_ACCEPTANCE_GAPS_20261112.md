@@ -10,7 +10,8 @@
   passed at their recorded source. They were not rerun at the current HEAD.
 - The fresh current notice run separately passed its production build and
   15-test notice integration suite; exact scope is recorded below.
-- Fresh authenticated browser: Phase 10 notices 12/12 at
+- Historical source-specific authenticated browser evidence: Phase 10 notices
+  12/12 at
   `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`, attendance 4/4,
   result-sheet notifications 6/6, learning assignments 8/8; current integrated
   Phase 11 lifecycle 7/7 with its database suite at 12/12.
@@ -31,6 +32,36 @@ every scenario was rerun against the latest integrated commit.
 
 The historical Phase 11 outbox browser report has seven passing checks,
 but the later fresh integrated Phase 11 run provides stronger evidence.
+
+## P10-07 source-contract audit — 12 November 2026
+
+The source registry, notification worker's `supportedSources()` gates,
+source-specific SQL recipient predicates, integration tests, and D-P10-005 /
+D-064 were reconciled. The 18 ordinary module-inbox adapters are gated by
+their existing feature flags; an event is delivered only when its explicit
+current source predicate authorizes a recipient. The teacher-assignment
+adapter is a separate, exact contract. This audit distinguishes implemented
+contracts from whole-phase acceptance:
+
+| Source family                            | Contract and evidence                                                                                                                                                                                                                                                                                                                                     | Status                                             | Remaining acceptance                                                                                             |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Official notices and class announcements | Preserve their independent typed outboxes and authorization. Notice/inbox browser passed 12/12 at `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; class browser evidence is historical.                                                                                                                                                                       | Implemented; notice slice verified                 | Current class provenance and complete P10-08/browser coverage                                                    |
+| Academic (7 sources)                     | Attendance, correction request/decision, lesson note/release, and result-sheet evidence/review use source predicates. Attendance browser 4/4 and result-sheet browser 6/6 passed; focused source integration suites exist.                                                                                                                                | Implemented; partially verified                    | Current authenticated lesson/correction coverage and cumulative P10-08                                           |
+| Learning and library (5 sources)         | Assignment, submission revision/review, catalog release, and approved asset release use current pupil/teacher/asset-rights predicates. Learning browser passed 8/8 at `64c7333376c0960a50f1a66c73f9d443a7227f86`.                                                                                                                                         | Implemented; learning authorization slice verified | Current catalog-release browser provenance and cumulative P10-08                                                 |
+| Reports and finance (6 sources)          | Report publication/guardian acknowledgment and fee-account release/receipt/payment-evidence/review use current publication, relationship, enrollment, and independent-review predicates. Source integration and three authenticated family workflows passed at the recorded 8 November checkpoint.                                                        | Implemented; prior focused evidence                | Fresh integrated family-browser run and cumulative P10-08                                                        |
+| Teacher assignment lifecycle             | `TeacherClassSubjectAssignmentEvent` notifies only the current school owner and exact active target teacher. A focused integration test verifies those two recipients and no others. It is distinct from membership/ScopeGrant changes.                                                                                                                   | Implemented; source-tested                         | Current integrated-browser provenance and cumulative P10-08                                                      |
+| Authentication and credentials           | Separate account/platform security channel. At `39e07c670f6f03c081cdc7efe5e8716c452edbec`, the focused suite passed 9/9 on a fresh nonce-attested 89-migration database, including actual synthetic `CREDENTIAL_SET`, password `CREDENTIAL_CHANGED`, `CREDENTIAL_REMOVED`, current-subject delivery, auth/session/logout evidence, and access revocation. | Implemented; focused DB slice verified             | Broader current authenticated browser and cumulative P10-08                                                      |
+| Membership and ScopeGrant changes        | Immutable actual source/audit/outbox capture exists; no recipient is inferred from actor or subject.                                                                                                                                                                                                                                                      | Policy-blocked under D-064                         | Keep events pending until recipient, authorization, inactive-school, and revocation rules are defined and tested |
+| School/subscription operations           | Actual lifecycle/boundary evidence and restricted platform metadata exist; no school-facing recipient contract is enabled.                                                                                                                                                                                                                                | Policy-blocked under D-064                         | Keep events pending until the same source-specific contract is defined and tested                                |
+| Phase 11 trash lifecycle                 | `TrashEventOutbox` captures actual lifecycle events atomically; there is no Phase 10 recipient resolver.                                                                                                                                                                                                                                                  | Policy-blocked under D-064                         | Keep events pending; do not infer recipients or delivery success                                                 |
+| Other captured source events             | Generic source capture is not delivery. Types without a registered exact resolver remain pending under D-P10-005; no wildcard broadcast is used.                                                                                                                                                                                                          | Incomplete, not blanket D-064-blocked              | Continue only where an explicit source-specific recipient contract exists                                        |
+
+**P10-07 result: PARTIAL.** D-064 blocks only its listed recipient audiences;
+it does not suspend independently authorized adapters. Legacy membership and
+ScopeGrant mutations still lack trusted actor attribution, which must not be
+fabricated. The authenticated result-sheet, notice, attendance, learning,
+family, and lifecycle runs remain source-specific rather than one cumulative
+acceptance run.
 
 ## Requirement acceptance matrix
 

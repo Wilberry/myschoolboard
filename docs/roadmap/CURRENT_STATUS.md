@@ -49,6 +49,13 @@ smoke passed. This does not add authenticated application-browser evidence;
 the disposable database preflight stopped before connecting because the
 required test-database attestation was not configured.
 
+At `39e07c670f6f03c081cdc7efe5e8716c452edbec`, the auth/security integration
+suite passed 9/9 on a fresh nonce-attested PostgreSQL database with all 89
+checksums verified. It exercised synthetic credential set/change/removal,
+current-subject delivery, authentication/session/logout evidence, and access
+revocation. P10-07 remains partial because supported-source coverage is not a
+fresh cumulative acceptance run and D-064 audiences stay pending.
+
 ## Phase 10 permission-change evidence — 9 November 2026
 
 P10-07 now has an additive immutable Membership/ScopeGrant audit adapter,

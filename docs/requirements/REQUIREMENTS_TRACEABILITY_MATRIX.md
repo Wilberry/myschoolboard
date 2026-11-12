@@ -113,6 +113,22 @@ acceptance of other notification adapters or complete P10-07/P10-08. The
 separate authenticated browser result-sheet slice is recorded above.
 Evidence: [cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
+## AUD-REQ-001 credential evidence slice — 12 November 2026
+
+At source commit `39e07c670f6f03c081cdc7efe5e8716c452edbec`, the focused
+authentication/security integration suite passed **9/9** on a fresh, physical-
+identity-verified, nonce-attested PostgreSQL 17 tmpfs database. Prisma
+generation, fresh deployment and exact checksums for all 89 applied migrations
+passed. Actual synthetic account signup, password change, and credential
+removal were verified as minimal `CREDENTIAL_SET`, `CREDENTIAL_CHANGED`, and
+`CREDENTIAL_REMOVED` evidence with durable outbox entries; the changed and
+removed credentials delivered only to the current account subject. Failed
+password mutation did not create change evidence. Session/authentication,
+logout-failure rollback, immutable-history, and revoked platform-reader cases
+also passed. This closes only the credential evidence slice; whole
+AUD-REQ-001/P10-07 and cumulative P10-08 remain partial. Evidence:
+[cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
 ## Combined Phase 10/11 integration status — 11 November 2026
 
 On isolated `integration/phase10-11-d064`, both branches' schema, migration
@@ -743,7 +759,7 @@ The matrix below links requirements to the canonical domains and expected roadma
 | RES-REQ-001 | Results and report cards | Teacher, HM, Principal, School Super Admin | Approve and publish report cards | ResultSheet, ReportCard | Results area | T-RES-001 | Phase 8 | Specified |
 | FEE-REQ-001 | Existing fee configuration, obligations, review/allocation, waiver/reversal foundation plus exact accounts, school receipts, private images and explicit recipient releases | Owner review/configuration/reports; Admin own submissions; current verified student/guardian published accounts only | School locks, strict input, exact minor units, immutable history, independent actors, idempotency and current tenant/identity authorization | Existing ledgers plus FeeAccountRelease, FeeReceipt, PaymentEvidenceAttachment and FeeAccountBalance view; 58 migrations verified | Private no-store staff/recipient pages and APIs; eleven default-OFF flags | T-FEE-001: 207 guards, 414 Vitest tests, 11 real Chromium scenarios, exact checksums/fresh bootstrap, accessibility/privacy/concurrency, build/lint/types/audit PASS; see PHASE9_CLOUD_ACCEPTANCE_20261106.md | Phase 9 | Locally accepted manual school accounting; PR pending GitHub API; no live provider, refund or production release |
 | COM-REQ-001 | Communication | School admin, Teacher, Parent | Notice board and class announcements | Notice, Announcement | Communication UI | T-COM-001 | Phase 10 | Partial: P10-01–03 implemented with authenticated browser evidence; full P10-07/08 and integration acceptance outstanding |
-| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: P10-04–06 catalog, approved assets and learning work implemented/tested; current authenticated learning browser passed 8/8 including enrollment revocation and single-pupil asset rights; full cumulative acceptance outstanding |
+| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: P10-04–06 catalog, approved assets and learning work implemented/tested; authenticated learning browser passed 8/8 at `64c7333376c0960a50f1a66c73f9d443a7227f86`, including enrollment revocation and single-pupil asset rights; not rerun at current HEAD, full cumulative acceptance outstanding |
 | SEC-REQ-001 | Security | All roles | Security and session controls | UserSession, AuditEvent | Auth and security | T-SEC-001 | Phase 1 | Specified |
 | DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: supported lesson-draft lifecycle passed current 12/12 database and 7/7 authenticated browser checks, including 30/90-day expiry and PURGE_BLOCKED; broader source coverage/operational scheduling and cumulative acceptance remain open under D-063/D-064 |
 | AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: notice/class and learning/resource inboxes, registered audit inspection and transactional source capture; remaining source/security adapters and P10-08 outstanding |

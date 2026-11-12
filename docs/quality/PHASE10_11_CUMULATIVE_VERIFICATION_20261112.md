@@ -173,6 +173,23 @@ The disposable-database preflight stopped before connecting because the
 required `TEST_DATABASE_DISPOSABLE=1` attestation was not configured; no
 database was accessed or modified by that attempt.
 
+## Phase 10 credential evidence integration — 12 November 2026
+
+At source commit `39e07c670f6f03c081cdc7efe5e8716c452edbec`, the focused
+`src/modules/audit/auth-security.integration.test.ts` suite passed **9/9** on
+a fresh, mountless PostgreSQL 17 tmpfs database bound only to loopback. Prisma
+generation and fresh deployment passed; all **89 exact applied migration
+checksums** matched. Synthetic authenticated flows verified account-credential
+creation evidence, a failed password-change attempt without false evidence,
+successful password change evidence/delivery to the exact account subject, and
+credential removal evidence/delivery to that subject. Existing login failure,
+session creation/end, logout failure rollback, immutable evidence, and revoked
+platform-reader checks also passed. No credential material is included in
+evidence. The disposable container was removed and port 5434 was free.
+
+This closes focused credential source evidence only; it does not close
+AUD-REQ-001, remaining P10-07 recipient contracts, or cumulative P10-08.
+
 ## Phase 11 integrated retention and authenticated browser — 12 November 2026
 
 At integrated source commit `839744e55df1c381de9821e7302eb16ab5cd8ed1`, a

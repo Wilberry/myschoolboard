@@ -40,7 +40,9 @@
 - [x] Source envelope/outbox atomicity and injected rollback verified.
 - [x] Owner-only school audit projection and account-delete cascade evidence
       verified; school cleanup does not emit orphan events.
-- [x] Credential-change evidence/delivery focused integration test passes.
+- [x] Credential set/change/removal evidence and current-subject delivery
+      passed the focused 9/9 auth/security integration suite on a fresh
+      nonce-attested 89-migration database at `39e07c670f6f03c081cdc7efe5e8716c452edbec`.
 - [x] 207 guards, TypeScript, Prisma generation, exact/fresh 87-migration checks.
 - [x] Complete assignment integration: 23 passed; cumulative Vitest: 515 passed
       across 57 files; cumulative Node guards: 207 passed.
