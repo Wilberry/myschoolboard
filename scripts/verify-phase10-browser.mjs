@@ -830,7 +830,13 @@ try {
   );
 } catch (e) {
   failure = e;
-  console.error(e instanceof Error ? e.stack : "Browser acceptance failed");
+  const message =
+    e instanceof Error
+      ? `${e.name}: ${e.message.split("\n", 1)[0]}`
+      : "Browser acceptance failed";
+  console.error(
+    message.replace(/(myschoolboard\.session_token=)[^;\s]+/g, "$1[REDACTED]"),
+  );
 } finally {
   const report = {
     sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], {
@@ -860,6 +866,10 @@ try {
     child.kill("SIGTERM");
     await new Promise((resolve) => child.once("exit", resolve));
   }
-  await rm(profile, { recursive: true });
+  await rm(profile, {
+    recursive: true,
+    maxRetries: 5,
+    retryDelay: 100,
+  });
   if (failure) process.exitCode = 1;
 }
