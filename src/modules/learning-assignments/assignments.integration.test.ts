@@ -879,6 +879,110 @@ it("intersects approved image rights with each pupil instead of widening the tas
     otherEmail: `p10-task-other-${tag}@example.test`,
   };
 }, 30_000);
+it("delivers submission-review notifications only to the exact linked pupil", async () => {
+  vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+  vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
+  vi.stubEnv("PHASE10_LEARNING_ASSIGNMENTS_ENABLED", "true");
+  const fixture = browserAssetFixture;
+  expect(fixture).toBeDefined();
+  await drainModules();
+  actor("student");
+  const studentBefore = await readModuleInbox(school);
+  actor("other");
+  const otherBefore = await readModuleInbox(school);
+  const release = fixture!.assignmentReleaseId;
+  actor("student");
+  const baseline = await submissions(school, release);
+  expect(
+    baseline.submissions.some(
+      (submission) =>
+        submission.text === "Original pupil text with authorized reference" &&
+        submission.assetReleaseIds.includes(fixture!.assetReleaseId),
+    ),
+  ).toBe(true);
+  const work = await submit(school, release, {
+    expectedSubmissionRevision: 1,
+    text: "Synthetic linked pupil work for independent teacher review",
+    assetReleaseIds: [fixture!.assetReleaseId],
+    requestKey: randomUUID(),
+  });
+  actor("teacher");
+  const reviewResult = await review(
+    school,
+    work.id,
+    intent({
+      action: "APPROVE",
+      reason: "Synthetic independent teacher feedback",
+    }),
+  );
+  const source = await prisma.schoolSourceEvent.findFirstOrThrow({
+    where: {
+      schoolId: school,
+      sourceType: "LearningSubmissionReview",
+      sourceId: reviewResult.id,
+    },
+  });
+  const concurrent = await Promise.all([
+    deliverModuleBatch(school, users.owner),
+    deliverModuleBatch(school, users.owner),
+  ]);
+  expect(concurrent.some((batch) => batch.failed)).toBe(false);
+  await drainModules();
+  const deliveries = await prisma.$queryRaw<
+    Array<{ id: string; recipientMembershipId: string }>
+  >`SELECT d."id",d."recipientMembershipId" FROM "ModuleDelivery" d WHERE d."schoolId"=${school} AND d."eventId"=${source.id}::uuid`;
+  expect(deliveries).toHaveLength(1);
+  expect(deliveries[0].recipientMembershipId).toBe(members.student);
+  const deliveryId = deliveries[0].id;
+  actor("student");
+  const studentInbox = await readModuleInbox(school);
+  const newStudentItems = studentInbox.items.filter(
+    (item) => !studentBefore.items.some((old) => old.id === item.id),
+  );
+  expect(newStudentItems).toHaveLength(1);
+  expect(newStudentItems[0]).toMatchObject({
+    id: deliveryId,
+    text: "A school workflow update is available",
+    href: `/schools/${school}/learning-assignments?releaseId=${release}`,
+    read: false,
+  });
+  expect(JSON.stringify(newStudentItems)).not.toContain(
+    "Synthetic linked pupil work",
+  );
+  expect(JSON.stringify(newStudentItems)).not.toContain(
+    "Synthetic independent teacher feedback",
+  );
+  actor("other");
+  const otherInbox = await readModuleInbox(school);
+  expect(
+    otherInbox.items.filter(
+      (item) => !otherBefore.items.some((old) => old.id === item.id),
+    ),
+  ).toEqual([]);
+  for (const name of ["parent", "foreign"]) {
+    actor(name);
+    await expect(readModuleInbox(school)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  }
+  actor("student");
+  const interaction = { action: "READ" as const, requestKey: randomUUID() };
+  await changeModuleNotification(school, deliveryId, interaction);
+  await expect(
+    changeModuleNotification(school, deliveryId, interaction),
+  ).resolves.toMatchObject({ replay: true });
+  expect(
+    (await readModuleInbox(school)).items.find((item) => item.id === deliveryId)
+      ?.read,
+  ).toBe(true);
+  const retry = await deliverModuleBatch(school, users.owner);
+  expect(retry).toMatchObject({ processed: false, delivered: 0 });
+  expect(
+    await prisma.moduleDelivery.count({
+      where: { schoolId: school, eventId: source.id },
+    }),
+  ).toBe(1);
+}, 30_000);
 it("restricts registered audit metadata to the current school owner without source contents", async () => {
   vi.stubEnv("PHASE10_AUDIT_ENABLED", "true");
   actor("owner");

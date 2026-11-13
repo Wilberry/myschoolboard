@@ -875,6 +875,146 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
       )[0].allowed,
     ).toBe(false);
   }, 20000);
+  it("delivers payment decisions only to the exact active submitter and suppresses pending evidence after review", async () => {
+    vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED", "true");
+    vi.stubEnv("PHASE9_FEE_WRITE_ENABLED", "true");
+    vi.stubEnv("PHASE9_PAYMENT_REVIEW_ENABLED", "true");
+    await register("otheradmin", "SCHOOL_ADMIN");
+    for (let i = 0; i < 100; i++) {
+      const batch = await deliverModuleBatch(schoolA, actors.owner);
+      if (batch.failed)
+        throw Error(
+          `Synthetic prior financial delivery failed for ${batch.eventId}`,
+        );
+      if (!batch.processed) break;
+      if (i === 99)
+        throw Error("Synthetic financial queue exceeded bounded drain");
+    }
+    const evidence = await bankClaim(
+      "2500",
+      `P10-DECISION-${suffix.replaceAll("-", "").toUpperCase()}`,
+      obligationId,
+    );
+    const pendingSource = await prisma.schoolSourceEvent.findFirstOrThrow({
+      where: {
+        schoolId: schoolA,
+        sourceType: "PaymentEvidence",
+        sourceId: evidence.id,
+      },
+    });
+    const pendingBatch = await deliverModuleBatch(schoolA, actors.owner);
+    expect(pendingBatch).toMatchObject({ processed: true, failed: false });
+    const pendingRows = await prisma.$queryRaw<
+      Array<{ id: string; recipientMembershipId: string }>
+    >`SELECT d."id",d."recipientMembershipId" FROM "ModuleDelivery" d WHERE d."schoolId"=${schoolA} AND d."eventId"=${pendingSource.id}::uuid`;
+    expect(pendingRows).toHaveLength(1);
+    expect(pendingRows[0].recipientMembershipId).toBe(members.owner);
+    context.headers = new Headers({ cookie: cookies.owner });
+    const pendingInbox = await readModuleInbox(schoolA);
+    const pendingAlert = pendingInbox.items.find(
+      (item) => item.id === pendingRows[0].id,
+    );
+    expect(pendingAlert).toMatchObject({
+      text: "A school workflow update is available",
+      href: `/schools/${schoolA}/finance`,
+      read: false,
+    });
+    context.headers = new Headers({ cookie: cookies.admin });
+    expect(
+      (await readModuleInbox(schoolA)).items.some(
+        (item) => item.id === pendingRows[0].id,
+      ),
+    ).toBe(false);
+    const decision = await accepted(
+      VERIFY,
+      "owner",
+      {
+        evidenceId: evidence.id,
+        action: "REJECTED",
+        reason: "Synthetic independent rejection; no settlement occurred",
+      },
+      "decision",
+    );
+    const decisionSource = await prisma.schoolSourceEvent.findFirstOrThrow({
+      where: {
+        schoolId: schoolA,
+        sourceType: "PaymentVerificationDecision",
+        sourceId: decision.id,
+      },
+    });
+    const concurrent = await Promise.all([
+      deliverModuleBatch(schoolA, actors.owner),
+      deliverModuleBatch(schoolA, actors.owner),
+    ]);
+    expect(concurrent.some((batch) => batch.failed)).toBe(false);
+    for (let i = 0; i < 100; i++) {
+      const batch = await deliverModuleBatch(schoolA, actors.owner);
+      if (batch.failed)
+        throw Error(`Synthetic decision delivery failed for ${batch.eventId}`);
+      if (!batch.processed) break;
+      if (i === 99)
+        throw Error("Synthetic financial queue exceeded bounded drain");
+    }
+    const decisionRows = await prisma.$queryRaw<
+      Array<{ id: string; recipientMembershipId: string }>
+    >`SELECT d."id",d."recipientMembershipId" FROM "ModuleDelivery" d WHERE d."schoolId"=${schoolA} AND d."eventId"=${decisionSource.id}::uuid`;
+    expect(decisionRows).toHaveLength(1);
+    expect(decisionRows[0].recipientMembershipId).toBe(members.admin);
+    context.headers = new Headers({ cookie: cookies.admin });
+    const adminInbox = await readModuleInbox(schoolA);
+    const decisionAlert = adminInbox.items.find(
+      (item) => item.id === decisionRows[0].id,
+    );
+    expect(decisionAlert).toMatchObject({
+      text: "A school workflow update is available",
+      href: `/schools/${schoolA}/finance`,
+      read: false,
+    });
+    expect(JSON.stringify(decisionAlert)).not.toContain(evidence.id);
+    expect(JSON.stringify(decisionAlert)).not.toContain("P10-DECISION-");
+    expect(JSON.stringify(decisionAlert)).not.toContain(
+      "Synthetic independent rejection",
+    );
+    context.headers = new Headers({ cookie: cookies.owner });
+    expect(
+      (await readModuleInbox(schoolA)).items.some(
+        (item) => item.id === pendingRows[0].id,
+      ),
+    ).toBe(false);
+    expect(
+      await prisma.$queryRaw<
+        Array<{ count: number }>
+      >`SELECT count(*)::int AS count FROM "ModuleDeliverySuppression" WHERE "schoolId"=${schoolA} AND "deliveryId"=${pendingRows[0].id}::uuid`,
+    ).toEqual([{ count: 1 }]);
+    for (const name of ["otheradmin", "student"]) {
+      context.headers = new Headers({ cookie: cookies[name] });
+      const inbox = await readModuleInbox(schoolA);
+      expect(inbox.items.some((item) => item.id === decisionRows[0].id)).toBe(
+        false,
+      );
+    }
+    context.headers = new Headers({ cookie: cookies.parent });
+    await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    context.headers = new Headers({ cookie: cookies.foreign });
+    await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect(
+      await prisma.moduleDelivery.count({
+        where: { schoolId: schoolA, eventId: decisionSource.id },
+      }),
+    ).toBe(1);
+    expect(
+      await prisma.membership.findUnique({
+        where: { id: members.admin },
+        select: { isActive: true, role: true },
+      }),
+    ).toEqual({ isActive: true, role: "SCHOOL_ADMIN" });
+  }, 30000);
   it("applies approved waivers explicitly and reports exact amounts without currency mixing", async () => {
     const decisionId = await waiver("2000");
     await accepted(
@@ -1101,6 +1241,7 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
       const path = process.env.PHASE9_BROWSER_FIXTURE_FILE;
       if (!/^\/tmp\/phase9-[A-Za-z0-9_-]+\.json$/.test(path))
         throw Error("Private fixture path required");
+      await register("otheradmin", "SCHOOL_ADMIN");
       await register("browserstudent", "STUDENT");
       await register("browserparent", "PARENT");
       const fresh = await pupil("Browser");

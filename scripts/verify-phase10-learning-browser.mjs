@@ -211,7 +211,7 @@ try {
     parent = await actor("parent"),
     foreign = await actor("foreign");
   const title = "Synthetic authenticated learning task " + randomUUID();
-  let task, release, firstWork, secondWork;
+  let task, release, firstWork, secondWork, reviewDeliveryId;
   await check(
     "P10-TASK-BR-01 owner opt-in, exact teacher, independent review and release",
     async () => {
@@ -377,6 +377,223 @@ try {
       );
     },
   );
+  if (process.env.PHASE10_LEARNING_REVIEW_BROWSER_ENABLED === "true") {
+    await check(
+      "P10-TASK-BR-09 LearningSubmissionReview notification exact recipient, read, deep link, privacy and revocation",
+      async () => {
+        const { assignmentReleaseId, assetReleaseId } = f.assetRights;
+        const assignmentPath = `/my-learning-assignments?releaseId=${assignmentReleaseId}`;
+        const submissionsPath = `/learning-assignment-releases/${assignmentReleaseId}/submissions`;
+        await drain(owner);
+        const assignmentResponse = await api(assetStudent, assignmentPath);
+        assert.equal(assignmentResponse.status(), 200);
+        assertPrivateNoStore(assignmentResponse);
+        assert.ok(
+          (await assignmentResponse.json()).tasks.some(
+            (entry) => entry.id === assignmentReleaseId,
+          ),
+          "The linked, currently enrolled pupil must have a positive assignment-access baseline",
+        );
+        const submissionsResponse = await api(assetStudent, submissionsPath);
+        assert.equal(submissionsResponse.status(), 200);
+        assertPrivateNoStore(submissionsResponse);
+        assert.ok(
+          (await submissionsResponse.json()).submissions.some(
+            (entry) =>
+              entry.text === "Synthetic approved image reference submission" &&
+              entry.assetReleaseIds.includes(assetReleaseId),
+          ),
+          "The exact pupil must read the previously authorized image-reference submission before review",
+        );
+        const otherAssignment = await api(assetOther, assignmentPath);
+        assert.equal(otherAssignment.status(), 200);
+        assertPrivateNoStore(otherAssignment);
+
+        const studentBefore = await api(assetStudent, "/module-notifications");
+        assert.equal(studentBefore.status(), 200);
+        assertPrivateNoStore(studentBefore);
+        const studentBeforeIds = new Set(
+          (await studentBefore.json()).items.map((entry) => entry.id),
+        );
+        const otherBefore = await api(assetOther, "/module-notifications");
+        assert.equal(otherBefore.status(), 200);
+        const otherBeforeIds = new Set(
+          (await otherBefore.json()).items.map((entry) => entry.id),
+        );
+
+        const submissionResponse = await api(assetStudent, submissionsPath, {
+          expectedSubmissionRevision: 1,
+          text: "Synthetic linked pupil work for independent teacher review",
+          assetReleaseIds: [assetReleaseId],
+          requestKey: randomUUID(),
+        });
+        assert.equal(submissionResponse.status(), 201);
+        assertPrivateNoStore(submissionResponse);
+        const work = (await submissionResponse.json()).result;
+        assert.ok(work.id);
+        const reviewResponse = await api(
+          teacher,
+          `/learning-submissions/${work.id}/review`,
+          {
+            action: "APPROVE",
+            reason: "Synthetic independent teacher feedback",
+            requestKey: randomUUID(),
+          },
+        );
+        assert.equal(reviewResponse.status(), 201);
+        assertPrivateNoStore(reviewResponse);
+        assert.ok((await reviewResponse.json()).result.id);
+
+        const concurrentWorkers = await Promise.all([
+          api(owner, "/module-delivery", {}),
+          api(owner, "/module-delivery", {}),
+        ]);
+        for (const response of concurrentWorkers) {
+          assert.equal(response.status(), 200);
+          assert.equal((await response.json()).failed, false);
+        }
+        for (let i = 0; i < 100; i++) {
+          const response = await api(owner, "/module-delivery", {});
+          assert.equal(response.status(), 200);
+          const batch = await response.json();
+          assert.equal(batch.failed, false);
+          if (!batch.processed) break;
+          if (i === 99)
+            throw Error(
+              "Synthetic learning review queue exceeded bounded drain",
+            );
+        }
+        const studentInboxResponse = await api(
+          assetStudent,
+          "/module-notifications",
+        );
+        assert.equal(studentInboxResponse.status(), 200);
+        assertPrivateNoStore(studentInboxResponse);
+        const studentInbox = await studentInboxResponse.json();
+        const addedStudentItems = studentInbox.items.filter(
+          (entry) => !studentBeforeIds.has(entry.id),
+        );
+        assert.equal(addedStudentItems.length, 1);
+        const notice = addedStudentItems[0];
+        reviewDeliveryId = notice.id;
+        assert.equal(notice.text, "A school workflow update is available");
+        assert.equal(
+          notice.href,
+          `/schools/${f.school}/learning-assignments?releaseId=${assignmentReleaseId}`,
+        );
+        assert.equal(notice.read, false);
+        assert.ok(!JSON.stringify(notice).includes(work.id));
+        assert.ok(
+          !JSON.stringify(notice).includes(
+            "Synthetic linked pupil work for independent teacher review",
+          ),
+        );
+        assert.ok(
+          !JSON.stringify(notice).includes(
+            "Synthetic independent teacher feedback",
+          ),
+        );
+        const otherInbox = await api(assetOther, "/module-notifications");
+        assert.equal(otherInbox.status(), 200);
+        const otherAdded = (await otherInbox.json()).items.filter(
+          (entry) => !otherBeforeIds.has(entry.id),
+        );
+        assert.deepEqual(otherAdded, []);
+        for (const actor of [parent, foreign]) {
+          const response = await api(actor, "/module-notifications");
+          assert.equal(response.status(), 404);
+          assertPrivateNoStore(response);
+        }
+
+        await open(assetStudent, `${base}/schools/${f.school}/inbox`);
+        const article = assetStudent.page.getByRole("article", {
+          name: `Notification ${notice.id}`,
+          exact: true,
+        });
+        await article.waitFor();
+        const readSaved = assetStudent.page.waitForResponse(
+          (response) =>
+            response
+              .url()
+              .endsWith(`/module-notifications/${notice.id}/state`) &&
+            response.request().method() === "POST",
+        );
+        const markRead = article.getByRole("button", {
+          name: "Mark read",
+          exact: true,
+        });
+        await markRead.focus();
+        await markRead.press("Enter");
+        assert.ok([200, 201].includes((await readSaved).status()));
+        const persisted = await api(assetStudent, "/module-notifications");
+        assert.equal(persisted.status(), 200);
+        assert.equal(
+          (await persisted.json()).items.find((entry) => entry.id === notice.id)
+            ?.read,
+          true,
+        );
+        await open(assetStudent, `${base}/schools/${f.school}/inbox`);
+        const noticeArticle = assetStudent.page.getByRole("article", {
+          name: `Notification ${notice.id}`,
+          exact: true,
+        });
+        await noticeArticle.getByText("Read", { exact: true }).waitFor();
+        const link = noticeArticle.getByRole("link", {
+          name: "Open current school workflow",
+          exact: true,
+        });
+        await link.focus();
+        await link.press("Enter");
+        await assetStudent.page.waitForURL(
+          `${base}/schools/${f.school}/learning-assignments?releaseId=${assignmentReleaseId}`,
+        );
+        await current(assetStudent);
+        await assetStudent.page.goBack();
+        await assetStudent.page.waitForURL(`${base}/schools/${f.school}/inbox`);
+        assert.ok(
+          (await assetStudent.page.locator("body").innerText()).includes(
+            "A school workflow update is available",
+          ),
+        );
+        assert.ok(
+          !(await assetStudent.page.locator("body").innerText()).includes(
+            "Synthetic independent teacher feedback",
+          ),
+        );
+        await assetStudent.page.goForward();
+        await assetStudent.page.waitForURL(
+          `${base}/schools/${f.school}/learning-assignments?releaseId=${assignmentReleaseId}`,
+        );
+        await current(assetStudent);
+        for (const width of [375, 768, 1280]) {
+          await assetStudent.page.setViewportSize({ width, height: 900 });
+          await open(assetStudent, `${base}/schools/${f.school}/inbox`);
+          await assetStudent.page.addScriptTag({
+            path:
+              process.env.AXE_MODULE ??
+              "/workspace/phase8-tools/node_modules/axe-core/axe.min.js",
+          });
+          const axe = await assetStudent.page.evaluate(async () =>
+            window.axe.run(document, {
+              runOnly: {
+                type: "tag",
+                values: ["wcag2a", "wcag2aa", "wcag21aa"],
+              },
+            }),
+          );
+          assert.deepEqual(
+            axe.violations.map((violation) => violation.id),
+            [],
+          );
+          assert.ok(
+            await assetStudent.page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+        }
+      },
+    );
+  }
   await check(
     "P10-TASK-BR-03 guardian, foreign-school and identity-forgery denial",
     async () => {
@@ -736,6 +953,39 @@ try {
         !(await assetStudent.page.locator("body").innerText()).includes(
           "Synthetic instructions; no automatic grade",
         ),
+      );
+      if (reviewDeliveryId) {
+        const concealedInbox = await api(assetStudent, "/module-notifications");
+        assert.equal(concealedInbox.status(), 200);
+        assertPrivateNoStore(concealedInbox);
+        assert.ok(
+          !(await concealedInbox.json()).items.some(
+            (entry) => entry.id === reviewDeliveryId,
+          ),
+          "Terminal enrollment revocation must suppress the historical review notification",
+        );
+      }
+      await open(assetStudent, `${base}/schools/${f.school}/inbox`);
+      await assetStudent.page
+        .getByRole("button", { name: "Sign out", exact: true })
+        .click();
+      await assetStudent.page.waitForURL(base + "/");
+      assert.equal(
+        (await api(assetStudent, "/module-notifications")).status(),
+        401,
+      );
+      await assetStudent.page.goto(
+        `${base}/schools/${f.school}/my-learning-assignments?releaseId=${f.assetRights.assignmentReleaseId}`,
+      );
+      await assetStudent.page.waitForURL(base + "/");
+      assert.equal(
+        await assetStudent.page
+          .getByRole("heading", {
+            name: "Synthetic learning assignment",
+            exact: true,
+          })
+          .count(),
+        0,
       );
     },
   );

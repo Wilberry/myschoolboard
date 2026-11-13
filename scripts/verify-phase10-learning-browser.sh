@@ -69,13 +69,11 @@ for port in 5434 3001; do
     exit 2
   fi
 done
-if [ "$suite" = teacher-assignment ]; then
-  available_kb="$(df -Pk "$root" | awk 'END {print $4}')"
-  [[ "$available_kb" =~ ^[0-9]+$ ]] && [ "$available_kb" -ge 5000000 ] || {
-    echo 'STOP: teacher-assignment browser requires at least 5 GB free storage'
-    exit 2
-  }
-fi
+available_kb="$(df -Pk "$root" | awk 'END {print $4}')"
+[[ "$available_kb" =~ ^[0-9]+$ ]] && [ "$available_kb" -ge 5000000 ] || {
+  echo 'STOP: authenticated Phase 10 browser acceptance requires at least 5 GB free storage'
+  exit 2
+}
 docker image inspect postgres:17-alpine >/dev/null 2>&1 || {
   echo 'STOP: postgres:17-alpine is not available locally'
   exit 2
@@ -254,6 +252,22 @@ npm run verify:migration-checksums > "$reports/checksums.log" 2>&1 || {
 echo 'PASS: fresh migrations and exact repository checksums'
 
 if [ "$suite" = family ]; then
+  printf '\n=== Verify payment-decision notification recipient integration ===\n'
+  unset PHASE9_BROWSER_FIXTURE_FILE
+  npx vitest run src/modules/fees/financial-accounts.integration.test.ts \
+    -t 'delivers payment decisions only to the exact active submitter and suppresses pending evidence after review' \
+    > "$reports/payment-decision-integration.log" 2>&1 || {
+      echo "FAIL: payment-decision notification recipient integration (private log: $reports/payment-decision-integration.log)"
+      exit 1
+    }
+  node --input-type=module - "$reports/payment-decision-integration.log" <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const output = readFileSync(process.argv[2], "utf8");
+assert.match(output, /Tests\s+1 passed/);
+assert.match(output, /delivers payment decisions only to the exact active submitter/);
+console.log("PASS: PaymentVerificationDecision recipient/suppression integration 1/1");
+NODE
   printf '\n=== Stage synthetic report and finance browser actors ===\n'
   [ ! -e "$report_fixture" ] && [ ! -e "$financial_fixture" ] || {
     echo 'STOP: unexpected pre-existing family fixture path'
@@ -377,11 +391,20 @@ else
     exit 1
   }
   npx vitest run src/modules/learning-assignments/assignments.integration.test.ts \
-    -t 'intersects approved image rights with each pupil instead of widening the task audience' \
+    -t 'intersects approved image rights with each pupil instead of widening the task audience|delivers submission-review notifications only to the exact linked pupil' \
     > "$reports/fixture.log" 2>&1 || {
       echo "FAIL: synthetic learning integration fixture (private log: $reports/fixture.log)"
       exit 1
     }
+  node --input-type=module - "$reports/fixture.log" <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const log = readFileSync(process.argv[2], "utf8");
+assert.match(log, /Tests\s+2 passed/);
+assert.match(log, /intersects approved image rights with each pupil/);
+assert.match(log, /delivers submission-review notifications only to the exact linked pupil/);
+console.log("PASS: learning notification fixture and recipient integration tests 2/2");
+NODE
   [ -s "$fixture" ] && [ "$(stat -c %a "$fixture")" = 600 ] || {
     echo 'FAIL: private learning browser fixture missing or has unsafe permissions'
     exit 1
@@ -446,10 +469,13 @@ elif [ "$suite" = teacher-assignment ]; then
     setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
     > "$reports/app.log" 2>&1 &
 else
-  PHASE10_LEARNING_ASSIGNMENTS_ENABLED=true \
-    PHASE10_LIBRARY_STORAGE_DIR="$PHASE10_LIBRARY_STORAGE_DIR" \
+  PHASE10_INAPP_ENABLED=true \
+    PHASE10_MODULE_INAPP_ENABLED=true \
+    PHASE10_LEARNING_ASSIGNMENTS_ENABLED=true \
+    PHASE10_LEARNING_REVIEW_BROWSER_ENABLED=true \
     PHASE10_LIBRARY_ENABLED=true \
     PHASE10_ASSETS_ENABLED=true \
+    PHASE10_LIBRARY_STORAGE_DIR="$PHASE10_LIBRARY_STORAGE_DIR" \
     setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
     > "$reports/app.log" 2>&1 &
 fi
@@ -504,10 +530,11 @@ const [file, sha] = process.argv.slice(2);
 const report = JSON.parse(readFileSync(file, "utf8"));
 assert.equal(report.outcome, "PASS");
 assert.equal(report.sourceSha, sha);
-assert.equal(report.checks.length, 3);
+assert.equal(report.checks.length, 4);
 assert.ok(report.checks.every((check) => check.outcome === "PASS"));
 for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
-console.log(`PASS: authenticated family browser 3/3 at ${sha}`);
+assert.ok(report.checks.some((check) => check.name.includes("exact payment-decision submitter") && check.outcome === "PASS"));
+console.log(`PASS: authenticated family browser 4/4 at ${sha}`);
 NODE
 elif [ "$suite" = attendance-corrections ]; then
   printf '\n=== Run authenticated attendance-correction browser acceptance ===\n'
@@ -550,7 +577,10 @@ console.log(`PASS: authenticated teacher-assignment browser 6/6 at ${sha}`);
 NODE
 else
   printf '\n=== Run authenticated learning browser acceptance ===\n'
-  node scripts/verify-phase10-learning-browser.mjs \
+  PHASE10_MODULE_BROWSER_ENABLED=false \
+    PHASE10_AUDIT_BROWSER_ENABLED=false \
+    PHASE10_LEARNING_REVIEW_BROWSER_ENABLED=true \
+    node scripts/verify-phase10-learning-browser.mjs \
     > "$reports/browser.log" 2>&1 || {
       echo "FAIL: authenticated learning browser acceptance (private log: $reports/browser.log)"
       if [ -s "$reports/browser-results.json" ]; then
@@ -568,11 +598,14 @@ import { readFileSync } from "node:fs";
 const report = JSON.parse(readFileSync(process.env.PHASE10_BROWSER_RESULTS_FILE, "utf8"));
 assert.equal(report.outcome, "PASS");
 assert.equal(report.sourceSha, process.env.PHASE10_BROWSER_SOURCE_SHA);
+assert.equal(report.checks.length, 9);
+assert.ok(report.checks.every((check) => check.outcome === "PASS"));
 assert.ok(report.checks.some((check) => check.name.includes("terminal student identity revocation") && check.outcome === "PASS"));
 assert.ok(report.checks.some((check) => check.name.includes("approved asset rights intersection") && check.outcome === "PASS"));
 assert.ok(report.checks.some((check) => check.name.includes("enrollment revocation") && check.outcome === "PASS"));
+assert.ok(report.checks.some((check) => check.name.includes("LearningSubmissionReview notification") && check.outcome === "PASS"));
 for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
-console.log(`PASS: authenticated learning browser scenarios on source ${report.sourceSha}`);
+console.log(`PASS: authenticated learning browser 9/9 on source ${report.sourceSha}`);
 NODE
 
   echo 'PASS: focused learning browser acceptance; this is not whole-phase acceptance'

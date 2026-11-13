@@ -332,6 +332,7 @@ try {
   );
   const owner = await actor("p9", fee, "owner"),
     admin = await actor("p9", fee, "admin"),
+    otherAdmin = await actor("p9", fee, "otheradmin"),
     student = await actor("p9", fee, "browserstudent"),
     parent = await actor("p9", fee, "browserparent"),
     unrelated = await actor("p9", fee, "unrelated");
@@ -471,6 +472,214 @@ try {
       assert.equal(
         (await (await api(parent, fee.schoolA, "/my-financial-records")).json())
           .receipts.length,
+        0,
+      );
+    },
+  );
+  await check(
+    "P10-FAMILY-BR-04 exact payment-decision submitter, suppression, privacy, history and sign-out",
+    async () => {
+      await drain(owner, fee.schoolA);
+      const adminBefore = await inbox(admin, fee.schoolA);
+      const adminBeforeIds = new Set(adminBefore.items.map((item) => item.id));
+      const ownerBefore = await inbox(owner, fee.schoolA);
+      const ownerBeforeIds = new Set(ownerBefore.items.map((item) => item.id));
+      const reference = "P10-REJECTED-" + randomUUID().toUpperCase();
+      const evidence = (
+        await post(admin, fee.schoolA, "/payment-evidence", {
+          ...intent({
+            obligationId: fee.obligationId,
+            transferReference: reference,
+            claimedAmountMinor: "2500",
+          }),
+        })
+      ).evidence;
+      await drain(owner, fee.schoolA);
+      const pendingResponse = await api(
+        owner,
+        fee.schoolA,
+        "/module-notifications",
+      );
+      assertPrivateNoStore(pendingResponse);
+      const pendingInbox = await pendingResponse.json();
+      const pendingAlerts = pendingInbox.items.filter(
+        (item) =>
+          !ownerBeforeIds.has(item.id) &&
+          item.href === `${base}/schools/${fee.schoolA}/finance`,
+      );
+      assert.equal(pendingAlerts.length, 1);
+      const pendingAlert = pendingAlerts[0];
+      assert.equal(pendingAlert.text, "A school workflow update is available");
+      assert.equal(pendingAlert.read, false);
+      assert.equal(
+        (await inbox(admin, fee.schoolA)).items.some(
+          (item) => item.id === pendingAlert.id,
+        ),
+        false,
+      );
+
+      const decision = (
+        await post(owner, fee.schoolA, "/payment-verifications", {
+          evidenceId: evidence.id,
+          action: "REJECTED",
+          reason: "Synthetic independent rejection; no settlement occurred",
+        })
+      ).decision;
+      assert.ok(decision.id);
+      await drain(owner, fee.schoolA);
+      const decisionResponse = await api(
+        admin,
+        fee.schoolA,
+        "/module-notifications",
+      );
+      assertPrivateNoStore(decisionResponse);
+      const decisionInbox = await decisionResponse.json();
+      const decisionAlerts = decisionInbox.items.filter(
+        (item) =>
+          !adminBeforeIds.has(item.id) &&
+          item.href === `${base}/schools/${fee.schoolA}/finance`,
+      );
+      assert.equal(decisionAlerts.length, 1);
+      const decisionAlert = decisionAlerts[0];
+      assert.equal(decisionAlert.text, "A school workflow update is available");
+      assert.equal(decisionAlert.read, false);
+      assert.ok(!JSON.stringify(decisionAlert).includes(reference));
+      assert.ok(!JSON.stringify(decisionAlert).includes(evidence.id));
+      assert.ok(!JSON.stringify(decisionAlert).includes(decision.id));
+      assert.ok(
+        !JSON.stringify(decisionAlert).includes(
+          "Synthetic independent rejection",
+        ),
+      );
+      assert.equal(
+        (await inbox(owner, fee.schoolA)).items.some(
+          (item) => item.id === pendingAlert.id,
+        ),
+        false,
+        "A pending-evidence notification must be suppressed after the decision",
+      );
+      for (const actor of [otherAdmin, student, parent, unrelated, pupil]) {
+        const response = await api(actor, fee.schoolA, "/module-notifications");
+        if (response.status() === 200) {
+          const rows = (await response.json()).items;
+          assert.ok(!rows.some((item) => item.id === decisionAlert.id));
+          assert.ok(
+            !rows.some(
+              (item) =>
+                item.href === `${base}/schools/${fee.schoolA}/finance` &&
+                item.id !== pendingAlert.id,
+            ),
+          );
+        } else {
+          assert.equal(response.status(), 404);
+        }
+      }
+      assert.equal(
+        (await api(admin, fee.schoolA, "/module-notifications")).status(),
+        200,
+      );
+      assert.equal(
+        (await api(unrelated, fee.schoolA, "/module-notifications")).status(),
+        404,
+      );
+      assert.equal(
+        (await api(admin, fee.schoolA, "/finance-workspace")).status(),
+        200,
+      );
+      assert.equal(
+        (await api(owner, fee.schoolA, "/module-delivery", {})).status(),
+        200,
+      );
+
+      await openInbox(admin, fee.schoolA);
+      const article = admin.page.getByRole("article", {
+        name: `Notification ${decisionAlert.id}`,
+        exact: true,
+      });
+      await article.waitFor();
+      const rendered = await article.innerText();
+      assert.ok(rendered.includes("A school workflow update is available"));
+      assert.ok(!rendered.includes(reference));
+      assert.ok(!rendered.includes(evidence.id));
+      assert.ok(!rendered.includes("2500"));
+      const saved = admin.page.waitForResponse(
+        (response) =>
+          response
+            .url()
+            .endsWith(`/module-notifications/${decisionAlert.id}/state`) &&
+          response.request().method() === "POST",
+      );
+      await article
+        .getByRole("button", { name: "Mark read", exact: true })
+        .click();
+      assert.ok([200, 201].includes((await saved).status()));
+      const readAgain = await inbox(admin, fee.schoolA);
+      assert.equal(
+        readAgain.items.find((item) => item.id === decisionAlert.id)?.read,
+        true,
+      );
+      await openInbox(admin, fee.schoolA);
+      await admin.page
+        .getByRole("article", {
+          name: `Notification ${decisionAlert.id}`,
+          exact: true,
+        })
+        .getByText("Read", { exact: true })
+        .waitFor();
+      assert.equal(
+        (await inbox(admin, fee.schoolA)).items.find(
+          (item) => item.id === decisionAlert.id,
+        )?.read,
+        true,
+      );
+      const decisionLink = admin.page
+        .getByRole("article", {
+          name: `Notification ${decisionAlert.id}`,
+          exact: true,
+        })
+        .getByRole("link", {
+          name: "Open current school workflow",
+          exact: true,
+        });
+      await decisionLink.focus();
+      await decisionLink.press("Enter");
+      await admin.page.waitForURL(`${base}/schools/${fee.schoolA}/finance`);
+      await admin.page
+        .getByRole("heading", { name: "Fees and payments", exact: true })
+        .waitFor();
+      for (const width of [375, 768, 1280]) {
+        await admin.page.setViewportSize({ width, height: 900 });
+        await openInbox(admin, fee.schoolA);
+        await axe(admin);
+        assert.ok(
+          await admin.page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      }
+      await openInbox(admin, fee.schoolA);
+      await admin.page.goto(`${base}/schools/${fee.schoolA}/finance`);
+      await admin.page.goBack();
+      await admin.page.waitForURL(`${base}/schools/${fee.schoolA}/inbox`);
+      assert.ok(
+        !(await admin.page.locator("body").innerText()).includes(reference),
+      );
+      await admin.page.goForward();
+      await admin.page.waitForURL(`${base}/schools/${fee.schoolA}/finance`);
+      await admin.page
+        .getByRole("button", { name: "Sign out", exact: true })
+        .click();
+      await admin.page.waitForURL(`${base}/`);
+      assert.equal(
+        (await api(admin, fee.schoolA, "/module-notifications")).status(),
+        401,
+      );
+      await admin.page.goto(`${base}/schools/${fee.schoolA}/finance`);
+      await admin.page.waitForURL(`${base}/`);
+      assert.equal(
+        await admin.page
+          .getByRole("heading", { name: "Fees and payments", exact: true })
+          .count(),
         0,
       );
     },
