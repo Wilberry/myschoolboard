@@ -6,9 +6,9 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 suite="${1:-learning}"
 case "$suite" in
-  learning|academic|family) ;;
+  learning|academic|family|attendance-corrections) ;;
   *)
-    echo 'STOP: suite must be learning, academic, or family'
+    echo 'STOP: suite must be learning, academic, family, or attendance-corrections'
     exit 2
     ;;
 esac
@@ -74,14 +74,23 @@ docker image inspect postgres:17-alpine >/dev/null 2>&1 || {
   exit 2
 }
 
-reports="$(mktemp -d /tmp/msb-phase10-learning-browser-XXXXXX)"
+if [ "$suite" = attendance-corrections ]; then
+  reports="$(mktemp -d /tmp/msb-phase10-attendance-browser-XXXXXX)"
+  fixture="/tmp/phase10-attendance-$(openssl rand -hex 12).json"
+else
+  reports="$(mktemp -d /tmp/msb-phase10-learning-browser-XXXXXX)"
+  fixture="/tmp/phase10-learning-$(openssl rand -hex 12).json"
+fi
 chmod 700 "$reports"
-fixture="/tmp/phase10-learning-$(openssl rand -hex 12).json"
 report_fixture="/tmp/phase8-$(openssl rand -hex 12).json"
 financial_fixture="/tmp/phase9-$(openssl rand -hex 12).json"
 nonce="$(openssl rand -hex 24)"
 password="$(openssl rand -hex 24)"
-container_name="msb-p10-learning-$(openssl rand -hex 8)"
+container_task=phase10-learning-browser-disposable
+if [ "$suite" = attendance-corrections ]; then
+  container_task=phase10-attendance-correction-browser-disposable
+fi
+container_name="msb-p10-${suite}-$(openssl rand -hex 8)"
 container_id=''
 server_pid=''
 
@@ -100,7 +109,7 @@ cleanup() {
   if [ -n "$container_id" ]; then
     local ownership
     ownership="$(docker inspect "$container_id" --format '{{index .Config.Labels "msb.task"}}' 2>/dev/null)"
-    if [ "$ownership" = phase10-learning-browser-disposable ]; then
+    if [ "$ownership" = "$container_task" ]; then
       docker rm -f "$container_id" >/dev/null 2>&1 || exit_code=1
     else
       echo 'FAIL: disposable container ownership label changed; container retained'
@@ -123,18 +132,19 @@ trap cleanup EXIT
 printf 'POSTGRES_PASSWORD=%s\nPOSTGRES_USER=myschoolboard\nPOSTGRES_DB=myschoolboard_test\n' \
   "$password" > "$reports/postgres.env"
 container_id="$(docker run -d --name "$container_name" \
-  --label msb.task=phase10-learning-browser-disposable \
+  --label "msb.task=$container_task" \
   --tmpfs /var/lib/postgresql/data:rw,noexec,nosuid,size=512m \
   --publish 127.0.0.1:5434:5432 \
   --env-file "$reports/postgres.env" \
   postgres:17-alpine)"
 export MSB_VERIFY_CONTAINER="$container_id"
+export MSB_VERIFY_CONTAINER_TASK="$container_task"
 node --input-type=module <<'NODE'
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 const id = process.env.MSB_VERIFY_CONTAINER;
 const container = JSON.parse(execFileSync("docker", ["inspect", id], { encoding: "utf8" }))[0];
-assert.equal(container.Config.Labels["msb.task"], "phase10-learning-browser-disposable");
+assert.equal(container.Config.Labels["msb.task"], process.env.MSB_VERIFY_CONTAINER_TASK);
 assert.equal(container.Config.Image, "postgres:17-alpine");
 assert.equal(container.State.Running, true);
 assert.ok(Object.hasOwn(container.HostConfig.Tmpfs, "/var/lib/postgresql/data"));
@@ -171,10 +181,16 @@ export PHASE10_LEARNING_BROWSER_FIXTURE_FILE="$fixture"
 export PHASE10_BROWSER_FIXTURE_FILE="$fixture"
 export PHASE10_BROWSER_RESULTS_FILE="$reports/browser-results.json"
 export PHASE10_BROWSER_SOURCE_SHA="$source_sha"
+if [ "$suite" = attendance-corrections ]; then
+  export PHASE10_ATTENDANCE_BROWSER_LOCAL_ATTESTED=1
+  export PHASE10_ATTENDANCE_BROWSER_FIXTURE_FILE="$fixture"
+  export PHASE10_ATTENDANCE_BROWSER_RESULT_FILE="$reports/browser-results.json"
+fi
 export PHASE10_DISPOSABLE_IDENTITY_FILE="$reports/identity.json"
 export PLAYWRIGHT_MODULE="$playwright"
 export CHROME_EXECUTABLE="$chrome"
 export AXE_MODULE="$axe"
+export AXE_SCRIPT="$axe"
 node --input-type=module <<'NODE'
 import { writeFile } from "node:fs/promises";
 await writeFile(
@@ -259,6 +275,33 @@ assert.match(fee.schoolA, /^p9-account-a-/);
 assert.ok(fee.browserPupilId && fee.browserEnrollmentId && fee.password);
 console.log("PASS: synthetic parent/student report and fee actors staged privately");
 NODE
+elif [ "$suite" = attendance-corrections ]; then
+  printf '\n=== Stage synthetic attendance correction browser actors ===\n'
+  [ ! -e "$fixture" ] || {
+    echo 'STOP: unexpected pre-existing attendance fixture path'
+    exit 1
+  }
+  npx vitest run src/modules/attendance/corrections.integration.test.ts \
+    > "$reports/attendance-fixture.log" 2>&1 || {
+      echo "FAIL: synthetic attendance correction fixture (private log: $reports/attendance-fixture.log)"
+      exit 1
+    }
+  [ -s "$fixture" ] && [ "$(stat -c %a "$fixture")" = 600 ] || {
+    echo 'FAIL: private attendance correction fixture missing or has unsafe permissions'
+    exit 1
+  }
+  node --input-type=module - "$fixture" <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const fixture = JSON.parse(readFileSync(process.argv[2], "utf8"));
+assert.match(fixture.school, /^correction-school-a-/);
+assert.match(fixture.foreign, /^correction-school-b-/);
+assert.ok(fixture.registerA && fixture.registerB && fixture.browserRegister);
+assert.ok(fixture.browserCorrectionId);
+assert.ok(fixture.reviewerNotificationId && fixture.requesterNotificationId);
+assert.equal(fixture.browserRecipient, "browserform");
+console.log("PASS: synthetic correction and exact reviewer/requester identities staged privately");
+NODE
 else
   printf '\n=== Stage synthetic learning assignment and browser identity ===\n'
   [ ! -e "$fixture" ] || {
@@ -319,6 +362,12 @@ elif [ "$suite" = family ]; then
     PHASE10_MODULE_INAPP_ENABLED=true \
     PHASE10_REPORT_NOTIFICATIONS_ENABLED=true \
     PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED=true \
+    setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
+    > "$reports/app.log" 2>&1 &
+elif [ "$suite" = attendance-corrections ]; then
+  PHASE10_INAPP_ENABLED=true \
+    PHASE10_MODULE_INAPP_ENABLED=true \
+    PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED=true \
     setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
     > "$reports/app.log" 2>&1 &
 else
@@ -384,6 +433,25 @@ assert.equal(report.checks.length, 3);
 assert.ok(report.checks.every((check) => check.outcome === "PASS"));
 for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
 console.log(`PASS: authenticated family browser 3/3 at ${sha}`);
+NODE
+elif [ "$suite" = attendance-corrections ]; then
+  printf '\n=== Run authenticated attendance-correction browser acceptance ===\n'
+  node scripts/verify-phase10-attendance-browser.mjs \
+    > "$reports/attendance-browser.log" 2>&1 || {
+      echo "FAIL: authenticated attendance-correction browser acceptance (private log: $reports/attendance-browser.log)"
+      exit 1
+    }
+  node --input-type=module - "$reports/browser-results.json" "$source_sha" <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const [file, sha] = process.argv.slice(2);
+const report = JSON.parse(readFileSync(file, "utf8"));
+assert.equal(report.outcome, "PASS");
+assert.equal(report.sourceCommit, sha);
+assert.equal(report.checks.length, 5);
+assert.ok(report.checks.every((check) => check.outcome === "PASS"));
+for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
+console.log(`PASS: authenticated attendance-correction browser 5/5 at ${sha}`);
 NODE
 else
   printf '\n=== Run authenticated learning browser acceptance ===\n'

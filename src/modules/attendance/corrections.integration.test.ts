@@ -448,6 +448,7 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
       if (!cookies[browserRecipient])
         throw Error("Fresh synthetic browser teacher sign-in failed");
 
+      let browserPrimaryRegisterId = "";
       for (const [index, sectionId, reviewer] of [
         ["primary", primary, "head"],
         ["secondary", secondary, "principal"],
@@ -515,6 +516,7 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
           throw Error(
             `Fresh synthetic attendance approval status ${approved.status}`,
           );
+        if (index === "primary") browserPrimaryRegisterId = browserRegisterId;
       }
 
       // Only enable the already-reviewed academic adapter on the attested
@@ -543,6 +545,72 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
         )
       )
         throw Error("Old attendance notifications reappeared after revocation");
+
+      request("head", "GET", "/synthetic-inbox");
+      const reviewerBefore = (await readModuleInbox(schoolA)).items
+        .filter(
+          (item) =>
+            item.href === `/schools/${schoolA}/attendance-correction-reviews`,
+        )
+        .map((item) => item.id);
+      const browserEntry = await prisma.attendanceEntry.findFirstOrThrow({
+        where: { schoolId: schoolA, registerId: browserPrimaryRegisterId },
+      });
+      const browserCorrection = await correction(
+        browserRecipient,
+        {
+          entryId: browserEntry.id,
+          expectedMark: "PRESENT",
+          proposedMark: "ABSENT",
+          reason: "Synthetic browser attendance correction request",
+        },
+        schoolA,
+        browserPrimaryRegisterId,
+      );
+      if (browserCorrection.status !== 201)
+        throw Error(
+          `Fresh synthetic correction request status ${browserCorrection.status}`,
+        );
+      const browserCorrectionId = (await browserCorrection.json()).correction
+        .id;
+      await deliverAttendance();
+      request("head", "GET", "/synthetic-inbox");
+      const reviewerAfter = (await readModuleInbox(schoolA)).items.filter(
+        (item) =>
+          item.href === `/schools/${schoolA}/attendance-correction-reviews` &&
+          !reviewerBefore.includes(item.id),
+      );
+      if (reviewerAfter.length !== 1)
+        throw Error(
+          `Fresh synthetic correction reviewer delivery count ${reviewerAfter.length}`,
+        );
+
+      request(browserRecipient, "GET", "/synthetic-inbox");
+      const requesterBefore = (await readModuleInbox(schoolA)).items
+        .filter(
+          (item) => item.href === `/schools/${schoolA}/attendance-corrections`,
+        )
+        .map((item) => item.id);
+      const browserDecision = await decide(
+        "head",
+        browserCorrectionId,
+        "APPROVE",
+      );
+      if (browserDecision.status !== 200)
+        throw Error(
+          `Fresh synthetic correction decision status ${browserDecision.status}`,
+        );
+      await deliverAttendance();
+      request(browserRecipient, "GET", "/synthetic-inbox");
+      const requesterAfter = (await readModuleInbox(schoolA)).items.filter(
+        (item) =>
+          item.href === `/schools/${schoolA}/attendance-corrections` &&
+          !requesterBefore.includes(item.id),
+      );
+      if (requesterAfter.length !== 1)
+        throw Error(
+          `Fresh synthetic correction requester delivery count ${requesterAfter.length}`,
+        );
       vi.unstubAllEnvs();
 
       await writeFile(
@@ -554,6 +622,10 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
           foreign: schoolB,
           registerA,
           registerB,
+          browserRegister: browserPrimaryRegisterId,
+          browserCorrectionId,
+          reviewerNotificationId: reviewerAfter[0].id,
+          requesterNotificationId: requesterAfter[0].id,
           password: secret,
         }),
         { mode: 0o600, flag: "wx" },

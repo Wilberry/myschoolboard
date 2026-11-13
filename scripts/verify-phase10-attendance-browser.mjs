@@ -17,6 +17,12 @@ assert.match(f.school, /^correction-school-a-/);
 assert.match(f.foreign, /^correction-school-b-/);
 assert.ok(f.school !== f.foreign && f.registerA && f.registerB);
 assert.ok(
+  f.browserRegister &&
+    f.browserCorrectionId &&
+    f.reviewerNotificationId &&
+    f.requesterNotificationId,
+);
+assert.ok(
   typeof f.password === "string" &&
     f.password.startsWith("synthetic-correction-auth-password"),
 );
@@ -91,6 +97,8 @@ try {
   const oldForm = await actor("form");
   const support = await actor("support");
   const foreign = await actor("foreign");
+  const head = await actor("head");
+  const principal = await actor("principal");
   let item;
   await check(
     "P10-ATTENDANCE-BR-01 current exact Form Teacher delivery and metadata privacy",
@@ -148,6 +156,147 @@ try {
         ).status(),
         404,
       );
+    },
+  );
+  await check(
+    "P10-ATTENDANCE-BR-05 exact correction reviewer and requester notification delivery",
+    async () => {
+      const reviewer = await inbox(head);
+      assert.equal(reviewer.status, 200);
+      assert.match(reviewer.cache ?? "", /private.*no-store/);
+      const reviewItem = reviewer.body.items.find(
+        (x) => x.id === f.reviewerNotificationId,
+      );
+      assert.ok(reviewItem);
+      assert.equal(
+        reviewItem.href,
+        `/schools/${f.school}/attendance-correction-reviews`,
+      );
+      assert.equal(reviewItem.read, false);
+      const reviewPayload = JSON.stringify(reviewItem);
+      for (const privateValue of [
+        "BR-primary-",
+        "PRESENT",
+        "ABSENT",
+        "Synthetic browser attendance correction request",
+      ])
+        assert.ok(!reviewPayload.includes(privateValue));
+
+      const requester = await inbox(form);
+      assert.equal(requester.status, 200);
+      const requesterItem = requester.body.items.find(
+        (x) => x.id === f.requesterNotificationId,
+      );
+      assert.ok(requesterItem);
+      assert.equal(
+        requesterItem.href,
+        `/schools/${f.school}/attendance-corrections`,
+      );
+      assert.equal(requesterItem.read, false);
+      const requesterPayload = JSON.stringify(requesterItem);
+      for (const privateValue of [
+        "BR-primary-",
+        "PRESENT",
+        "ABSENT",
+        "Synthetic browser attendance correction request",
+      ])
+        assert.ok(!requesterPayload.includes(privateValue));
+
+      for (const nonReviewer of [support, principal]) {
+        const messages = await inbox(nonReviewer);
+        assert.equal(messages.status, 200);
+        assert.equal(
+          messages.body.items.some((x) => x.id === f.reviewerNotificationId),
+          false,
+        );
+      }
+      for (const nonRequester of [oldForm, support, head, principal]) {
+        const messages = await inbox(nonRequester);
+        assert.equal(messages.status, 200);
+        assert.equal(
+          messages.body.items.some((x) => x.id === f.requesterNotificationId),
+          false,
+        );
+      }
+      assert.equal(
+        (await inbox(foreign)).status,
+        404,
+        "Foreign-school account cannot consume correction notifications",
+      );
+
+      await head.page.goto(`${schoolRoot}/inbox`);
+      const reviewArticle = head.page.getByRole("article", {
+        name: `Notification ${f.reviewerNotificationId}`,
+        exact: true,
+      });
+      await reviewArticle.waitFor();
+      const read = head.page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          response.url().includes(f.reviewerNotificationId + "/state"),
+      );
+      const dialogReady = head.page.waitForEvent("dialog");
+      const click = reviewArticle
+        .getByRole("button", { name: "Mark read", exact: true })
+        .click();
+      const dialog = await dialogReady;
+      assert.equal(dialog.type(), "confirm");
+      await dialog.accept();
+      await click;
+      assert.equal((await read).status(), 201);
+      assert.equal(
+        (await inbox(head)).body.items.find(
+          (x) => x.id === f.reviewerNotificationId,
+        ).read,
+        true,
+      );
+      await reviewArticle
+        .getByRole("link", {
+          name: "Open current school workflow",
+          exact: true,
+        })
+        .click();
+      await head.page.waitForURL(`${schoolRoot}/attendance-correction-reviews`);
+      await head.page
+        .getByRole("heading", {
+          name: "Attendance correction reviews",
+          exact: true,
+        })
+        .waitFor();
+
+      await form.page.goto(`${schoolRoot}/inbox`);
+      await form.page
+        .getByRole("article", {
+          name: `Notification ${f.requesterNotificationId}`,
+          exact: true,
+        })
+        .getByRole("link", {
+          name: "Open current school workflow",
+          exact: true,
+        })
+        .click();
+      await form.page.waitForURL(`${schoolRoot}/attendance-corrections`);
+      await form.page
+        .getByRole("heading", {
+          name: "Request attendance correction",
+          exact: true,
+        })
+        .waitFor();
+      for (const authorized of [head, form]) {
+        await authorized.page.setViewportSize({ width: 375, height: 850 });
+        await authorized.page.addScriptTag({ content: axe });
+        const violations = await authorized.page.evaluate(async () =>
+          (
+            await window.axe.run(document, {
+              runOnly: {
+                type: "tag",
+                values: ["wcag2a", "wcag2aa", "wcag21aa"],
+              },
+            })
+          ).violations.map((violation) => violation.id),
+        );
+        assert.deepEqual(violations, []);
+      }
     },
   );
   await check(
