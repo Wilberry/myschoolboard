@@ -105,7 +105,11 @@ cleanup() {
       exit_code=1
     fi
   done
-  rm -rf -- "$reports"
+  if [ "$exit_code" -eq 0 ]; then
+    rm -rf -- "$reports"
+  else
+    echo "Private failure reports retained at $reports"
+  fi
   exit "$exit_code"
 }
 trap cleanup EXIT
