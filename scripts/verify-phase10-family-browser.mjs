@@ -252,6 +252,7 @@ try {
         .click();
       await guardian.page.waitForURL(
         `${base}/schools/${report.schoolA}/reports`,
+        { waitUntil: "domcontentloaded" },
       );
       const ack = guardian.page.waitForResponse(
         (r) =>
@@ -303,7 +304,10 @@ try {
         .waitFor();
       await guardian.page.goto(`${base}/schools/${report.schoolA}/reports`);
       await guardian.page.goBack();
-      await guardian.page.waitForURL(`${base}/schools/${report.schoolA}/inbox`);
+      await guardian.page.waitForURL(
+        `${base}/schools/${report.schoolA}/inbox`,
+        { waitUntil: "domcontentloaded" },
+      );
       for (const width of [375, 768, 1280]) {
         await guardian.page.setViewportSize({ width, height: 900 });
         await openInbox(guardian, report.schoolA);
@@ -448,7 +452,9 @@ try {
           exact: true,
         })
         .click();
-      await parent.page.waitForURL(`${base}/schools/${fee.schoolA}/my-fees`);
+      await parent.page.waitForURL(`${base}/schools/${fee.schoolA}/my-fees`, {
+        waitUntil: "domcontentloaded",
+      });
       await parent.page
         .getByRole("article", {
           name: `Receipt ${receipt.receiptNumber}`,
@@ -662,7 +668,9 @@ try {
         });
       await decisionLink.focus();
       await decisionLink.press("Enter");
-      await admin.page.waitForURL(`${base}/schools/${fee.schoolA}/finance`);
+      await admin.page.waitForURL(`${base}/schools/${fee.schoolA}/finance`, {
+        waitUntil: "domcontentloaded",
+      });
       await admin.page
         .getByRole("heading", { name: "Fees and payments", exact: true })
         .waitFor();
@@ -679,22 +687,30 @@ try {
       await openInbox(admin, fee.schoolA);
       await admin.page.goto(`${base}/schools/${fee.schoolA}/finance`);
       await admin.page.goBack();
-      await admin.page.waitForURL(`${base}/schools/${fee.schoolA}/inbox`);
+      await admin.page.waitForURL(`${base}/schools/${fee.schoolA}/inbox`, {
+        waitUntil: "domcontentloaded",
+      });
       assert.ok(
         !(await admin.page.locator("body").innerText()).includes(reference),
       );
       await admin.page.goForward();
-      await admin.page.waitForURL(`${base}/schools/${fee.schoolA}/finance`);
+      await admin.page.waitForURL(`${base}/schools/${fee.schoolA}/finance`, {
+        waitUntil: "domcontentloaded",
+      });
       await admin.page
         .getByRole("button", { name: "Sign out", exact: true })
         .click();
-      await admin.page.waitForURL(`${base}/`);
+      await admin.page.waitForURL(`${base}/`, {
+        waitUntil: "domcontentloaded",
+      });
       assert.equal(
         (await api(admin, fee.schoolA, "/module-notifications")).status(),
         401,
       );
       await admin.page.goto(`${base}/schools/${fee.schoolA}/finance`);
-      await admin.page.waitForURL(`${base}/`);
+      await admin.page.waitForURL(`${base}/`, {
+        waitUntil: "domcontentloaded",
+      });
       assert.equal(
         await admin.page
           .getByRole("heading", { name: "Fees and payments", exact: true })
