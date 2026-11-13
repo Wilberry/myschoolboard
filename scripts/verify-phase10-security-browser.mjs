@@ -244,7 +244,7 @@ try {
   );
   if (process.env.PHASE10_SECURITY_INBOX_ACCEPTANCE === "1") {
     await check(
-      "P10-SECURITY-BR-05 account/platform delivery, actual read/unread, deep links and authenticated CLI",
+      "P10-SECURITY-BR-05 account/platform and credential-change delivery, read/unread, deep links and authenticated CLI",
       async () => {
         const current = await (await api(owner)).json();
         const source = current.evidence.find(
@@ -268,8 +268,48 @@ try {
         const own = await ownResponse.json();
         assert.equal(own.items.length, 1);
         assert.equal(own.items[0].href, "/account/security");
-        assert.ok(!JSON.stringify(own).includes(f.emails.owner));
-        assert.ok(!JSON.stringify(own).includes(f.users.owner));
+        const previousIds = new Set(own.items.map((item) => item.id));
+        const changedPassword = `Synthetic-security-updated-${randomUUID()}`;
+        const changed = await owner.context.request.post(
+          base + "/api/auth/change-password",
+          {
+            headers: { origin: base },
+            data: {
+              currentPassword: f.password,
+              newPassword: changedPassword,
+            },
+          },
+        );
+        assert.equal(changed.status(), 200);
+        const updatedEvidence = await (await api(owner)).json();
+        const credentialChange = updatedEvidence.evidence.find(
+          (e) => e.kind === "CREDENTIAL_CHANGED",
+        );
+        assert.ok(credentialChange);
+        assert.equal(credentialChange.method, "DATABASE_CREDENTIAL");
+        assert.ok(!JSON.stringify(updatedEvidence).includes(changedPassword));
+        const credentialDelivery = await dispatch(credentialChange.id);
+        assert.equal(credentialDelivery.status(), 200);
+        assert.equal((await credentialDelivery.json()).delivered, 1);
+        const credentialReplay = await dispatch(credentialChange.id);
+        assert.equal(credentialReplay.status(), 200);
+        assert.equal((await credentialReplay.json()).processed, false);
+        const updatedInbox = await (
+          await api(owner, "/api/account/security-notifications")
+        ).json();
+        assert.equal(updatedInbox.items.length, 2);
+        const [credentialNotification] = updatedInbox.items.filter(
+          (item) => !previousIds.has(item.id),
+        );
+        assert.ok(credentialNotification);
+        assert.equal(credentialNotification.href, "/account/security");
+        assert.equal(
+          updatedInbox.items.filter((item) => !previousIds.has(item.id)).length,
+          1,
+        );
+        assert.ok(!JSON.stringify(updatedInbox).includes(changedPassword));
+        assert.ok(!JSON.stringify(updatedInbox).includes(f.emails.owner));
+        assert.ok(!JSON.stringify(updatedInbox).includes(f.users.owner));
         await opened(owner);
         const region = owner.page.getByRole("region", {
           name: "Account security notifications",
@@ -279,7 +319,7 @@ try {
           .getByText("Current security notifications loaded.", { exact: true })
           .waitFor();
         const article = region.getByRole("article", {
-          name: `Security notification ${own.items[0].id}`,
+          name: `Security notification ${credentialNotification.id}`,
           exact: true,
         });
         for (const [label, read] of [
@@ -289,7 +329,7 @@ try {
           const response = owner.page.waitForResponse(
             (r) =>
               r.request().method() === "POST" &&
-              r.url().endsWith(own.items[0].id + "/state"),
+              r.url().endsWith(credentialNotification.id + "/state"),
           );
           await article
             .getByRole("button", { name: label, exact: true })
@@ -300,7 +340,7 @@ try {
               await (
                 await api(owner, "/api/account/security-notifications")
               ).json()
-            ).items.find((i) => i.id === own.items[0].id).read,
+            ).items.find((i) => i.id === credentialNotification.id).read,
             read,
           );
         }
