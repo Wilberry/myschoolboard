@@ -1,5 +1,23 @@
 # Requirements Traceability Matrix
 
+## P10-07 authenticated lesson-notification browser slice — 13 November 2026
+
+At source commit `1c31189da76fead5261dfaa394e9d7f16a841588`, the guarded
+academic runner passed **3/3** authenticated Chromium workflows after fresh
+nonce-attested PostgreSQL 17 tmpfs bootstrap and verification of all 89 exact
+migration checksums. The runner generated Prisma Client, staged the synthetic
+assignment and verified student identity, built the production app with
+academic notifications enabled only for the loopback test app, and exited 0
+after removing its owned database, fixture, asset directory, browser profile
+and application process. Ports 5434 and 3001 were free.
+
+The browser slice confirms exact teacher submission, independent section
+reviewer authorization (including teacher self-review denial), current pupil
+release delivery, parent/foreign-school denial, inbox read/deep link, and
+withdrawal suppression without duplicate redelivery. It does not cover
+attendance correction notifications, other academic events, or full P10-07 /
+P10-08 acceptance.
+
 ## P10-07 authenticated account-security browser slice — 12 November 2026
 
 At source commit `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`, the fresh
@@ -852,7 +870,7 @@ The matrix below links requirements to the canonical domains and expected roadma
 | LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: learning browser 8/8 at `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; current catalog/asset browser 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e` with 89 exact migration checksums and cleanup; broader source and cumulative P10-08 acceptance outstanding |
 | SEC-REQ-001 | Security | All roles | Security and session controls | UserSession, AuditEvent | Auth and security | T-SEC-001 | Phase 1 | Specified |
 | DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: lifecycle DB 12/12 at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` with 89 exact checksums; browser 7/7 at `839744e55df1c381de9821e7302eb16ab5cd8ed1`; 30/90-day boundaries, holds, idempotency, rollback and `PURGE_BLOCKED` verified. Operations contract documented but production scheduling/monitoring/runbook, generic sources and whole-phase acceptance remain unverified; D-063/D-064 apply |
-| AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: source/recipient matrix records explicit adapters and D-064 pending types; class 6/6 and library 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; account-security/real credential-change browser 5/5 at `f4b9e5d0af2cff842f09cbc623edf9f4a800a449` and auth/security integration 9/9 at `39e07c670f6f03c081cdc7efe5e8716c452edbec`; permission-audit recipient delivery remains pending under D-064, with other source/browser coverage and cumulative P10-08 outstanding |
+| AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: source/recipient matrix records explicit adapters and D-064 pending types; class 6/6 and library 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; account-security/real credential-change browser 5/5 at `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`, lesson-notification browser 3/3 at `1c31189da76fead5261dfaa394e9d7f16a841588`, and auth/security integration 9/9 at `39e07c670f6f03c081cdc7efe5e8716c452edbec`; permission-audit recipients remain pending under D-064, with other source/browser coverage and cumulative P10-08 outstanding |
 | SUB-REQ-001 | Subscription management | Platform Super Admin | Plans and entitlements | Subscription, Plan | Platform admin | T-SUB-001 | Phase 3 | Specified |
 | OPS-REQ-001 | Engineering operations | Engineering team | CI, migrations, monitoring | BuildConfig, Migration | DevOps and repos | T-OPS-001 | Phase 1 | Specified |
 

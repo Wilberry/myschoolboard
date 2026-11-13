@@ -1,6 +1,6 @@
 # Project Status
 
-## Latest acceptance update — 12 November 2026
+## Latest acceptance update — 13 November 2026
 
 At integration source `e599b2d512dbd805e01ae6df73d6348bffa7360e`, the fresh
 nonce-attested class/library browser runner passed **13/13** authenticated
@@ -15,6 +15,19 @@ and 3001 free, and the integration worktree was clean. This evidence covers
 the current class and catalog browser slices only, not full P10-07/P10-08.
 See the [source-event/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
 and [retention operations contract](../quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md).
+
+At academic-browser source `1c31189da76fead5261dfaa394e9d7f16a841588`, the
+guarded lesson-notification workflow passed **3/3** on a fresh nonce-attested
+PostgreSQL 17 tmpfs database with **89/89 exact migration checksums**,
+synthetic teacher/reviewer/student/parent/foreign accounts, and a production
+build. The workflows confirmed exact teacher submission, independent reviewer
+authorization, current pupil notification and release, parent/foreign-school
+denial, inbox read/deep link, and withdrawal suppression without duplicate
+redelivery. The runner exited 0, removed its owned database, browser profile,
+fixture and asset storage, and left ports 5434 and 3001 free. This does not
+cover attendance corrections or full P10-07/P10-08; Phase 10 and Phase 11
+remain PARTIAL. See the
+[cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 
 At security-browser source `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`, the
 guarded authenticated account-security workflow passed **5/5** on a fresh
