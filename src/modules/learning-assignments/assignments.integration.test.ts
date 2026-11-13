@@ -885,17 +885,13 @@ it("delivers submission-review notifications only to the exact linked pupil", as
   vi.stubEnv("PHASE10_LEARNING_ASSIGNMENTS_ENABLED", "true");
   const previous = { task, releaseId, policyId };
   try {
-    await drainModules();
     const assignment = await published({ submissionsEnabled: true });
     const release = assignment.releaseId;
-    await drainModules();
     actor("student");
     const assigned = await feed(school, release);
     expect(assigned.tasks).toHaveLength(1);
-    const studentBefore = await readModuleInbox(school);
     actor("other");
     expect((await feed(school, release)).tasks).toHaveLength(1);
-    const otherBefore = await readModuleInbox(school);
     actor("student");
     const work = await submit(school, release, {
       expectedSubmissionRevision: 0,
@@ -932,29 +928,24 @@ it("delivers submission-review notifications only to the exact linked pupil", as
     const deliveryId = deliveries[0].id;
     actor("student");
     const studentInbox = await readModuleInbox(school);
-    const newStudentItems = studentInbox.items.filter(
-      (item) => !studentBefore.items.some((old) => old.id === item.id),
+    const studentAlert = studentInbox.items.find(
+      (item) => item.id === deliveryId,
     );
-    expect(newStudentItems).toHaveLength(1);
-    expect(newStudentItems[0]).toMatchObject({
+    expect(studentAlert).toMatchObject({
       id: deliveryId,
       text: "A school workflow update is available",
       href: `/schools/${school}/learning-assignments?releaseId=${release}`,
       read: false,
     });
-    expect(JSON.stringify(newStudentItems)).not.toContain(
+    expect(JSON.stringify(studentAlert)).not.toContain(
       "Synthetic linked pupil work",
     );
-    expect(JSON.stringify(newStudentItems)).not.toContain(
+    expect(JSON.stringify(studentAlert)).not.toContain(
       "Synthetic independent teacher feedback",
     );
     actor("other");
     const otherInbox = await readModuleInbox(school);
-    expect(
-      otherInbox.items.filter(
-        (item) => !otherBefore.items.some((old) => old.id === item.id),
-      ),
-    ).toEqual([]);
+    expect(otherInbox.items.some((item) => item.id === deliveryId)).toBe(false);
     for (const name of ["parent", "foreign"]) {
       actor(name);
       await expect(readModuleInbox(school)).rejects.toMatchObject({

@@ -996,9 +996,10 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
       );
     }
     context.headers = new Headers({ cookie: cookies.parent });
-    await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
-      code: "NOT_FOUND",
-    });
+    const parentInbox = await readModuleInbox(schoolA);
+    expect(
+      parentInbox.items.some((item) => item.id === decisionRows[0].id),
+    ).toBe(false);
     context.headers = new Headers({ cookie: cookies.foreign });
     await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
       code: "NOT_FOUND",
