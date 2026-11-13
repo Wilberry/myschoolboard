@@ -909,6 +909,7 @@ try {
           exact: true,
         })
         .waitFor();
+      await assetStudent.page.waitForLoadState("networkidle");
       assert.ok(
         (await assetStudent.page.locator("body").innerText()).includes(
           "Synthetic instructions; no automatic grade",
