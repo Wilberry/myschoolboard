@@ -1,5 +1,33 @@
 # Phase 10–11 acceptance gap reconciliation — 13 November 2026
 
+## Latest verified current source
+
+At source `64eb68ea662b4f096328f3205b2db65000b68e25`, the authenticated
+learning browser passed **9/9**, including LearningSubmissionReview delivery,
+approved-asset rights intersection and terminal enrollment revocation; the
+focused fixture/source integration selection passed **2/2**. The guarded
+runner applied a fresh nonce-attested PostgreSQL 17 database with all
+**89/89 exact checksums**, passed the production build, exited 0, and cleaned
+the application, database, fixture and Chrome profile.
+
+The separate PaymentVerificationDecision scenario passed in the guarded
+family browser **4/4** at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, with its
+finance source integration **1/1**. The final source has no intervening
+financial/notification runtime, schema or migration changes.
+
+Current-source sequential local gates at `64eb68e` passed: **207/207** Node
+guards, **529 passed and 1 skipped** Vitest tests (**58 passed, 1 skipped
+files**), 89/89 migration checksums, Prettier, ESLint, TypeScript, production
+build and strict dependency audit (**0 vulnerabilities**). The nonce-attested
+mountless database was removed and port 5434 released. `npm ci` and
+`verify:local` were not invoked because manifests were unchanged; these are
+individual local gate results, not an official wrapper invocation.
+
+Phase 10 and Phase 11 remain **not merge-ready**. Remaining blockers include
+the unverified persisted-BFCache case under private `no-store`, remaining
+per-source P10-07/P10-08 reconciliation, D-064 audiences that must remain
+pending, and Phase 11 production retention operations/scheduling evidence.
+
 ## Verified integrated baseline
 
 - Branch: `integration/phase10-11-d064`.
@@ -12,14 +40,19 @@
   [cumulative verification](./PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 - At the same source, Node regression guards passed 207/207; Prettier, ESLint,
   TypeScript and `npm audit --audit-level=high` passed (0 vulnerabilities).
-  The full 527-test Vitest suite and official `verify:phase9:local` wrapper
-  remain unrun at this HEAD; the prior full gate at `e599b2d` is historical.
+  At that teacher-assignment checkpoint, the full Vitest suite and official
+  `verify:phase9:local` wrapper had not been run. The current-source 529-pass,
+  1-skip Vitest run and other sequential local gates subsequently passed at
+  `64eb68ea662b4f096328f3205b2db65000b68e25`; the wrapper remains unrun.
 - Cumulative evidence: `PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md`.
 - At source `001657098ff086f5fc9406f6f8c296804668889f`, the fresh guarded
   family/report/finance browser run passed 3/3 with a 5/5 report fixture chain,
   1/1 finance fixture test, 89 exact migration checksums, production build and
-  successful container/application/browser cleanup. This closes the current
-  authenticated family workflow slice, not all P10-07/P10-08 source coverage.
+  successful container/application/browser cleanup. This is the earlier
+  report/finance workflow evidence; the later family browser passed 4/4 at
+  `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, including the
+  PaymentVerificationDecision scenario. Neither run closes all P10-07/P10-08
+  source coverage.
 - At source `a831f455946d53dd7382e283f60fe614b392d538`, the guarded attendance
   correction browser passed 5/5 with the source integration file 13/13, 89
   exact migration checksums, production build and successful cleanup. It
@@ -27,11 +60,13 @@
   delivery, including read/deep links and role/tenant isolation.
 - 89 fresh migrations and exact checksums passed.
 - At code source `e599b2d512dbd805e01ae6df73d6348bffa7360e`, the full
-  CI-equivalent local gate has since passed on a fresh nonce-attested
+  sequential local gate passed on a fresh nonce-attested
   PostgreSQL 17 tmpfs database: 89 exact checksums, 207/207 Node guards,
   527/527 Vitest tests in 58/58 files, formatting, ESLint, TypeScript,
-  production build and strict dependency audit (0 vulnerabilities). See the
-  current-run detail in the [cumulative verification](./PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+  production build and strict dependency audit (0 vulnerabilities). This was
+  an earlier source checkpoint; the later 64eb current-source gate passed 529
+  tests with 1 skipped and is recorded at the top of this document. See the
+  [cumulative verification](./PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
 - The fresh current notice run separately passed its production build and
   15-test notice integration suite; exact scope is recorded below.
 - Historical source-specific authenticated browser evidence: Phase 10 notices
@@ -112,16 +147,16 @@ rather than one cumulative acceptance run.
 | COM-REQ-001 / P10-01–02 | Fresh notice/inbox browser 12/12 at `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; 15/15 notice integration tests; 89 exact migrations; axe; withdrawal/history-return denial               | Genuine persisted BFCache remains unexercised under private `no-store`; final traceability reconciliation                                                                                                                                            | Partial           |
 | COM-REQ-001 / P10-03    | Historical 6-case class browser run                                                                                                                                                      | Integrated source/provenance reconciliation                                                                                                                                                                                                          | Partial           |
 | LIB-REQ-001 / P10-04–05 | Historical 7-case library browser run                                                                                                                                                    | Current asset/rights revocation and integrated coverage                                                                                                                                                                                              | Partial           |
-| LIB-REQ-001 / P10-06    | Clean authenticated learning browser 8/8 at `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`, including positive pre-withdrawal reads, audited enrollment revocation and approved asset rights | Broader source coverage and full P10-08 cumulative acceptance                                                                                                                                                                                        | Partial           |
-| AUD-REQ-001 / P10-07    | Existing academic, family/report/finance (3/3 at `001657098ff086f5fc9406f6f8c296804668889f`), audit and security evidence; attendance corrections 5/5 at `a831f455946d53dd7382e283f60fe614b392d538`; teacher-assignment 6/6 at `29f9b8dd9fda46b549b6e03dac8ac935961927b4`; result-sheet 6/6 | Permission-audit audiences remain pending under D-064; other uncovered source browsers and complete source/cumulative P10-08 evidence                                                      | Partial           |
-| P10-08                  | Fresh database, exact migration checksums, focused source integration/browser checks, current-source Node guards, formatting, lint, TypeScript, build and dependency audit               | Full 527-test Vitest suite and official `verify:phase9:local` wrapper at this source; `LearningSubmissionReview` and post-decision `PaymentVerificationDecision` browser workflows; final traceability and privacy acceptance; persisted BFCache remains unverified | Partial           |
+| LIB-REQ-001 / P10-06    | Current authenticated learning browser 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`, including positive enrollment/account-link baseline, authorized enrollment revocation, approved-asset rights and LearningSubmissionReview delivery | Broader source coverage and full P10-08 cumulative acceptance                                                                                                                                                                                        | Partial           |
+| AUD-REQ-001 / P10-07    | Academic, family/report browser 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`, PaymentVerificationDecision family browser 4/4 at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, audit/security, attendance correction 5/5 at `a831f455946d53dd7382e283f60fe614b392d538`, teacher assignment 6/6 at `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, result sheet 6/6, LearningSubmissionReview 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25` | Permission-audit audiences remain pending under D-064; uncovered source browsers and complete source/cumulative P10-08 evidence                                                                                                                     | Partial           |
+| P10-08                  | Fresh database, exact migration checksums, focused source integration/browser checks, current-source Node guards, formatting, lint, TypeScript, build and dependency audit               | Current-source gates passed at `64eb68e` (207 guards, 529 passed/1 skipped Vitest, static/type/build/audit); LearningSubmissionReview 9/9 at `64eb68e` and PaymentVerificationDecision family browser 4/4 at `86b7acc`; remaining source/requirements reconciliation and persisted BFCache under `no-store` remain open | Partial |
 | DEL-REQ-001             | Lifecycle integration 12/12 at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`, 89 exact checksums; authenticated browser 7/7 at `839744e55df1c381de9821e7302eb16ab5cd8ed1`                   | Supported source is never-submitted lesson drafts; local authenticated operator batch exists, but production scheduler, backlog/failure monitoring and deployment runbook are unverified; no generic additional-source adapter; preserve D-063/D-064 | Partial           |
 | D-063                   | Protected history and PURGE_BLOCKED controls                                                                                                                                             | No physical purge without separate authorization                                                                                                                                                                                                     | Enforced boundary |
 | D-064                   | Source capture without invented recipients                                                                                                                                               | Explicit source-specific recipient, revocation, inactive-school and retention contracts                                                                                                                                                              | Policy-blocked    |
 
 ## Priority engineering work
 
-1. Implement authenticated browser coverage for the matrix's remaining `LearningSubmissionReview` delivery and post-decision `PaymentVerificationDecision` notification action; keep D-064 permission-audit audiences pending. Then run the required current-source full Vitest/official local verification gates and reconcile cumulative P10-08/privacy acceptance. Do not rerun already-current unchanged browser suites. The assignment browser passed 6/6 at `29f9b8dd9fda46b549b6e03dac8ac935961927b4`. Chromium excluded the private `no-store` page from BFCache, so persisted restoration remains unexercised without weakening privacy. Learning browser acceptance passes 8/8 at `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; family workflow passes 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`; attendance corrections pass 5/5 at `a831f455946d53dd7382e283f60fe614b392d538`.
+1. Reconcile remaining supported Phase 10 source/browser requirements and P10-08 privacy/traceability using the [source-recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md). LearningSubmissionReview passed 9/9 and current-source local gates passed at `64eb68e`; PaymentVerificationDecision passed 4/4 at `86b7acc`. Keep permission-audit audiences pending under D-064. Chromium excluded the private `no-store` page from BFCache, so persisted restoration remains unexercised without weakening privacy.
 2. Keep Phase 11 expiry processing on the documented, tested source scope; verify production scheduler cadence, crash/restart operations, backlog/failure monitoring and runbook, and any additional source adapters before claiming full DEL-REQ-001.
 3. Keep unsupported D-064 recipients and delivery adapters disabled; never physically purge D-063 protected history.
 

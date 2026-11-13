@@ -18,11 +18,12 @@
 - [x] Authenticated result-sheet notification browser acceptance passed 6/6
       on Chrome 148.0.7778.96 using a fresh nonce-attested 89-migration database,
       exact checksums and a production build; see the cumulative checkpoint.
-- [x] Clean authenticated learning browser passed 8/8 at
+- [x] Historical authenticated learning browser passed 8/8 at
       `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; verified asset-rights
       intersection and same-session enrollment revocation after a positive
       pre-withdrawal baseline, with exact 89 migration checksums and clean
-      runner/resource teardown.
+      runner/resource teardown. The later 9/9 run at `64eb68e` is the current
+      LearningSubmissionReview and enrollment/asset-rights acceptance record.
 - [x] Integrated Phase 11 source at
       `839744e55df1c381de9821e7302eb16ab5cd8ed1` passed 89 migration checksums,
       lifecycle integration 12/12, production build and authenticated browser
@@ -31,8 +32,9 @@
       `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` passed 12/12 on a fresh
       nonce-attested 89-migration database; no Phase 11 runtime code changed.
 - [x] Resolved the earlier learning-browser teardown failure and transient
-      port-3001 block with the clean current learning run above; unrelated
-      port 3002 process was not modified.
+      port-3001 block with the clean 9/9 learning run at
+      `64eb68ea662b4f096328f3205b2db65000b68e25`; unrelated port 3002 process
+      was not modified.
 - [x] Fresh Phase 10 notice browser passed 12/12 on Chrome/axe; its supporting
       integration file passed 15/15, all 89 migration checksums and production
       build passed. Chromium did not persist the private `no-store` page, so the
@@ -47,24 +49,38 @@
       integration and fixture staging tests passed 1/1 each, all 89 fresh
       migration checksums and the production build passed, and the complete
       runner exited 0 after cleanup.
+- [x] LearningSubmissionReview and enrollment/asset-rights browser acceptance
+      passed 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`; selected
+      learning fixture/source integration tests passed 2/2, all 89 fresh
+      migration checksums and the production build passed, and the complete
+      runner exited 0 after database, app, fixture and Chrome-profile cleanup.
+- [x] PaymentVerificationDecision family browser passed 4/4 at
+      `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, including exact active
+      submitter delivery and financial-content privacy; its source integration
+      test passed 1/1. No live settlement/provider was used.
 - [x] At `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, Node regression guards
       passed 207/207; formatting, ESLint, TypeScript and dependency audit
       passed, with 0 high-severity dependency vulnerabilities.
 - [x] Document the Phase 10 source-event recipient matrix and Phase 11
       retention deployment/operations contract; D-064 audiences and production
       scheduler/monitoring approval remain explicitly open.
-- [x] Current-source CI-equivalent local gates passed at
+- [x] Earlier current-source local gates passed at
       `e599b2d512dbd805e01ae6df73d6348bffa7360e`: 207/207 Node guards,
       527/527 Vitest tests in 58/58 files, fresh PostgreSQL 17 with 89 exact
       migration checksums, formatting, ESLint, TypeScript, production build
       and strict dependency audit (0 vulnerabilities).
-- [ ] Remaining Phase 10 source-specific browser coverage and full P10-07/08
-      cumulative acceptance; teacher-assignment coverage is now verified at
-      the source above. `LearningSubmissionReview` delivery and post-decision
-      `PaymentVerificationDecision` browser workflows remain outstanding;
-      permission-audit audiences stay pending under D-064. The full 527-test
-      Vitest suite and official `verify:phase9:local` wrapper remain required
-      at current source. Whole-phase acceptance remains open.
+- [x] Current-source local cumulative gates passed at
+      `64eb68ea662b4f096328f3205b2db65000b68e25`: 207/207 Node guards,
+      529 passed/1 skipped Vitest across 58 passed/1 skipped files, fresh
+      nonce-attested PostgreSQL 17 with 89 exact checksums, Prettier, ESLint,
+      TypeScript, production build and audit with 0 vulnerabilities. Commands
+      ran sequentially; `npm ci` and the `verify:local` wrapper were not run
+      because dependencies were already present and manifests were unchanged.
+- [ ] Remaining supported-source browser/requirements reconciliation for
+      P10-07/P10-08; LearningSubmissionReview is verified at 9/9 and
+      PaymentVerificationDecision at 4/4 above. Keep permission-audit audiences
+      pending under D-064. Persisted BFCache restoration remains unverified
+      under private `no-store`; whole-phase acceptance remains open.
 - [ ] Approve and implement production retention scheduler cadence,
       restart/retry operations and backlog/failure monitoring before treating
       DEL-REQ-001 as fully accepted. A deployment contract is documented in

@@ -79,13 +79,18 @@ The Project Owner's [Standing Development Mandate](../project/STANDING_DEVELOPME
 - Objective: notices, announcements, portals, library, and notifications.
 - Requirements covered: COM-REQ-001, LIB-REQ-001, AUD-REQ-001
 - Dependencies: Phase 4, Phase 8
-- Status: partial development implementation with notice/class, catalog/private assets, learning assignments and initial source adapters; remaining P10-07 and cumulative P10-08 gates are open. See [source-adapter checkpoint](../quality/PHASE10_SOURCE_ADAPTER_CHECKPOINT_20261108.md).
+- Status: **partial**. Current-source local cumulative gates passed at `64eb68ea662b4f096328f3205b2db65000b68e25` (207/207 Node guards, 529 passed/1 skipped Vitest, exact migrations, format/lint/type/build and zero-vulnerability audit); authenticated LearningSubmissionReview browser passed 9/9 at that source, and PaymentVerificationDecision browser passed 4/4 at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`. Remaining supported-source browser/requirements reconciliation, D-064 pending audiences, BFCache limitation and P10-08 whole-phase acceptance remain open. See [source-adapter checkpoint](../quality/PHASE10_SOURCE_ADAPTER_CHECKPOINT_20261108.md) and [source/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
 
 ## Phase 11 — Trash, recovery, and lifecycle management
 
 - Objective: school and platform trash retention and recovery.
 - Requirements covered: DEL-REQ-001
 - Dependencies: Phase 2, Phase 10
+- Status: **partial**. Existing lifecycle database/browser evidence and the
+  retention operations contract do not establish production scheduler
+  deployment, backlog/failure monitoring or restart/retry operations.
+  Preserve D-063 non-purgeable academic/audit history and D-064 pending
+  notification audiences; DEL-REQ-001 remains open at whole-phase level.
 
 ## Phase 12 — Quality, security, and production readiness
 

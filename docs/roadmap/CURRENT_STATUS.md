@@ -21,16 +21,16 @@ assignment revocation disables the teacher's membership or deletes immutable
 history. No membership/ScopeGrant, operational lifecycle or Phase 11 trash
 recipient was enabled. At the same source, Node guards passed **207/207**,
 Prettier, ESLint and TypeScript passed, and `npm audit --audit-level=high`
-reported **0 vulnerabilities**. The full 527-test Vitest suite and official
-`npm run verify:phase9:local` wrapper were not rerun; focused integration and
-fixture tests, fresh migration checksums, Prisma generation and production
-build passed in the browser runner. The prior full local gates at
-`e599b2d512dbd805e01ae6df73d6348bffa7360e` remain historical, not current-HEAD
-full-suite evidence. The source matrix's next browser gaps are
+reported **0 vulnerabilities**. At that checkpoint, the full Vitest suite and
+official `npm run verify:phase9:local` wrapper had not been rerun. The full
+current-source local gates subsequently passed at
+`64eb68ea662b4f096328f3205b2db65000b68e25`; the official wrapper remains
+unrun. At this teacher-assignment checkpoint, the next browser gaps were
 `LearningSubmissionReview` delivery and the post-decision
-`PaymentVerificationDecision` action. Permission-audit audiences remain
-pending under D-064, and persisted BFCache remains unverified under private
-`no-store`. Phase 10 and Phase 11 remain **PARTIAL**. See the
+`PaymentVerificationDecision` action; both were subsequently verified.
+Permission-audit audiences remain pending under D-064, and persisted BFCache
+remains unverified under private `no-store`. Phase 10 and Phase 11 remain
+**PARTIAL**. See the
 [cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md),
 [source/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md),
 and [acceptance gaps](../quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md).
@@ -49,10 +49,14 @@ receipt access, unrelated/student denial, deep link and withdrawal. The runner
 exited 0 after owned DB, app, fixture and Chrome-profile cleanup; ports 5434
 and 3001 were free. A first fixture attempt failed before browser startup due
 to missing in-file report source prerequisites; the runner was corrected to
-execute the ordered prerequisite chain. This is focused family workflow
-evidence only: no dedicated browser guardian-revocation mutation, sign-out,
-notification-body privacy or persisted-BFCache claim. Phase 10 and Phase 11
-remain PARTIAL. See the [cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md)
+execute the ordered prerequisite chain. This earlier 3/3 run did not itself
+cover a dedicated browser guardian-revocation mutation, sign-out,
+notification-body privacy or persisted-BFCache restoration. The later family
+browser passed 4/4 at
+`86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, including exact active-submitter
+PaymentVerificationDecision delivery, generic financial content, replay,
+read/deep-link privacy, revocation and sign-out. Phase 10 and Phase 11 remain
+PARTIAL. See the [cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md)
 and [source/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
 
 At source `a831f455946d53dd7382e283f60fe614b392d538`, the guarded
@@ -766,3 +770,75 @@ A forward-only migration 48 and parser-safe reviewer-scope alias are authored
 for local verification. Passing source checks alone is not acceptance; focused
 Vitest, cumulative integration, fresh bootstrap and authenticated privacy
 checks are still required. No recipient result release is authorized.
+
+## Phase 10–11 notification acceptance checkpoint — 13 November 2026
+
+- **Phase and milestone:** Phase 10 P10-07 source-specific notification
+  acceptance and P10-08 current-source cumulative local verification; Phase 11
+  DEL-REQ-001 status reconciliation.
+- **Requirement IDs addressed:** AUD-REQ-001; learning/access evidence for
+  LIB-REQ-001; enrollment-lifecycle subset evidence for ADM-REQ-001 and
+  ATT-REQ-001; payment-decision notification evidence for FEE-REQ-001; current
+  status reconciliation for DEL-REQ-001. None is newly marked complete.
+- **Files and modules changed:** `scripts/verify-phase10-learning-browser.mjs`
+  now waits for the authenticated pupil page's pending requests to settle
+  before the owner ends that enrollment. The existing
+  `assignments.integration.test.ts` review-notification test drains earlier
+  queue work before its target event, uses bounded sequential processing, and
+  has an appropriate longer timeout; notification/privacy assertions were not
+  weakened. Evidence, traceability and roadmap files are listed below.
+- **Database migrations:** None.
+- **Authorization implications:** No runtime authorization or recipient
+  contract changed. Browser evidence exercises the existing authorized
+  enrollment-withdrawal route. Learning review remains restricted to the exact
+  linked student with current enrollment; payment decisions remain restricted
+  to the exact active submitter. No D-064 audience was enabled.
+- **Tests added or updated:** Updated learning review integration-test queue
+  isolation and the enrollment-revocation browser precondition. Focused
+  learning fixture/source tests passed 2/2; authenticated learning browser
+  passed 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`. The independent
+  PaymentVerificationDecision browser passed 4/4 at
+  `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, with its source integration
+  test 1/1.
+- **Tests executed and actual results:** On a fresh nonce-attested,
+  mountless-tmpfs PostgreSQL 17 database bound to loopback, all 89/89 migration
+  checksums passed; Node regression guards passed 207/207; Vitest passed
+  529 tests with 1 skipped (530 total; 58 files passed, 1 skipped). Prettier,
+  ESLint, TypeScript, production build and `npm audit --audit-level=high`
+  passed, with 0 vulnerabilities. Runner/database/application/profile cleanup
+  passed and port 5434 was released.
+- **Build, lint and type-check:** Production build, ESLint, TypeScript and
+  formatting all passed at the current code source.
+- **Security and tenant isolation:** Tests use synthetic accounts and
+  disposable local data. Exact-source recipient predicates, current
+  enrollment/account-link checks, suppression, generic notification content,
+  private no-store behavior and tenant exclusions remain enforced. No external
+  notification/payment provider, shared/production data, GitHub Actions,
+  deployment or merge was used. D-063 protected history remains
+  non-purgeable.
+- **Known limitations:** Browser evidence does not establish genuine persisted
+  BFCache restoration because the private no-store response remains protected.
+  Membership/ScopeGrant, operational lifecycle and Phase 11 trash notification
+  audiences remain pending under D-064. Phase 11 production retention
+  scheduling/monitoring/restart operations remain unverified. `npm ci` and the
+  `verify:local` wrapper were not run because manifests were unchanged; the
+  recorded gates were run sequentially as individual local commands.
+- **Deviations from documentation:** Historical acceptance gaps and failed
+  attempts were preserved and superseded only by exact successful current
+  evidence. No requirement or acceptance criterion was redefined.
+- **Documentation files updated:** `docs/quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md`,
+  `docs/quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md`,
+  `docs/quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md`,
+  `docs/requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md`,
+  `docs/roadmap/CURRENT_STATUS.md`,
+  `docs/roadmap/MILESTONE_CHECKLIST.md`, and
+  `docs/roadmap/IMPLEMENTATION_ROADMAP.md`.
+- **Remaining tasks:** Reconcile remaining supported Phase 10 source/browser
+  requirements; leave unsupported D-064 recipient contracts pending; keep the
+  BFCache limitation explicit; complete Phase 11 operational retention
+  verification without a speculative production schedule; finish independent
+  P10-08 and DEL-REQ-001 acceptance.
+- **Exit-gate result:** **BLOCKED** for complete Phase 10/11 acceptance.
+  Learning/payment source-specific slices and the current-source cumulative
+  local test/build/audit gates passed, but both phases remain partial and
+  neither is merge-ready.
