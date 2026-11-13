@@ -146,7 +146,9 @@ async function inbox(a, school) {
 }
 async function drain(a, school) {
   for (let i = 0; i < 100; i++) {
-    if (!(await post(a, school, "/module-delivery", {})).processed) return;
+    const batch = await post(a, school, "/module-delivery", {});
+    assert.equal(batch.failed, false, "Module notification delivery failed");
+    if (!batch.processed) return;
   }
   throw Error("Synthetic family queue exceeded bounded drain");
 }
@@ -511,7 +513,18 @@ try {
           !ownerBeforeIds.has(item.id) &&
           item.href === `${base}/schools/${fee.schoolA}/finance`,
       );
-      assert.equal(pendingAlerts.length, 1);
+      assert.equal(
+        pendingAlerts.length,
+        1,
+        JSON.stringify(
+          pendingInbox.items.map(({ id, href, text, read }) => ({
+            id,
+            href,
+            text,
+            read,
+          })),
+        ),
+      );
       const pendingAlert = pendingAlerts[0];
       assert.equal(pendingAlert.text, "A school workflow update is available");
       assert.equal(pendingAlert.read, false);
