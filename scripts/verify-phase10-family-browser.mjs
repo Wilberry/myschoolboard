@@ -131,6 +131,9 @@ async function post(a, school, path, body) {
   );
   return response.json();
 }
+function assertPrivateNoStore(response) {
+  assert.match(response.headers()["cache-control"] ?? "", /private.*no-store/i);
+}
 const intent = (values) => ({
   requestKey: randomUUID(),
   reason: "Synthetic authenticated family notification acceptance",
