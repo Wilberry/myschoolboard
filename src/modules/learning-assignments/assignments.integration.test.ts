@@ -1387,10 +1387,9 @@ async function drainModuleOutboxUntil(eventId: string) {
     if (outbox.state === "DONE") return;
     if (outbox.state === "DEAD_LETTER")
       throw Error("Synthetic learning review outbox entered dead letter");
-    const batches = await Promise.all([
-      deliverModuleBatch(school, users.owner),
-      deliverModuleBatch(school, users.owner),
-    ]);
+    const batches = await Promise.all(
+      Array.from({ length: 8 }, () => deliverModuleBatch(school, users.owner)),
+    );
     if (batches.some((batch) => batch.failed))
       throw Error("Synthetic learning notification delivery failed");
     if (!batches.some((batch) => batch.processed))
