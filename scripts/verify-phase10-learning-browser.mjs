@@ -554,10 +554,15 @@ try {
         await current(assetStudent);
         await assetStudent.page.goBack();
         await assetStudent.page.waitForURL(`${base}/schools/${f.school}/inbox`);
-        assert.ok(
-          (await assetStudent.page.locator("body").innerText()).includes(
-            "A school workflow update is available",
-          ),
+        await current(assetStudent);
+        const historyInbox = await api(assetStudent, "/module-notifications");
+        assert.equal(historyInbox.status(), 200);
+        assertPrivateNoStore(historyInbox);
+        assert.equal(
+          (await historyInbox.json()).items.find(
+            (entry) => entry.id === notice.id,
+          )?.text,
+          "A school workflow update is available",
         );
         assert.ok(
           !(await assetStudent.page.locator("body").innerText()).includes(
