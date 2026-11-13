@@ -541,7 +541,7 @@ try {
           name: `Notification ${notice.id}`,
           exact: true,
         });
-        await noticeArticle.getByText("Read", { exact: true }).waitFor();
+        await noticeArticle.getByText(/^Read · /).waitFor();
         const link = noticeArticle.getByRole("link", {
           name: "Open current school workflow",
           exact: true,

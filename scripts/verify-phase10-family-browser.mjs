@@ -624,7 +624,7 @@ try {
           name: `Notification ${decisionAlert.id}`,
           exact: true,
         })
-        .getByText("Read", { exact: true })
+        .getByText(/^Read · /)
         .waitFor();
       assert.equal(
         (await inbox(admin, fee.schoolA)).items.find(
