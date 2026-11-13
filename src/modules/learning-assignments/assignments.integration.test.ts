@@ -914,12 +914,7 @@ it("delivers submission-review notifications only to the exact linked pupil", as
         sourceId: reviewResult.id,
       },
     });
-    const concurrent = await Promise.all([
-      deliverModuleBatch(school, users.owner),
-      deliverModuleBatch(school, users.owner),
-    ]);
-    expect(concurrent.some((batch) => batch.failed)).toBe(false);
-    await drainModules();
+    await drainModuleOutboxUntil(source.id);
     const deliveries = await prisma.$queryRaw<
       Array<{ id: string; recipientMembershipId: string }>
     >`SELECT d."id",d."recipientMembershipId" FROM "ModuleDelivery" d WHERE d."schoolId"=${school} AND d."eventId"=${source.id}::uuid`;
@@ -963,8 +958,16 @@ it("delivers submission-review notifications only to the exact linked pupil", as
         (item) => item.id === deliveryId,
       )?.read,
     ).toBe(true);
-    const retry = await deliverModuleBatch(school, users.owner);
-    expect(retry).toMatchObject({ processed: false, delivered: 0 });
+    const retries = await Promise.all([
+      deliverModuleBatch(school, users.owner),
+      deliverModuleBatch(school, users.owner),
+    ]);
+    expect(retries.some((batch) => batch.failed)).toBe(false);
+    expect(
+      await prisma.$queryRaw<
+        Array<{ state: string }>
+      >`SELECT "state" FROM "SchoolSourceOutbox" WHERE "schoolId"=${school} AND "eventId"=${source.id}::uuid`,
+    ).toEqual([{ state: "DONE" }]);
     expect(
       await prisma.moduleDelivery.count({
         where: { schoolId: school, eventId: source.id },
@@ -1141,6 +1144,7 @@ it("captures real membership and scope changes as immutable owner-only evidence 
   expect(outboxes.every((outbox) => outbox.state === "PENDING")).toBe(true);
 
   vi.stubEnv("PHASE10_AUDIT_ENABLED", "true");
+  actor("owner");
   const audit = await readSchoolAudit(school, "MembershipPermissionEvent");
   const subjectAudit = audit.events.filter(
     (event) => event.subjectUserId === users.admin,
@@ -1373,6 +1377,26 @@ async function drainModules() {
     if (!batch.processed) return;
   }
   throw Error("Synthetic module queue exceeded bounded drain");
+}
+async function drainModuleOutboxUntil(eventId: string) {
+  for (let i = 0; i < 300; i++) {
+    const [outbox] = await prisma.$queryRaw<
+      Array<{ state: string }>
+    >`SELECT "state" FROM "SchoolSourceOutbox" WHERE "schoolId"=${school} AND "eventId"=${eventId}::uuid`;
+    if (!outbox) throw Error("Synthetic learning review outbox is missing");
+    if (outbox.state === "DONE") return;
+    if (outbox.state === "DEAD_LETTER")
+      throw Error("Synthetic learning review outbox entered dead letter");
+    const batches = await Promise.all([
+      deliverModuleBatch(school, users.owner),
+      deliverModuleBatch(school, users.owner),
+    ]);
+    if (batches.some((batch) => batch.failed))
+      throw Error("Synthetic learning notification delivery failed");
+    if (!batches.some((batch) => batch.processed))
+      throw Error("Synthetic learning review event remained pending");
+  }
+  throw Error("Synthetic learning review queue exceeded bounded drain");
 }
 it("delivers actual assignment-permission changes only to the affected teacher and current school owner", async () => {
   vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
