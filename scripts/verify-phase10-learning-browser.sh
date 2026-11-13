@@ -392,7 +392,7 @@ else
     exit 1
   }
   npx vitest run src/modules/learning-assignments/assignments.integration.test.ts \
-    -t 'intersects approved image rights with each pupil instead of widening the task audience|delivers submission-review notifications only to the exact linked pupil' \
+    -t 'intersects approved image rights with each pupil instead of widening the task audience|delivers submission-review notifications only to the exact linked pupil|delivers pending submission revisions to task author' \
     > "$reports/fixture.log" 2>&1 || {
       echo "FAIL: synthetic learning integration fixture (private log: $reports/fixture.log)"
       exit 1
@@ -401,8 +401,8 @@ else
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const log = readFileSync(process.argv[2], "utf8");
-assert.match(log, /Tests\s+2 passed/);
-console.log("PASS: learning notification fixture and recipient integration tests 2/2");
+assert.match(log, /Tests\s+3 passed/);
+console.log("PASS: learning fixture and recipient integration tests 3/3");
 NODE
   [ -s "$fixture" ] && [ "$(stat -c %a "$fixture")" = 600 ] || {
     echo 'FAIL: private learning browser fixture missing or has unsafe permissions'
@@ -597,14 +597,15 @@ import { readFileSync } from "node:fs";
 const report = JSON.parse(readFileSync(process.env.PHASE10_BROWSER_RESULTS_FILE, "utf8"));
 assert.equal(report.outcome, "PASS");
 assert.equal(report.sourceSha, process.env.PHASE10_BROWSER_SOURCE_SHA);
-assert.equal(report.checks.length, 9);
+assert.equal(report.checks.length, 10);
 assert.ok(report.checks.every((check) => check.outcome === "PASS"));
 assert.ok(report.checks.some((check) => check.name.includes("terminal student identity revocation") && check.outcome === "PASS"));
 assert.ok(report.checks.some((check) => check.name.includes("approved asset rights intersection") && check.outcome === "PASS"));
 assert.ok(report.checks.some((check) => check.name.includes("enrollment revocation") && check.outcome === "PASS"));
 assert.ok(report.checks.some((check) => check.name.includes("LearningSubmissionReview notification") && check.outcome === "PASS"));
+assert.ok(report.checks.some((check) => check.name.includes("LearningSubmissionRevision exact teacher notification") && check.outcome === "PASS"));
 for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
-console.log(`PASS: authenticated learning browser 9/9 on source ${report.sourceSha}`);
+console.log(`PASS: authenticated learning browser 10/10 on source ${report.sourceSha}`);
 NODE
 
   echo 'PASS: focused learning browser acceptance; this is not whole-phase acceptance'

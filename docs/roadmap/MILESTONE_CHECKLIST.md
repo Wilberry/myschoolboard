@@ -2,6 +2,12 @@
 
 ## Controlled Phase 10–11 integration — status through 13 November 2026
 
+- [ ] Execute the new `LearningSubmissionRevision` task-author-only browser
+      scenario and focused integration test on a fresh nonce-attested disposable
+      PostgreSQL/Chrome environment. The test candidate is authored, NOT PASS;
+      the guarded learning suite should now require 10/10 after actual execution.
+      See [candidate checkpoint](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
+
 - [x] Created an isolated integration branch from Phase 10; Phase 11 reconciled
       without merging either feature branch into `main`.
 - [x] Preserved both Phase 10 capabilities and Phase 11 lifecycle APIs/schema;

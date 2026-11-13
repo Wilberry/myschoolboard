@@ -1,5 +1,18 @@
 # Phase 10–11 acceptance gap reconciliation — 13 November 2026
 
+## New unverified local-source candidate — 13 November 2026
+
+`LearningSubmissionRevision` now has authored exact-task-author delivery,
+privacy, read/deep-link, deduplication, and post-review suppression assertions
+in the focused integration and guarded learning-browser source. They have not
+been run on a disposable PostgreSQL/Chrome instance and do **not** change the
+last verified learning count (9/9). See the
+[revision acceptance candidate](./PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
+The conditional teacher-assignment fixture is the likely one-file skip in the
+529-pass/1-skip run, but source inspection does not replace the reporter. The
+historical intermittent enrollment-withdrawal HTTP 500 also remains a separate
+unresolved diagnostic, not a proven production fix. Phase 10/11 stay PARTIAL.
+
 ## Latest verified current source
 
 At source `64eb68ea662b4f096328f3205b2db65000b68e25`, the authenticated

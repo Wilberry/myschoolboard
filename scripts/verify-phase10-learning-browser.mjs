@@ -211,7 +211,13 @@ try {
     parent = await actor("parent"),
     foreign = await actor("foreign");
   const title = "Synthetic authenticated learning task " + randomUUID();
-  let task, release, firstWork, secondWork, assetSubmissionId, reviewDeliveryId;
+  let task,
+    release,
+    firstWork,
+    secondWork,
+    assetSubmissionId,
+    reviewDeliveryId,
+    revisionDeliveryId;
   await check(
     "P10-TASK-BR-01 owner opt-in, exact teacher, independent review and release",
     async () => {
@@ -331,23 +337,197 @@ try {
     );
   }
   await check(
+    "P10-TASK-BR-10 LearningSubmissionRevision exact teacher notification, privacy and review suppression",
+    async () => {
+      async function drainRevisionEvents() {
+        for (let i = 0; i < 100; i++) {
+          const response = await api(owner, "/module-delivery", {});
+          assert.equal(response.status(), 200);
+          const batch = await response.json();
+          assert.equal(batch.failed, false);
+          if (!batch.processed) return;
+        }
+        throw Error(
+          "Synthetic submission revision queue exceeded bounded drain",
+        );
+      }
+      await drainRevisionEvents();
+      const teacherBeforeResponse = await api(teacher, "/module-notifications");
+      assert.equal(teacherBeforeResponse.status(), 200);
+      assertPrivateNoStore(teacherBeforeResponse);
+      const teacherBefore = new Set(
+        (await teacherBeforeResponse.json()).items.map((item) => item.id),
+      );
+      const excluded = [owner, reviewer, assetStudent, assetOther];
+      const excludedBefore = new Map();
+      for (const account of excluded) {
+        const response = await api(account, "/module-notifications");
+        assert.equal(response.status(), 200);
+        assertPrivateNoStore(response);
+        excludedBefore.set(
+          account,
+          new Set((await response.json()).items.map((item) => item.id)),
+        );
+      }
+      await open(student, url + "?releaseId=" + release);
+      firstWork = (
+        await form(student, "Submit learning work", {
+          text: "Original synthetic pupil work in Chromium",
+        })
+      ).id;
+      assert.ok(firstWork);
+      const workers = [
+        await api(owner, "/module-delivery", {}),
+        await api(owner, "/module-delivery", {}),
+      ];
+      for (const response of workers) {
+        assert.equal(response.status(), 200);
+        assert.equal((await response.json()).failed, false);
+      }
+      await drainRevisionEvents();
+      const teacherResponse = await api(teacher, "/module-notifications");
+      assert.equal(teacherResponse.status(), 200);
+      assertPrivateNoStore(teacherResponse);
+      const newNotices = (await teacherResponse.json()).items.filter(
+        (item) => !teacherBefore.has(item.id),
+      );
+      assert.equal(newNotices.length, 1);
+      const notice = newNotices[0];
+      revisionDeliveryId = notice.id;
+      assert.equal(notice.text, "A school workflow update is available");
+      assert.equal(
+        notice.href,
+        `/schools/${f.school}/learning-assignments?releaseId=${release}`,
+      );
+      assert.equal(notice.read, false);
+      assert.ok(!JSON.stringify(notice).includes(firstWork));
+      assert.ok(
+        !JSON.stringify(notice).includes(
+          "Original synthetic pupil work in Chromium",
+        ),
+      );
+      for (const account of excluded) {
+        const response = await api(account, "/module-notifications");
+        assert.equal(response.status(), 200);
+        assertPrivateNoStore(response);
+        assert.deepEqual(
+          (await response.json()).items.filter(
+            (item) => !excludedBefore.get(account).has(item.id),
+          ),
+          [],
+        );
+      }
+      for (const account of [parent, foreign]) {
+        const response = await api(account, "/module-notifications");
+        assert.equal(response.status(), 404);
+        assertPrivateNoStore(response);
+      }
+      await open(teacher, `${base}/schools/${f.school}/inbox`);
+      const article = teacher.page.getByRole("article", {
+        name: `Notification ${notice.id}`,
+        exact: true,
+      });
+      await article.waitFor();
+      const markReadResponse = teacher.page.waitForResponse(
+        (response) =>
+          response.url().endsWith(`/module-notifications/${notice.id}/state`) &&
+          response.request().method() === "POST",
+      );
+      const markRead = article.getByRole("button", {
+        name: "Mark read",
+        exact: true,
+      });
+      await markRead.focus();
+      await markRead.press("Enter");
+      assert.ok([200, 201].includes((await markReadResponse).status()));
+      const persisted = await api(teacher, "/module-notifications");
+      assert.equal(persisted.status(), 200);
+      assertPrivateNoStore(persisted);
+      assert.equal(
+        (await persisted.json()).items.find((item) => item.id === notice.id)
+          ?.read,
+        true,
+      );
+      await open(teacher, `${base}/schools/${f.school}/inbox`);
+      const link = teacher.page
+        .getByRole("article", {
+          name: `Notification ${notice.id}`,
+          exact: true,
+        })
+        .getByRole("link", {
+          name: "Open current school workflow",
+          exact: true,
+        });
+      await link.focus();
+      await link.press("Enter");
+      await teacher.page.waitForURL(url + "?releaseId=" + release);
+      await current(teacher);
+      await teacher.page
+        .getByRole("article", {
+          name: `Submitted work ${firstWork}`,
+          exact: true,
+        })
+        .waitFor();
+      await drainRevisionEvents();
+      const once = await api(teacher, "/module-notifications");
+      assert.equal(once.status(), 200);
+      assert.equal(
+        (await once.json()).items.filter((item) => item.id === notice.id)
+          .length,
+        1,
+      );
+      for (const width of [375, 768, 1280]) {
+        await teacher.page.setViewportSize({ width, height: 900 });
+        await open(teacher, `${base}/schools/${f.school}/inbox`);
+        await teacher.page.addScriptTag({
+          path:
+            process.env.AXE_MODULE ??
+            "/workspace/phase8-tools/node_modules/axe-core/axe.min.js",
+        });
+        const axe = await teacher.page.evaluate(async () =>
+          window.axe.run(document, {
+            runOnly: {
+              type: "tag",
+              values: ["wcag2a", "wcag2aa", "wcag21aa"],
+            },
+          }),
+        );
+        assert.deepEqual(
+          axe.violations.map((violation) => violation.id),
+          [],
+        );
+        assert.ok(
+          await teacher.page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      }
+    },
+  );
+  await check(
     "P10-TASK-BR-02 verified pupil work, return, immutable resubmission and teacher acceptance",
     async () => {
       await open(student, url + "?releaseId=" + release);
       await student.page
         .getByRole("heading", { name: title, exact: true })
         .waitFor();
-      firstWork = (
-        await form(student, "Submit learning work", {
-          text: "Original synthetic pupil work in Chromium",
-        })
-      ).id;
+      assert.ok(firstWork, "The pending submission must exist before review");
       await open(teacher, url + "?releaseId=" + release);
       await form(
         teacher,
         "Return submitted work",
         {},
         `Submitted work ${firstWork}`,
+      );
+      const afterReview = await api(teacher, "/module-notifications");
+      assert.equal(afterReview.status(), 200);
+      assertPrivateNoStore(afterReview);
+      assert.ok(revisionDeliveryId);
+      assert.ok(
+        !(await afterReview.json()).items.some(
+          (item) => item.id === revisionDeliveryId,
+        ),
+        "Reviewed submission must suppress its old teacher notification",
       );
       secondWork = (
         await form(student, "Resubmit learning work", {

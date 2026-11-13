@@ -879,6 +879,139 @@ it("intersects approved image rights with each pupil instead of widening the tas
     otherEmail: `p10-task-other-${tag}@example.test`,
   };
 }, 30_000);
+it("delivers pending submission revisions to task author", async () => {
+  vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+  vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
+  vi.stubEnv("PHASE10_LEARNING_ASSIGNMENTS_ENABLED", "true");
+  const previous = { task, releaseId, policyId };
+  try {
+    await drainModules();
+    const assignment = await published({ submissionsEnabled: true });
+    const release = assignment.releaseId;
+    actor("student");
+    expect((await feed(school, release)).tasks).toHaveLength(1);
+    const work = await submit(school, release, {
+      expectedSubmissionRevision: 0,
+      text: "Synthetic private work awaiting task-author review",
+      requestKey: randomUUID(),
+    });
+    const source = await prisma.schoolSourceEvent.findFirstOrThrow({
+      where: {
+        schoolId: school,
+        sourceType: "LearningSubmissionRevision",
+        sourceId: work.id,
+      },
+    });
+    await drainModuleOutboxUntil(source.id);
+    const delivered = await prisma.$queryRaw<
+      Array<{ id: string; recipientMembershipId: string }>
+    >`SELECT "id","recipientMembershipId" FROM "ModuleDelivery" WHERE "schoolId"=${school} AND "eventId"=${source.id}::uuid`;
+    expect(delivered).toHaveLength(1);
+    expect(delivered[0].recipientMembershipId).toBe(members.teacher);
+    const deliveryId = delivered[0].id;
+
+    actor("teacher");
+    const teacherInbox = await readModuleInbox(school);
+    const notice = teacherInbox.items.find((item) => item.id === deliveryId);
+    expect(notice).toMatchObject({
+      id: deliveryId,
+      text: "A school workflow update is available",
+      href: `/schools/${school}/learning-assignments?releaseId=${release}`,
+      read: false,
+    });
+    expect(JSON.stringify(notice)).not.toContain(work.id);
+    expect(JSON.stringify(notice)).not.toContain(
+      "Synthetic private work awaiting task-author review",
+    );
+    for (const name of [
+      "owner",
+      "admin",
+      "form",
+      "reviewer",
+      "student",
+      "other",
+    ]) {
+      actor(name);
+      const inbox = await readModuleInbox(school);
+      expect(inbox.items.some((item) => item.id === deliveryId)).toBe(false);
+    }
+    for (const name of ["parent", "foreign"]) {
+      actor(name);
+      await expect(readModuleInbox(school)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
+    }
+
+    actor("teacher");
+    const interaction = { action: "READ" as const, requestKey: randomUUID() };
+    await changeModuleNotification(school, deliveryId, interaction);
+    await expect(
+      changeModuleNotification(school, deliveryId, interaction),
+    ).resolves.toMatchObject({ replay: true });
+    expect(
+      (await readModuleInbox(school)).items.find(
+        (item) => item.id === deliveryId,
+      )?.read,
+    ).toBe(true);
+    const repeat = await deliverModuleBatch(school, users.owner);
+    expect(repeat.failed).toBe(false);
+    expect(
+      await prisma.moduleDelivery.count({
+        where: { schoolId: school, eventId: source.id },
+      }),
+    ).toBe(1);
+    for (const revokedMembershipId of [members.teacher, members.student]) {
+      const rollback = Symbol("rollback synthetic recipient revocation");
+      await expect(
+        prisma.$transaction(async (tx) => {
+          await tx.membership.update({
+            where: { id: revokedMembershipId },
+            data: { isActive: false },
+          });
+          const [{ allowed }] = await tx.$queryRaw<
+            Array<{ allowed: boolean }>
+          >`SELECT can_read_module_notification(${school},${source.id}::uuid,${users.teacher}) AS allowed`;
+          expect(allowed).toBe(false);
+          throw rollback;
+        }),
+      ).rejects.toBe(rollback);
+    }
+
+    await review(
+      school,
+      work.id,
+      intent({
+        action: "APPROVE",
+        reason: "Synthetic independent task-author review",
+      }),
+    );
+    expect(
+      (await readModuleInbox(school)).items.some(
+        (item) => item.id === deliveryId,
+      ),
+    ).toBe(false);
+    await expect(
+      changeModuleNotification(school, deliveryId, {
+        action: "UNREAD",
+        requestKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(
+      await prisma.moduleDeliverySuppression.count({
+        where: { schoolId: school, deliveryId },
+      }),
+    ).toBe(1);
+    expect(
+      await prisma.moduleDelivery.count({
+        where: { schoolId: school, eventId: source.id },
+      }),
+    ).toBe(1);
+  } finally {
+    task = previous.task;
+    releaseId = previous.releaseId;
+    policyId = previous.policyId;
+  }
+}, 90_000);
 it("delivers submission-review notifications only to the exact linked pupil", async () => {
   vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
   vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");

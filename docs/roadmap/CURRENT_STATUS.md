@@ -1,5 +1,16 @@
 # Project Status
 
+## Phase 10 submission-revision browser candidate — unverified, 13 November 2026
+
+The uploaded integration source now has additional `LearningSubmissionRevision`
+recipient, read/deep-link, replay, accessibility and post-review suppression
+test coverage authored in its guarded learning browser and focused integration
+suite. It has **not** passed a fresh database or authenticated-browser run;
+the last verified learning count remains 9/9. Details:
+[acceptance candidate](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
+No runtime authorization, schema, migration or notification audience changed.
+P10-07/P10-08 and Phase 10/11 remain partial.
+
 ## Teacher-assignment notification acceptance — 13 November 2026
 
 At source `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, the guarded authenticated

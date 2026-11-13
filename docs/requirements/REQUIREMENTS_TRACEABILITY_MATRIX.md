@@ -1,5 +1,14 @@
 # Requirements Traceability Matrix
 
+## P10-07 learning-submission-revision acceptance candidate — 13 November 2026
+
+The source/recipient contract exists for `LearningSubmissionRevision`, but the
+new task-author-only pending-notification browser and PostgreSQL acceptance
+assertions are **AUTHORED, NOT RUN**. See
+[PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
+Previously verified LearningSubmissionReview 9/9 and payment 4/4 evidence
+remain tied to their original source commits; P10-07/P10-08 remain PARTIAL.
+
 ## Phase 10 learning-review and payment-decision notifications — 13 November 2026
 
 At source `64eb68ea662b4f096328f3205b2db65000b68e25`, the guarded authenticated
