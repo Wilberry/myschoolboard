@@ -211,7 +211,7 @@ try {
     parent = await actor("parent"),
     foreign = await actor("foreign");
   const title = "Synthetic authenticated learning task " + randomUUID();
-  let task, release, firstWork, secondWork, reviewDeliveryId;
+  let task, release, firstWork, secondWork, assetSubmissionId, reviewDeliveryId;
   await check(
     "P10-TASK-BR-01 owner opt-in, exact teacher, independent review and release",
     async () => {
@@ -407,12 +407,15 @@ try {
         const submissionsResponse = await api(assetStudent, submissionsPath);
         assert.equal(submissionsResponse.status(), 200);
         assertPrivateNoStore(submissionsResponse);
+        const existingWork = (
+          await submissionsResponse.json()
+        ).submissions.find(
+          (entry) =>
+            entry.text === "Synthetic approved image reference submission" &&
+            entry.assetReleaseIds.includes(assetReleaseId),
+        );
         assert.ok(
-          (await submissionsResponse.json()).submissions.some(
-            (entry) =>
-              entry.text === "Synthetic approved image reference submission" &&
-              entry.assetReleaseIds.includes(assetReleaseId),
-          ),
+          existingWork,
           "The exact pupil must read the previously authorized image-reference submission before review",
         );
         const otherAssignment = await api(assetOther, assignmentPath);
@@ -431,19 +434,10 @@ try {
           (await otherBefore.json()).items.map((entry) => entry.id),
         );
 
-        const submissionResponse = await api(assetStudent, submissionsPath, {
-          expectedSubmissionRevision: 1,
-          text: "Synthetic linked pupil work for independent teacher review",
-          assetReleaseIds: [assetReleaseId],
-          requestKey: randomUUID(),
-        });
-        assert.equal(submissionResponse.status(), 201);
-        assertPrivateNoStore(submissionResponse);
-        const work = (await submissionResponse.json()).result;
-        assert.ok(work.id);
+        assert.ok(assetSubmissionId);
         const reviewResponse = await api(
           teacher,
-          `/learning-submissions/${work.id}/review`,
+          `/learning-submissions/${assetSubmissionId}/review`,
           {
             action: "APPROVE",
             reason: "Synthetic independent teacher feedback",
@@ -492,10 +486,10 @@ try {
           `/schools/${f.school}/learning-assignments?releaseId=${assignmentReleaseId}`,
         );
         assert.equal(notice.read, false);
-        assert.ok(!JSON.stringify(notice).includes(work.id));
+        assert.ok(!JSON.stringify(notice).includes(assetSubmissionId));
         assert.ok(
           !JSON.stringify(notice).includes(
-            "Synthetic linked pupil work for independent teacher review",
+            "Synthetic approved image reference submission",
           ),
         );
         assert.ok(
@@ -832,6 +826,9 @@ try {
         "Authorized pupil image-reference submission must succeed",
       );
       assertPrivateNoStore(accepted);
+      const acceptedWork = (await accepted.json()).result;
+      assert.ok(acceptedWork.id);
+      assetSubmissionId = acceptedWork.id;
       const forged = await api(assetOther, submissionsPath, {
         expectedSubmissionRevision: 1,
         text: "Synthetic attempt to forge another pupil's image reference",
