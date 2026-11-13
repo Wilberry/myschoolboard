@@ -20,6 +20,20 @@ notification-body privacy or persisted-BFCache claim. Phase 10 and Phase 11
 remain PARTIAL. See the [cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md)
 and [source/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
 
+At source `a831f455946d53dd7382e283f60fe614b392d538`, the guarded
+attendance-correction browser passed **5/5** authenticated scenarios after
+the source integration file passed **13/13**, all **89/89 migration
+checksums** were verified, and the production build passed. It confirmed
+pending correction delivery to the exact section reviewer and approved
+decision delivery to the exact active requester; stale, wrong-section,
+support and foreign-school accounts were denied, and private payloads omitted
+pupil IDs, marks and correction reasons. Both correction read/deep links,
+responsive axe checks and signed-out denial passed. The full runner exited 0
+after database, fixture, application and browser cleanup; ports 5434 and 3001
+were free. This does not complete ATT-REQ-001 or cumulative P10-08. See the
+[cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md)
+and [acceptance gaps](../quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md).
+
 At integration source `e599b2d512dbd805e01ae6df73d6348bffa7360e`, the fresh
 nonce-attested class/library browser runner passed **13/13** authenticated
 scenarios (class 6/6, library 7/7). It bootstrapped PostgreSQL 17 on loopback
