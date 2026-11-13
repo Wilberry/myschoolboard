@@ -1,5 +1,50 @@
 # Project Status
 
+## Phase 11 authenticated retention CLI acceptance — 13 November 2026
+
+- **Phase and milestone:** Phase 11, authenticated local operator-command
+  acceptance at source `98507e69e448ceb0905acfb88d3be96f60787973`.
+- **Requirement IDs addressed:** DEL-REQ-001 local operational-evidence
+  subset only; whole-phase acceptance remains partial.
+- **Files and modules changed:** `src/modules/trash/lifecycle.integration.test.ts`
+  adds a separate child-process test of the existing retention CLI.
+- **Database migrations:** None added or modified. A fresh PostgreSQL 17
+  mountless-tmpfs disposable database passed all 89 exact migration checksums.
+- **Authorization implications:** The child independently attests before
+  authentication and enables the retention flag only after a current platform
+  operator session. Missing/mismatched attestation, missing authentication and
+  a teacher session fail closed. No audience, endpoint or production identity
+  was added.
+- **Tests added:** One authenticated subprocess case covers rejected and
+  authorized invocations, safe output, immutable evidence retention and replay.
+- **Tests executed and actual results:** Focused case 1/1; lifecycle file
+  13/13; Node regression guards 221/221; full Vitest 531 passed, 1 skipped.
+  Prisma generation/deployment, synthetic local seed, exact 89/89 checksums
+  and disposable nonce attestation passed.
+- **Build, lint and type-check:** Prettier, ESLint, TypeScript, production
+  build and dependency audit passed; audit reported 0 vulnerabilities.
+- **Security and tenant-isolation considerations:** Only synthetic data in the
+  nonce-attested disposable DB was mutated. The expiry fixture changed only
+  its synthetic case timestamp; protected source content, revisions, immutable
+  lifecycle event and outbox remained. D-063 protected history is not purged;
+  D-064 unsupported notification audiences remain pending.
+- **Known limitations:** This does not verify a production scheduler,
+  service identity, cadence, durable telemetry, backlog/freshness monitoring,
+  alerts, crash/restart exercise or production recovery procedure. No browser
+  was required or run. DEL-REQ-001 remains partial.
+- **Deviations from documentation:** The `verify:local` wrapper and `npm ci`
+  were not run; the wrapper begins with the CI-only `npm run ci` command.
+  Equivalent local gates ran sequentially. No GitHub Actions were used.
+- **Documentation files updated:** CLI acceptance record, operations
+  contract, cumulative verification, requirements traceability, roadmap and
+  documentation index.
+- **Remaining tasks:** Define and verify approved production scheduling,
+  identity, monitoring and restart/recovery operations; reconcile remaining
+  supported lifecycle sources and Phase 10 acceptance.
+- **Exit-gate result:** **PASS** for local authenticated CLI acceptance and
+  cumulative local gates; **BLOCKED** for DEL-REQ-001 whole-phase acceptance
+  and production readiness.
+
 ## Phase 11 local retention telemetry checkpoint — 13 November 2026
 
 - **Phase and milestone:** Phase 11, local retention-run observability,

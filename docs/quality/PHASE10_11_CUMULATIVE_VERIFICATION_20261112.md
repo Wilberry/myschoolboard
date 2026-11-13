@@ -20,6 +20,49 @@
 - This newer checkpoint supersedes _pending test-run_ statements in the 11 November integration snapshot; it does not supersede that document's policy blocks or unaccepted requirements.
 - Reports were read from private disposable local test runs and reduced to non-sensitive outcomes. Database passwords, nonces, authentication fixtures, raw logs, session cookies and PDFs are **not included**.
 
+## Phase 11 authenticated retention CLI and current-source gates — 13 November 2026
+
+At source commit `98507e69e448ceb0905acfb88d3be96f60787973`, the actual
+`scripts/run-phase11-retention.ts` entry point was invoked in a separate child
+process by the lifecycle integration suite. The database was a fresh
+PostgreSQL 17 `myschoolboard_test` instance on mountless tmpfs, bound only to
+`127.0.0.1:5434` and verified by a read-only nonce attestation. Migrations
+were deployed before marker creation; **89/89 exact applied migration
+checksums** passed.
+
+- **PASS 1/1** focused authenticated retention CLI test; 12 other cases in the
+  file were filtered out.
+- **PASS 13/13** complete Phase 11 lifecycle integration file, including the
+  new CLI test.
+- The CLI rejected a mismatched nonce at attestation, a missing session at
+  authentication and a teacher session at execution. The current platform
+  operator processed one due synthetic case to `PURGE_BLOCKED`; an independent
+  replay processed zero cases. Event/outbox counts increased exactly once;
+  source lesson content and revisions remained present. Child output contained
+  only the strict allowlisted JSON record and did not reveal cookies or the
+  authentication secret.
+- **PASS 221/221** Node regression guards; full `npm test` passed **531 tests
+  with 1 skipped** across **58 passed and 1 skipped** Vitest files. The skipped
+  test is not counted as passed.
+- **PASS** Prisma generation, fresh deployment, synthetic local seed,
+  read-only database attestation, Prettier, ESLint, TypeScript, production
+  build and `npm audit --audit-level=high` (**0 vulnerabilities**).
+- The full sequential local command exited 0. Cleanup removed the owned
+  PostgreSQL container and released port 5434. No app, browser or profile was
+  started for this database integration acceptance.
+- `npm ci` and the `verify:local` wrapper were not run. The wrapper begins
+  with a CI-only `npm run ci` step; equivalent local database, formatting,
+  lint, type, regression, build and audit gates were run directly in sequence.
+  No GitHub Actions were run.
+
+This verifies the authenticated **local disposable-only** command path, not a
+production scheduler, service identity, deployment cadence, durable monitoring,
+backlog/freshness measurements, alerts, crash recovery or a production runbook.
+DEL-REQ-001 remains **PARTIAL**. D-063 non-purgeable history and D-064 pending
+Phase 11 notification audiences remain unchanged. See the
+[CLI acceptance record](./PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md)
+and [operations contract](./PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md).
+
 ## Phase 11 local retention telemetry and current-source gates — 13 November 2026
 
 At source `e2925ee2f9b810fa2a3652e19451f7cb726faa98`, the existing explicit

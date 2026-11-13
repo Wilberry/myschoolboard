@@ -26,6 +26,7 @@ This folder is the canonical documentation set for the MySchoolBoard project.
 - [quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md](quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md) — Phase 10 source-event recipient contracts, verification controls, browser evidence and D-064 pending audiences
 - [quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md](quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md) — Phase 11 retention deployment, monitoring, restart and safe-operator requirements; no production schedule approved
 - [quality/PHASE11_RETENTION_TELEMETRY_CANDIDATE_20261113.md](quality/PHASE11_RETENTION_TELEMETRY_CANDIDATE_20261113.md) — verified local-only structured retention run outcomes; not production monitoring or a scheduler
+- [quality/PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md](quality/PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md) — authenticated local disposable-database operator CLI acceptance; production scheduling and operations remain unverified
 
 - [requirements/FUNCTIONAL_REQUIREMENTS.md](requirements/FUNCTIONAL_REQUIREMENTS.md) — functional requirement catalog
 - [requirements/NON_FUNCTIONAL_REQUIREMENTS.md](requirements/NON_FUNCTIONAL_REQUIREMENTS.md) — measurable quality and platform targets

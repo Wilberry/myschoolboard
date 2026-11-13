@@ -1,5 +1,33 @@
 # Requirements Traceability Matrix
 
+## DEL-REQ-001 authenticated retention CLI acceptance — 13 November 2026
+
+At source commit `98507e69e448ceb0905acfb88d3be96f60787973`, the actual
+`verify:phase11:retention` child process passed local disposable-database
+acceptance. On a fresh mountless-tmpfs PostgreSQL 17 database bound to loopback,
+all **89/89** exact migration checksums passed and read-only nonce attestation
+passed. The focused CLI case passed **1/1** (12 unrelated cases filtered); the
+complete lifecycle integration file passed **13/13**. Mismatched attestation,
+missing authentication and teacher-role attempts failed closed. An
+authenticated current platform operator advanced one due synthetic case to
+`PURGE_BLOCKED`; replay made no additional transition. Lesson content,
+revisions, immutable lifecycle event and outbox were retained.
+
+Current-source local gates passed: **221/221** Node guards, **531 passed / 1
+skipped** Vitest tests, Prettier, ESLint, TypeScript, production build and
+dependency audit with **0 vulnerabilities**. The disposable container was
+removed and port 5434 released. `npm ci`, the `verify:local` wrapper and
+GitHub Actions were not run; local gates ran sequentially. No shared or
+production database, scheduler, external notification or physical purge was
+used.
+
+This adds local command-path evidence only. Production scheduling and identity,
+durable monitoring, backlog/freshness metrics, alerting and process-crash
+recovery remain unverified. DEL-REQ-001 remains **PARTIAL**. D-063 protected
+history remains non-purgeable, and D-064 lifecycle notification audiences
+remain pending. See the [CLI acceptance record](../quality/PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md)
+and [operations contract](../quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md).
+
 ## DEL-REQ-001 local retention telemetry evidence — 13 November 2026
 
 At source `e2925ee2f9b810fa2a3652e19451f7cb726faa98`, the development-only

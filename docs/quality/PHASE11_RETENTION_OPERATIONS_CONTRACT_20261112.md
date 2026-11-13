@@ -130,10 +130,20 @@ recorded in the [cumulative verification checkpoint](./PHASE10_11_CUMULATIVE_VER
 The local retention command's structured outcome and its privacy-safe failure
 handling passed 14/14 focused Node tests at
 `e2925ee2f9b810fa2a3652e19451f7cb726faa98`; the lifecycle suite passed 12/12
-again at that source. The actual authenticated operator command was not run.
+again at that source. The actual authenticated operator command was then
+exercised at `98507e69e448ceb0905acfb88d3be96f60787973` in a separate process
+against a fresh nonce-attested PostgreSQL 17 disposable database: mismatch,
+anonymous and unauthorized-teacher attempts failed closed, the current
+platform operator processed one due synthetic case to `PURGE_BLOCKED`, and a
+replay processed zero additional cases. The source lesson and revisions,
+immutable event and outbox evidence were retained. The focused test passed
+1/1; the complete lifecycle file passed 13/13. Current-source cumulative local
+gates and exact 89/89 migration checksums also passed; see the linked
+cumulative checkpoint and [CLI evidence](./PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md).
 
 Not verified or approved: production scheduler/deployment, cadence, named
 operational ownership, durable production metrics/alerts/backlog detection,
-live restart/recovery exercise, an authenticated operator-run exercise on the
-disposable database, and any production operator path. DEL-REQ-001 therefore
-remains **PARTIAL** at phase level.
+live process-crash/restart recovery exercise, and any production operator
+path. Local stdout/stderr is not durable operational evidence. The disposable
+operator test does not authorize or substantiate a production schedule.
+DEL-REQ-001 therefore remains **PARTIAL** at phase level.

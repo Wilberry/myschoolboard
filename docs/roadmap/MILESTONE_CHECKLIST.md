@@ -2,6 +2,15 @@
 
 ## Controlled Phase 10–11 integration — status through 13 November 2026
 
+- [x] Authenticated retention CLI acceptance passed at
+      `98507e69e448ceb0905acfb88d3be96f60787973`: focused CLI test 1/1,
+      lifecycle integration 13/13, 221/221 Node guards, 531 passed/1 skipped
+      Vitest, exact 89 migration checksums, formatting, ESLint, TypeScript,
+      production build and dependency audit (0 vulnerabilities); the disposable
+      database was removed and port 5434 released. DEL-REQ-001 remains partial
+      because production scheduling/monitoring/recovery are not verified. See
+      [CLI acceptance record](../quality/PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md).
+
 - [x] Phase 11 local retention telemetry passed 14/14 focused Node tests at
       `e2925ee2f9b810fa2a3652e19451f7cb726faa98`; Node guards 221/221,
       lifecycle integration 12/12, 89 exact migration checksums, and cumulative
