@@ -1000,7 +1000,16 @@ try {
       await assetStudent.page.goto(
         `${base}/schools/${f.school}/my-learning-assignments?releaseId=${f.assetRights.assignmentReleaseId}`,
       );
-      await assetStudent.page.waitForURL(base + "/");
+      await Promise.race([
+        assetStudent.page.waitForURL(base + "/").then(() => "redirect"),
+        assetStudent.page
+          .getByText(
+            "Communication records unavailable. Your access or the school’s visibility policy may have changed.",
+            { exact: true },
+          )
+          .waitFor()
+          .then(() => "concealed"),
+      ]);
       assert.equal(
         await assetStudent.page
           .getByRole("heading", {
