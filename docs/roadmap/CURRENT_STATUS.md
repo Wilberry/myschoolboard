@@ -16,6 +16,18 @@ the current class and catalog browser slices only, not full P10-07/P10-08.
 See the [source-event/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
 and [retention operations contract](../quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md).
 
+At security-browser source `1aee8bf306ba4ae4fe287d8ef338d3f6d2ad3b83`, the
+guarded authenticated account-security workflow passed **5/5** on a fresh
+nonce-attested PostgreSQL 17 tmpfs database with all **89/89 exact migration
+checksums** and a successful production build. It verified private self-evidence,
+account/platform notification read state and deep links, worker authorization,
+role revocation, responsive/accessibility/privacy controls, cross-tab sign-out
+and old-cookie replay denial. The runner exited 0, removed its database and
+synthetic/browser temporary resources, and left ports 5434 and 3001 free.
+Credential-change notification and permission-audit delivery remain uncovered
+by this browser slice; full P10-07/P10-08 and both phase statuses remain
+PARTIAL. See the [cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
 The sequential CI-equivalent local gates also passed at that same code source:
 PostgreSQL 17 fresh bootstrap and all **89/89 exact migration checksums**,
 **207/207 Node guards**, **527/527 Vitest tests across 58/58 files**,
