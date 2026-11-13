@@ -129,7 +129,7 @@ try {
       const attendance = accepted.body.items.filter(
         (x) => x.href === `/schools/${f.school}/attendance`,
       );
-      assert.equal(attendance.length, 2);
+      assert.equal(attendance.length, 3);
       item = attendance[0];
       assert.ok(item.id && item.read === false);
     },
