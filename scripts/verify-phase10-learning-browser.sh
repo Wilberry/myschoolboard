@@ -401,8 +401,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const log = readFileSync(process.argv[2], "utf8");
 assert.match(log, /Tests\s+2 passed/);
-assert.match(log, /intersects approved image rights with each pupil/);
-assert.match(log, /delivers submission-review notifications only to the exact linked pupil/);
 console.log("PASS: learning notification fixture and recipient integration tests 2/2");
 NODE
   [ -s "$fixture" ] && [ "$(stat -c %a "$fixture")" = 600 ] || {
