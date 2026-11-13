@@ -1,13 +1,19 @@
 # Requirements Traceability Matrix
 
-## P10-07 learning-submission-revision acceptance candidate — 13 November 2026
+## P10-07 LearningSubmissionRevision acceptance — 13 November 2026
 
-The source/recipient contract exists for `LearningSubmissionRevision`, but the
-new task-author-only pending-notification browser and PostgreSQL acceptance
-assertions are **AUTHORED, NOT RUN**. See
-[PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
-Previously verified LearningSubmissionReview 9/9 and payment 4/4 evidence
-remain tied to their original source commits; P10-07/P10-08 remain PARTIAL.
+At source `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`, the guarded authenticated
+learning browser passed **10/10**, including exact task-author notification
+delivery, unauthorized-recipient exclusion, generic/private inbox content,
+read state, authorized deep link, worker replay/deduplication, responsive axe
+checks and suppression after teacher review. The selected disposable-DB
+integration/fixture tests passed **3/3** (22 unrelated tests filtered); all
+**89/89** migration checksums and the production build passed. Node guards
+passed **207/207**, format/lint/typecheck passed and dependency audit reported
+**0 vulnerabilities**. The complete browser runner exited 0 after database,
+application, fixture and Chrome-profile cleanup. Full Vitest and the official
+local verification wrapper were not rerun; P10-07/P10-08 remain partial. See
+[acceptance evidence](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
 
 ## Phase 10 learning-review and payment-decision notifications — 13 November 2026
 
@@ -967,10 +973,10 @@ The matrix below links requirements to the canonical domains and expected roadma
 | RES-REQ-001 | Results and report cards | Teacher, HM, Principal, School Super Admin | Approve and publish report cards | ResultSheet, ReportCard | Results area | T-RES-001 | Phase 8 | Specified |
 | FEE-REQ-001 | Existing fee configuration, obligations, review/allocation, waiver/reversal foundation plus exact accounts, school receipts, private images and explicit recipient releases | Owner review/configuration/reports; Admin own submissions; current verified student/guardian published accounts only | School locks, strict input, exact minor units, immutable history, independent actors, idempotency and current tenant/identity authorization | Existing ledgers plus FeeAccountRelease, FeeReceipt, PaymentEvidenceAttachment and FeeAccountBalance view; 58 migrations verified | Private no-store staff/recipient pages and APIs; eleven default-OFF flags | T-FEE-001: 207 guards, 414 Vitest tests, 11 real Chromium scenarios, exact checksums/fresh bootstrap, accessibility/privacy/concurrency, build/lint/types/audit PASS; see PHASE9_CLOUD_ACCEPTANCE_20261106.md | Phase 9 | Locally accepted manual school accounting; PaymentVerificationDecision notification browser 4/4 at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534` with finance integration 1/1; no live provider, refund or production release |
 | COM-REQ-001 | Communication | School admin, Teacher, Parent | Notice board and class announcements | Notice, Announcement | Communication UI | T-COM-001 | Phase 10 | Partial: notice browser 12/12 at `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; current integrated class browser 6/6 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; family/report workflow 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`; full P10-07/08 and cumulative acceptance outstanding |
-| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: learning browser 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25` verifies enrollment and approved-asset rights intersections; catalog/asset browser 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; broader source and P10-08 acceptance remain outstanding |
+| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: learning browser 10/10 at `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be` verifies enrollment/asset-rights intersections and LearningSubmissionRevision exact task-author delivery; catalog/asset browser 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; broader source and P10-08 acceptance remain outstanding |
 | SEC-REQ-001 | Security | All roles | Security and session controls | UserSession, AuditEvent | Auth and security | T-SEC-001 | Phase 1 | Specified |
 | DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: lifecycle DB 12/12 at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` with 89 exact checksums; browser 7/7 at `839744e55df1c381de9821e7302eb16ab5cd8ed1`; 30/90-day boundaries, holds, idempotency, rollback and `PURGE_BLOCKED` verified. Operations contract documented but production scheduling/monitoring/runbook, generic sources and whole-phase acceptance remain unverified; D-063/D-064 apply |
-| AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: current source/recipient matrix; LearningSubmissionReview browser 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`; PaymentVerificationDecision browser 4/4 and source integration 1/1 at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`; current-source gates 207/207 Node, 529 passed/1 skipped Vitest, format/lint/type/build and audit all pass. Permission-audit and other D-064 audiences remain pending; BFCache and remaining P10-08 reconciliation outstanding |
+| AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: current source/recipient matrix; LearningSubmissionRevision browser 10/10 at `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`; LearningSubmissionReview browser 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`; PaymentVerificationDecision browser 4/4 and source integration 1/1 at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`; Node guards 207/207, focused integration 3/3, format/lint/type/build and audit pass. Full Vitest and official wrapper not rerun. Permission-audit and other D-064 audiences remain pending; BFCache and P10-08 reconciliation outstanding |
 | SUB-REQ-001 | Subscription management | Platform Super Admin | Plans and entitlements | Subscription, Plan | Platform admin | T-SUB-001 | Phase 3 | Specified |
 | OPS-REQ-001 | Engineering operations | Engineering team | CI, migrations, monitoring | BuildConfig, Migration | DevOps and repos | T-OPS-001 | Phase 1 | Specified |
 

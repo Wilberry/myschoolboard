@@ -1,19 +1,37 @@
 # Phase 10–11 acceptance gap reconciliation — 13 November 2026
 
-## New unverified local-source candidate — 13 November 2026
+## LearningSubmissionRevision browser acceptance — 13 November 2026
 
-`LearningSubmissionRevision` now has authored exact-task-author delivery,
-privacy, read/deep-link, deduplication, and post-review suppression assertions
-in the focused integration and guarded learning-browser source. They have not
-been run on a disposable PostgreSQL/Chrome instance and do **not** change the
-last verified learning count (9/9). See the
-[revision acceptance candidate](./PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
-The conditional teacher-assignment fixture is the likely one-file skip in the
-529-pass/1-skip run, but source inspection does not replace the reporter. The
-historical intermittent enrollment-withdrawal HTTP 500 also remains a separate
+At source `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`, the guarded learning
+browser passed **10/10** and the selected database integration/fixture tests
+passed **3/3** (22 unrelated tests filtered). The run used fresh,
+nonce-attested PostgreSQL 17 on mountless tmpfs and loopback port 5434; all
+**89/89 migration checksums**, Prisma generation and the production build
+passed. The complete runner exited 0 after application, database, fixture and
+Chrome-profile cleanup; ports 5434 and 3001 were free.
+
+The new browser case verifies that an actual pending pupil submission creates
+one generic notification for the exact task-author teacher, excludes other
+school roles, pupils, guardians and a foreign-school account, persists keyboard
+read state, follows an authorized deep link, remains deduplicated after worker
+replay, and passes axe/overflow checks at 375/768/1280px. The subsequent
+independent review suppresses that old teacher notice. Node guards passed
+207/207; formatting, ESLint, TypeScript and dependency audit passed (0
+vulnerabilities). Full Vitest and the official local wrapper were not run for
+this test/harness-only slice. See the [candidate checkpoint](./PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
+
+The historical intermittent enrollment-withdrawal HTTP 500 remains a separate
 unresolved diagnostic, not a proven production fix. Phase 10/11 stay PARTIAL.
 
-## Latest verified current source
+## Latest focused source and cumulative-gate provenance
+
+The latest focused learning source is
+`6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`: authenticated browser 10/10,
+focused integration/fixture tests 3/3, 89 exact migrations, production build,
+207/207 Node guards, formatting/lint/typecheck and 0-vulnerability audit all
+passed. The full Vitest and official `verify:local` wrapper were not rerun at
+that source. The complete result is recorded in the
+[submission-revision checkpoint](./PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
 
 At source `64eb68ea662b4f096328f3205b2db65000b68e25`, the authenticated
 learning browser passed **9/9**, including LearningSubmissionReview delivery,
@@ -28,7 +46,8 @@ family browser **4/4** at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, with its
 finance source integration **1/1**. The final source has no intervening
 financial/notification runtime, schema or migration changes.
 
-Current-source sequential local gates at `64eb68e` passed: **207/207** Node
+The last full current-source sequential local gates at `64eb68e` passed:
+**207/207** Node
 guards, **529 passed and 1 skipped** Vitest tests (**58 passed, 1 skipped
 files**), 89/89 migration checksums, Prettier, ESLint, TypeScript, production
 build and strict dependency audit (**0 vulnerabilities**). The nonce-attested
@@ -137,8 +156,8 @@ source has current authenticated browser evidence.
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Official notices and class announcements | Preserve independent typed outboxes and authorization. Notice/inbox browser passed 12/12 at `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; class browser passed 6/6 on the integrated source at `e599b2d512dbd805e01ae6df73d6348bffa7360e`.                                                                                                                                                                                                                                                                | Implemented; both slices verified                    | Full P10-08/browser coverage; BFCache remains unverified                                                                      |
 | Academic (7 sources)                     | Attendance, correction request/decision, lesson note/release, and result-sheet evidence/review use source-specific predicates. Attendance browser 4/4, attendance corrections 5/5 at `a831f455946d53dd7382e283f60fe614b392d538`, lesson notification browser 3/3 at `1c31189da76fead5261dfaa394e9d7f16a841588`, and result-sheet browser 6/6 passed; correction integration suite 13/13 passed. | Implemented; partially verified                      | Remaining per-source browser coverage and cumulative P10-08                                                                    |
-| Learning and library (5 sources)         | Assignment, submission revision/review, catalog release, and approved asset release use current pupil/teacher/asset-rights predicates. Clean authenticated learning browser passed 8/8 at `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; current catalog/asset browser passed 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`.                                                                                                                                                                           | Implemented; learning and catalog slices verified    | Cumulative P10-08                                                                                                             |
-| Reports and finance (6 sources)          | Report publication/guardian acknowledgment and fee-account release/receipt/payment-evidence/review use current publication, relationship, enrollment, and independent-review predicates. Fresh guarded authenticated family browser passed 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`; report/finance fixtures passed 5/5 and 1/1, respectively.                                                                                                                                          | Implemented; current workflow slice verified         | Remaining per-source browser coverage and cumulative P10-08                                                                    |
+| Learning and library (5 sources)         | Assignment, submission revision/review, catalog release, and approved asset release use current pupil/teacher/asset-rights predicates. LearningSubmissionReview passed 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`; LearningSubmissionRevision passed 10/10 at `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`; catalog/asset browser passed 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`. | Implemented; learning and catalog slices verified    | Cumulative P10-08                                                                                                             |
+| Reports and finance (6 sources)          | Report publication/guardian acknowledgment and fee-account release/receipt/payment-evidence/review use current publication, relationship, enrollment, and independent-review predicates. Guarded family browser passed 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`; report/finance fixtures passed 5/5 and 1/1, respectively; the PaymentVerificationDecision scenario passed 4/4 at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`.                                                                                     | Implemented; current workflow slice verified         | Remaining per-source browser coverage and cumulative P10-08                                                                    |
 | Teacher assignment lifecycle             | `TeacherClassSubjectAssignmentEvent` notifies only the current school owner and exact active target teacher. Authenticated browser passed 6/6 at `29f9b8dd9fda46b549b6e03dac8ac935961927b4`; the current source integration and fixture staging tests passed 1/1 each. It is distinct from membership/ScopeGrant changes.                                                                                                                        | Implemented; focused browser slice verified          | Cumulative P10-08                                                                                                             |
 | Authentication and credentials           | Separate account/platform security channel. Focused integration passed 9/9 at `39e07c670f6f03c081cdc7efe5e8716c452edbec`, including synthetic `CREDENTIAL_SET`, password `CREDENTIAL_CHANGED`, `CREDENTIAL_REMOVED`, current-subject delivery and revocation. Current authenticated browser passed 5/5 at `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`, including a real password change, current-subject notification, deduplicated replay, read state, deep links, worker authorization and revocation. | Implemented; account-security browser slice verified | Permission-audit recipient delivery remains pending under D-064; other source-specific browser evidence and cumulative P10-08 |
 | Membership and ScopeGrant changes        | Immutable actual source/audit/outbox capture exists; no recipient is inferred from actor or subject.                                                                                                                                                                                                                                                                                                                                                                                                    | Policy-blocked under D-064                           | Keep events pending until recipient, authorization, inactive-school, and revocation rules are defined and tested              |
@@ -161,7 +180,7 @@ rather than one cumulative acceptance run.
 | COM-REQ-001 / P10-03    | Historical 6-case class browser run                                                                                                                                                      | Integrated source/provenance reconciliation                                                                                                                                                                                                          | Partial           |
 | LIB-REQ-001 / P10-04–05 | Historical 7-case library browser run                                                                                                                                                    | Current asset/rights revocation and integrated coverage                                                                                                                                                                                              | Partial           |
 | LIB-REQ-001 / P10-06    | Current authenticated learning browser 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`, including positive enrollment/account-link baseline, authorized enrollment revocation, approved-asset rights and LearningSubmissionReview delivery | Broader source coverage and full P10-08 cumulative acceptance                                                                                                                                                                                        | Partial           |
-| AUD-REQ-001 / P10-07    | Academic, family/report browser 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`, PaymentVerificationDecision family browser 4/4 at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, audit/security, attendance correction 5/5 at `a831f455946d53dd7382e283f60fe614b392d538`, teacher assignment 6/6 at `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, result sheet 6/6, LearningSubmissionReview 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25` | Permission-audit audiences remain pending under D-064; uncovered source browsers and complete source/cumulative P10-08 evidence                                                                                                                     | Partial           |
+| AUD-REQ-001 / P10-07    | Academic, family/report browser 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`, PaymentVerificationDecision family browser 4/4 at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, audit/security, attendance correction 5/5 at `a831f455946d53dd7382e283f60fe614b392d538`, teacher assignment 6/6 at `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, result sheet 6/6, LearningSubmissionReview 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`, LearningSubmissionRevision 10/10 at `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be` | Permission-audit audiences remain pending under D-064; uncovered source browsers and complete source/cumulative P10-08 evidence                                                                                                                     | Partial           |
 | P10-08                  | Fresh database, exact migration checksums, focused source integration/browser checks, current-source Node guards, formatting, lint, TypeScript, build and dependency audit               | Current-source gates passed at `64eb68e` (207 guards, 529 passed/1 skipped Vitest, static/type/build/audit); LearningSubmissionReview 9/9 at `64eb68e` and PaymentVerificationDecision family browser 4/4 at `86b7acc`; remaining source/requirements reconciliation and persisted BFCache under `no-store` remain open | Partial |
 | DEL-REQ-001             | Lifecycle integration 12/12 at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`, 89 exact checksums; authenticated browser 7/7 at `839744e55df1c381de9821e7302eb16ab5cd8ed1`                   | Supported source is never-submitted lesson drafts; local authenticated operator batch exists, but production scheduler, backlog/failure monitoring and deployment runbook are unverified; no generic additional-source adapter; preserve D-063/D-064 | Partial           |
 | D-063                   | Protected history and PURGE_BLOCKED controls                                                                                                                                             | No physical purge without separate authorization                                                                                                                                                                                                     | Enforced boundary |
@@ -169,7 +188,7 @@ rather than one cumulative acceptance run.
 
 ## Priority engineering work
 
-1. Reconcile remaining supported Phase 10 source/browser requirements and P10-08 privacy/traceability using the [source-recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md). LearningSubmissionReview passed 9/9 and current-source local gates passed at `64eb68e`; PaymentVerificationDecision passed 4/4 at `86b7acc`. Keep permission-audit audiences pending under D-064. Chromium excluded the private `no-store` page from BFCache, so persisted restoration remains unexercised without weakening privacy.
+1. Reconcile remaining supported Phase 10 source/browser requirements and P10-08 privacy/traceability using the [source-recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md). LearningSubmissionReview passed 9/9 and the LearningSubmissionRevision slice passed 10/10 at `6c8a6e4`; the last full local gates passed at `64eb68e`; PaymentVerificationDecision passed 4/4 at `86b7acc`. Keep permission-audit audiences pending under D-064. Chromium excluded the private `no-store` page from BFCache, so persisted restoration remains unexercised without weakening privacy.
 2. Keep Phase 11 expiry processing on the documented, tested source scope; verify production scheduler cadence, crash/restart operations, backlog/failure monitoring and runbook, and any additional source adapters before claiming full DEL-REQ-001.
 3. Keep unsupported D-064 recipients and delivery adapters disabled; never physically purge D-063 protected history.
 

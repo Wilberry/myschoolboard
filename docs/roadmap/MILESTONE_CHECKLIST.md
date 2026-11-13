@@ -2,11 +2,12 @@
 
 ## Controlled Phase 10–11 integration — status through 13 November 2026
 
-- [ ] Execute the new `LearningSubmissionRevision` task-author-only browser
-      scenario and focused integration test on a fresh nonce-attested disposable
-      PostgreSQL/Chrome environment. The test candidate is authored, NOT PASS;
-      the guarded learning suite should now require 10/10 after actual execution.
-      See [candidate checkpoint](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
+- [x] `LearningSubmissionRevision` task-author-only browser acceptance passed
+      10/10 at `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`; focused disposable
+      database integration/fixture selection passed 3/3 (22 unrelated tests
+      filtered), with 89 exact migration checksums, production build and
+      complete runner cleanup. See
+      [candidate checkpoint](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
 
 - [x] Created an isolated integration branch from Phase 10; Phase 11 reconciled
       without merging either feature branch into `main`.
@@ -83,10 +84,12 @@
       ran sequentially; `npm ci` and the `verify:local` wrapper were not run
       because dependencies were already present and manifests were unchanged.
 - [ ] Remaining supported-source browser/requirements reconciliation for
-      P10-07/P10-08; LearningSubmissionReview is verified at 9/9 and
-      PaymentVerificationDecision at 4/4 above. Keep permission-audit audiences
-      pending under D-064. Persisted BFCache restoration remains unverified
-      under private `no-store`; whole-phase acceptance remains open.
+      P10-07/P10-08; LearningSubmissionReview is verified at 9/9,
+      LearningSubmissionRevision at 10/10, and PaymentVerificationDecision at
+      4/4 above. The full Vitest suite was not rerun at the revision-test
+      source. Keep permission-audit audiences pending under D-064. Persisted
+      BFCache restoration remains unverified under private `no-store`;
+      whole-phase acceptance remains open.
 - [ ] Approve and implement production retention scheduler cadence,
       restart/retry operations and backlog/failure monitoring before treating
       DEL-REQ-001 as fully accepted. A deployment contract is documented in

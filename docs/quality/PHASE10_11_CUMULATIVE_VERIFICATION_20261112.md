@@ -71,6 +71,42 @@ the browser waited for outstanding pupil requests and the integration test
 drained its earlier queue before creating the review event. No authorization,
 privacy or recipient assertions were weakened.
 
+## Phase 10 LearningSubmissionRevision notification — 13 November 2026
+
+At source `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`, the guarded
+`bash scripts/verify-phase10-learning-browser.sh learning` runner exited 0.
+Preflight confirmed at least 5 GB free storage, Docker over the local Unix
+socket, free loopback ports 5434 and 3001, and Chrome 148.0.7778.96. The runner
+created a fresh nonce-attested PostgreSQL 17 container with mountless tmpfs
+storage and only a `127.0.0.1:5434` binding. Prisma generation, fresh migration
+deployment and **89/89 exact migration checksums** passed.
+
+- **PASS 3/3 focused integration/fixture tests**: approved-image-rights fixture,
+  exact LearningSubmissionReview recipient, and LearningSubmissionRevision
+  task-author recipient. The test-name filter skipped 22 unrelated cases;
+  those are not reported as passes.
+- **PASS 10/10 authenticated Chrome browser scenarios.** New
+  `P10-TASK-BR-10` created pending pupil work through the actual authenticated
+  UI, confirmed one generic delivery to the exact task-author teacher, denied
+  other school roles, other pupils, guardians and the foreign-school account,
+  verified private/no-store inbox, persisted keyboard read state, authorized
+  deep link, sequential worker replay/idempotency and axe/overflow checks at
+  375/768/1280px. The following independent teacher review suppressed that
+  historical notification in the inbox and denied changing its state.
+- The production build passed. Before the runner, `npm run format:check`,
+  `npm run lint`, `npm run typecheck`, shell/JavaScript syntax and diff checks
+  passed. Afterward `npm run verify:local:guards` passed **207/207** and
+  `npm audit --audit-level=high` reported **0 vulnerabilities**.
+- Teardown completed with runner exit 0: application, synthetic fixture,
+  database container and private Chrome profile were removed; ports 5434 and
+  3001 were free and no task-owned container/profile remained. Private reports
+  were retained under `/tmp/msb-phase10-learning-browser-waudLR`.
+- No application runtime, migration, schema, recipient contract or dependency
+  changed. The full Vitest suite and official `verify:local` wrapper were not
+  rerun; the previous 529-pass/1-skip full-suite evidence remains tied to
+  `64eb68e`. This source-specific test/harness acceptance does not complete
+  P10-07/P10-08.
+
 ## Phase 10 teacher-assignment notification browser — 13 November 2026
 
 At source commit `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, the guarded

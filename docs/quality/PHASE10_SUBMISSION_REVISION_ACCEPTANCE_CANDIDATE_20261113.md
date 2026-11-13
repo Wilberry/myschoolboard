@@ -1,14 +1,13 @@
 # Phase 10 — Submission-revision notification acceptance candidate
 
-**Status: CODE AND TESTS AUTHORED; POSTGRESQL/CHROME ACCEPTANCE NOT EXECUTED FOR THIS CANDIDATE.**
+**Status: SOURCE-SPECIFIC ACCEPTANCE PASSED; WHOLE PHASE 10 ACCEPTANCE REMAINS OPEN.**
 
-This change was prepared from the uploaded `myschoolboard-integration-source.zip`
-archive exported from the clean local `integration/phase10-11-d064` checkout on
-13 November 2026. The archive does not include `.git` history, so the reported
-source commit must be checked again when applying the patch. Previous source
-`64eb68ea662b4f096328f3205b2db65000b68e25` passed the 9/9 learning browser
-and 529-passed/1-skipped cumulative Vitest gates; this candidate has no such
-runtime evidence yet.
+This change was prepared from the uploaded source patch applied to clean
+`integration/phase10-11-d064` at
+`d8cd5a10e9a7708c60d6a5b26eaa3adffb8c8e5c`, then committed and verified at
+`6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`. Prior full Vitest evidence
+(`529 passed, 1 skipped`) remains at `64eb68e`; the full Vitest suite was not
+repeated for this test/harness-only change.
 
 ## Requirement, contract, and test scope
 
@@ -39,48 +38,42 @@ its earlier 9/9 browser evidence is not reclassified. D-064 keeps unsupported
 membership, ScopeGrant, operational and trash audiences pending. D-063 retains
 protected history without physical purge.
 
-## Executed checks in the isolated source-archive environment
+## Executed checks on the integration worktree
+
+- **PASS 3/3 focused PostgreSQL integration/fixture tests** (22 filtered
+tests skipped) on a fresh, nonce-attested PostgreSQL 17 database with
+mountless tmpfs storage, loopback-only port 5434 and all 89 exact migration
+checksums verified.
+- **PASS 10/10 authenticated Chrome browser scenarios** at source
+`6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`, including the new
+`P10-TASK-BR-10` task-author-only notification workflow and subsequent
+post-review suppression in `P10-TASK-BR-02`. Chrome 148.0.7778.96 and local
+axe-core were used.
+- **PASS:** Prisma generation, fresh migration deployment and production
+build in the guarded runner; Node regression guards **207/207**; Prettier,
+ESLint, TypeScript and `npm audit --audit-level=high` (**0 vulnerabilities**).
+- The full runner exited 0 after application, database, fixture and Chrome
+profile cleanup. Ports 5434 and 3001 were free, no owned disposable
+container or Chrome profile remained. Private run output was retained at
+`/tmp/msb-phase10-learning-browser-waudLR`.
+- `npm test` and the official `npm run verify:local` wrapper were not run.
+The selected test run skipped the other 22 test cases by its name filter;
+they are not reported as full-suite passes.
 
 - **PASS:** `node --check scripts/verify-phase10-learning-browser.mjs`,
-  `bash -n scripts/verify-phase10-learning-browser.sh`, `git diff --check`,
-  and TypeScript 5 syntax parsing of the changed integration test (0 syntax
-  diagnostics).
-- **PASS 6/6:** `node --test scripts/phase10-browser-process.test.mjs
-scripts/verify-phase9-disposable.test.mjs` (process cleanup and disposable
-  database attestation unit tests; no database mutation).
-- **BLOCKED, not PASS:** `npm run verify:local:guards` reported 198 passing
-  checks plus one failed-to-load test file because the source ZIP excludes
-  `node_modules` and the `pg` package is not installed in this sandbox.
-  This is a missing-dependency environment error, not a passing 207-guard
-  local verification result. Full local Node/Vitest acceptance remains open.
-- **NOT RUN:** PostgreSQL 17, migrations, Prisma generation, actual Vitest,
-  authenticated Chrome, axe runtime, TypeScript semantic typecheck, full lint,
-  Prettier and production build. No source modification or GitHub action was
-  performed on the user's laptop or remote branch.
+`bash -n scripts/verify-phase10-learning-browser.sh`, `git diff --check`,
+## Evidence scope and remaining local acceptance
 
-## Local execution required for acceptance
+The verified recipient is the exact current task author while the source's
+current pupil account-link, enrollment and unreviewed-submission predicates
+allow access. D-064 membership/ScopeGrant, operational and trash audiences
+remain pending; D-063 protected history remains non-purgeable. No runtime
+authorization, recipient contract, schema, migration or dependency changed.
 
-1. Apply the patch only on the expected clean integration branch and verify
-   the actual starting HEAD/diff. Keep the other worktrees unchanged.
-2. Check `df -h /` (at least 5 GB available), local Unix-socket Docker,
-   free ports 5434/3001 and the existing fresh, nonce-attested, loopback-only
-   mountless PostgreSQL 17 runner. Do not use a shared database.
-3. Run syntax, Prettier/ESLint/TypeScript and the guarded
-   `bash scripts/verify-phase10-learning-browser.sh learning`. The
-   `npm run verify:phase10:learning-browser` entry invokes only the low-level
-   Node harness and must not replace its guarded shell wrapper. The wrapper's
-   selected source integration,
-   synthetic fixture, 89 checksums, production build, all ten authenticated
-   scenarios and full resource cleanup **must all exit 0**.
-4. The runner now selects three named integration tests (asset-rights fixture,
-   submission revision recipient, and submission review recipient); verify
-   **3/3** pass before browser startup. The selection remains additive.
-5. Then execute the required current-source local regression, security and
-   audit checks with fresh attested disposable data. A passed former source
-   SHA does not substitute for current-source evidence.
-6. Record the actual tested commit, version, browser counts, Vitest totals,
-   the reason for every skip, cleanup, security/privacy limitations and
-   remaining P10-08 requirements; only then mark this slice accepted.
+The previous source-archive notes below describe checks from that separate
+environment; they are historical and are not acceptance evidence for the
+integration worktree run above. The full Vitest suite and official local
+wrapper remain outstanding at current source.
 
 ## Other open findings (not closed by this patch)
 
@@ -96,4 +89,4 @@ scripts/verify-phase9-disposable.test.mjs` (process cleanup and disposable
 - The official local wrapper, final whole-phase traceability, and Phase 11
   deployment/scheduler/monitoring/restart gates remain outstanding.
 
-**Exit gate: BLOCKED until the new code is executed and verified locally.**
+**Exit gate: PASS for this source-specific submission-revision slice; BLOCKED for whole-phase P10-07/P10-08 and Phase 11 acceptance.**

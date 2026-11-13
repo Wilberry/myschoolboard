@@ -1,15 +1,25 @@
 # Project Status
 
-## Phase 10 submission-revision browser candidate — unverified, 13 November 2026
+## Phase 10 submission-revision notification acceptance — 13 November 2026
 
-The uploaded integration source now has additional `LearningSubmissionRevision`
-recipient, read/deep-link, replay, accessibility and post-review suppression
-test coverage authored in its guarded learning browser and focused integration
-suite. It has **not** passed a fresh database or authenticated-browser run;
-the last verified learning count remains 9/9. Details:
-[acceptance candidate](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
-No runtime authorization, schema, migration or notification audience changed.
-P10-07/P10-08 and Phase 10/11 remain partial.
+At source `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`, the guarded authenticated
+learning browser passed **10/10**; the three selected source integration and
+fixture tests passed **3/3** (22 unrelated tests filtered). The fresh,
+nonce-attested PostgreSQL 17 mountless-tmpfs database was loopback-only, all
+**89/89 migration checksums** passed, Prisma generation and production build
+passed, and the complete runner exited 0 after application, database,
+synthetic fixture and Chrome-profile cleanup. Node regression guards passed
+**207/207**, Prettier, ESLint and TypeScript passed, and the dependency audit
+reported **0 vulnerabilities**.
+
+The new scenario verified actual pending `LearningSubmissionRevision`
+delivery only to the exact task-author teacher, generic/private content,
+read state, authorized deep link, idempotent sequential worker replay,
+unauthorized-recipient exclusion, axe/overflow at 375/768/1280px, and
+suppression after independent teacher review. No runtime authorization,
+schema, migration, recipient contract or dependency changed. Full Vitest and
+the official `verify:local` wrapper were not rerun. Phase 10/11 remain partial;
+see the [candidate evidence](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
 
 ## Teacher-assignment notification acceptance — 13 November 2026
 
@@ -853,3 +863,68 @@ checks are still required. No recipient result release is authorized.
   Learning/payment source-specific slices and the current-source cumulative
   local test/build/audit gates passed, but both phases remain partial and
   neither is merge-ready.
+
+## Phase 10 LearningSubmissionRevision checkpoint — 13 November 2026
+
+- **Phase and milestone:** Phase 10 P10-07 `LearningSubmissionRevision`
+  source-recipient acceptance; focused P10-08 regression and browser gate.
+- **Requirement IDs addressed:** AUD-REQ-001 and LIB-REQ-001 evidence only;
+  neither requirement is newly complete.
+- **Files and modules changed:** `scripts/verify-phase10-learning-browser.mjs`,
+  `scripts/verify-phase10-learning-browser.sh`,
+  `src/modules/learning-assignments/assignments.integration.test.ts`, and
+  acceptance, traceability and roadmap documentation. No notification runtime
+  code changed.
+- **Database migrations:** None; all existing 89 migrations were deployed to
+  the fresh test database and exact checksums verified.
+- **Authorization implications:** No recipient policy changed. The current
+  source predicate continues to authorize only the exact active task author
+  while the pupil account link/enrollment and latest unreviewed submission
+  remain valid. D-064 audiences remain pending; D-063 protected history
+  remains non-purgeable.
+- **Tests added:** Focused integration acceptance of actual
+  `LearningSubmissionRevision` event delivery, exact teacher membership,
+  other-account exclusions, generic content, replay/read idempotency,
+  enrollment/link revocation predicates, and suppression after teacher review.
+  Added authenticated browser scenario `P10-TASK-BR-10`; worker invocations
+  are sequential to avoid the known concurrent-drain conflict while still
+  exercising replay/deduplication.
+- **Tests executed and actual results:** At code source
+  `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`, fresh nonce-attested,
+  loopback-only, mountless-tmpfs PostgreSQL 17 passed all 89/89 migration
+  checksums; selected fixture/integration tests passed 3/3 with 22 unrelated
+  cases filtered; authenticated Chrome/axe browser passed 10/10; the Node
+  regression guard suite passed 207/207; dependency audit found 0
+  vulnerabilities. The runner exited 0 after cleanup.
+- **Build, lint and type-check:** Prisma generation and production build passed
+  in the guarded runner; `npm run format:check`, `npm run lint`,
+  `npm run typecheck`, shell/JavaScript syntax and diff checks passed.
+- **Security and tenant-isolation considerations:** Synthetic accounts only;
+  private/no-store inbox, generic payload, exact recipient and destination
+  authorization, foreign-school exclusion and post-review suppression checked.
+  No shared/production data, external notifications, GitHub Actions, merge or
+  deployment. Database container, application, fixture and Chrome profile
+  were removed; ports 5434 and 3001 were free.
+- **Known limitations:** Full Vitest and official `verify:local` wrapper were
+  not run; 22 tests were filtered from the focused selection. Prior 529/1
+  cumulative evidence remains at `64eb68e`, not this candidate source. Genuine
+  persisted BFCache remains unverified under private `no-store`; the historical
+  enrollment-withdrawal HTTP 500 remains an unresolved separate diagnostic.
+- **Deviations from documentation:** The supplied worker replay calls were
+  changed from concurrent to sequential because existing history records a
+  concurrent outbox conflict; this preserves two actual replays without
+  relaxing assertions.
+- **Documentation files updated:** `docs/quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md`,
+  `docs/quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md`,
+  `docs/quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md`,
+  `docs/quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md`,
+  `docs/requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md`,
+  `docs/roadmap/CURRENT_STATUS.md`,
+  `docs/roadmap/MILESTONE_CHECKLIST.md`, and
+  `docs/roadmap/IMPLEMENTATION_ROADMAP.md`.
+- **Remaining tasks:** Reconcile remaining supported Phase 10 source/browser
+  acceptance and whole-phase P10-08; leave D-064 audiences pending; preserve
+  BFCache limitation; complete Phase 11 production retention operations
+  without an arbitrary schedule.
+- **Exit-gate result:** **PASS** for this source-specific submission-revision
+  slice; **BLOCKED** for whole Phase 10/11 acceptance and merge readiness.
