@@ -377,7 +377,7 @@ try {
       );
     },
   );
-  if (process.env.PHASE10_LEARNING_REVIEW_BROWSER_ENABLED === "true") {
+  const runLearningReviewCheck = async () =>
     await check(
       "P10-TASK-BR-09 LearningSubmissionReview notification exact recipient, read, deep link, privacy and revocation",
       async () => {
@@ -603,7 +603,6 @@ try {
         }
       },
     );
-  }
   await check(
     "P10-TASK-BR-03 guardian, foreign-school and identity-forgery denial",
     async () => {
@@ -869,6 +868,8 @@ try {
         .waitFor();
     },
   );
+  if (process.env.PHASE10_LEARNING_REVIEW_BROWSER_ENABLED === "true")
+    await runLearningReviewCheck();
   await check(
     "P10-TASK-BR-08 audited enrollment revocation denies an authenticated pupil while preserving peer access",
     async () => {
