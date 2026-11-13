@@ -449,9 +449,11 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
         throw Error("Fresh synthetic browser teacher sign-in failed");
 
       let browserPrimaryRegisterId = "";
+      let browserDecisionRegisterId = "";
       for (const [index, sectionId, reviewer] of [
         ["primary", primary, "head"],
         ["secondary", secondary, "principal"],
+        ["decision", primary, "head"],
       ] as const) {
         const classId = `correction-browser-${index}-${tag}`;
         const studentId = `correction-browser-student-${index}-${tag}`;
@@ -517,6 +519,7 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
             `Fresh synthetic attendance approval status ${approved.status}`,
           );
         if (index === "primary") browserPrimaryRegisterId = browserRegisterId;
+        if (index === "decision") browserDecisionRegisterId = browserRegisterId;
       }
 
       // Only enable the already-reviewed academic adapter on the attested
@@ -533,7 +536,7 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
       const freshAttendance = freshInbox.items.filter(
         (item) => item.href === `/schools/${schoolA}/attendance`,
       );
-      if (freshAttendance.length !== 2)
+      if (freshAttendance.length !== 3)
         throw Error(
           `Fresh synthetic attendance delivery count ${freshAttendance.length}`,
         );
@@ -591,9 +594,30 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
           (item) => item.href === `/schools/${schoolA}/attendance-corrections`,
         )
         .map((item) => item.id);
+      const decisionEntry = await prisma.attendanceEntry.findFirstOrThrow({
+        where: { schoolId: schoolA, registerId: browserDecisionRegisterId },
+      });
+      const decisionCorrection = await correction(
+        browserRecipient,
+        {
+          entryId: decisionEntry.id,
+          expectedMark: "PRESENT",
+          proposedMark: "LATE",
+          reason: "Synthetic browser attendance correction decision",
+        },
+        schoolA,
+        browserDecisionRegisterId,
+      );
+      if (decisionCorrection.status !== 201)
+        throw Error(
+          `Fresh synthetic decision correction request status ${decisionCorrection.status}`,
+        );
+      const browserDecisionCorrectionId = (await decisionCorrection.json())
+        .correction.id;
+      await deliverAttendance();
       const browserDecision = await decide(
         "head",
-        browserCorrectionId,
+        browserDecisionCorrectionId,
         "APPROVE",
       );
       if (browserDecision.status !== 200)
@@ -623,6 +647,7 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
           registerA,
           registerB,
           browserRegister: browserPrimaryRegisterId,
+          browserDecisionRegister: browserDecisionRegisterId,
           browserCorrectionId,
           reviewerNotificationId: reviewerAfter[0].id,
           requesterNotificationId: requesterAfter[0].id,
