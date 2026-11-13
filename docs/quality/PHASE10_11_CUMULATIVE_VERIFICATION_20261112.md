@@ -12,10 +12,94 @@
 - Phase 10 learning identity-revocation browser acceptance evidence source: `009a0128c01802670725e79833006a09a931499f`.
 - Phase 10 family/report/finance browser evidence source: `001657098ff086f5fc9406f6f8c296804668889f`.
 - Phase 10 attendance-correction notification browser evidence source: `a831f455946d53dd7382e283f60fe614b392d538`.
+- Phase 10 teacher-assignment notification browser evidence source: `29f9b8dd9fda46b549b6e03dac8ac935961927b4`.
 - The result-sheet commits modify fixture/test and browser verification harnesses, not application implementation. This document **does not claim a cumulative re-run at the current HEAD**.
 - Comparing `e599b2d512dbd805e01ae6df73d6348bffa7360e` (class/catalog browser source) with the family run source `001657098ff086f5fc9406f6f8c296804668889f` shows no changes under `app/`, `src/` or `prisma/`. The class/library browser evidence remains applicable to those unchanged runtime sources; this family run did not rerun it.
 - This newer checkpoint supersedes _pending test-run_ statements in the 11 November integration snapshot; it does not supersede that document's policy blocks or unaccepted requirements.
 - Reports were read from private disposable local test runs and reduced to non-sensitive outcomes. Database passwords, nonces, authentication fixtures, raw logs, session cookies and PDFs are **not included**.
+
+## Phase 10 teacher-assignment notification browser — 13 November 2026
+
+At source commit `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, the guarded
+`npm run verify:phase10:teacher-assignment-browser` runner exited 0 after all
+**6/6 authenticated Chrome scenarios passed**. Chrome was
+148.0.7778.96. Preflight found 11,207,680 KiB available, free loopback ports
+5434 and 3001, and Docker at `unix:///var/run/docker.sock`. The runner created
+a fresh PostgreSQL 17 container with the expected task label, mountless tmpfs
+data directory and a 127.0.0.1-only port binding; the browser independently
+verified that nonce-attested disposable database identity. Prisma generation,
+all 89 fresh migrations, **89/89 exact checksums**, the focused source
+integration test (**1/1**) and fixture-staging test (**1/1**) passed. The
+production build passed.
+
+- **PASS** `P10-ASSIGNMENT-BR-01` — the authenticated School Super Admin
+  created the assignment through the real teacher-assignment API. The response
+  was ACTIVE, the worker subsequently delivered its actual captured source
+  event, and a teacher's attempted mutation was concealed with 404.
+- **PASS** `P10-ASSIGNMENT-BR-02` — one worker pass delivered exactly two
+  notifications (owner and exact target teacher); an immediate second pass
+  processed no event and created no duplicates.
+- **PASS** `P10-ASSIGNMENT-BR-03` — unrelated and replacement teachers,
+  School Admin, student, parent, platform support account and foreign-school
+  teacher received no assignment event or protected content.
+- **PASS** `P10-ASSIGNMENT-BR-04` — the owner revoked the first assignment
+  through the audited route and created a replacement for a different teacher.
+  The former target received only the two generic events addressed to that
+  target, not the replacement teacher's event. The owner-only audit view showed
+  both create events and the revocation; the teacher's audit API request was
+  denied and its rendered page exposed no owner audit content.
+- **PASS** `P10-ASSIGNMENT-BR-05` — the owner marked a notification read in the
+  inbox UI; persisted state remained read after navigation, history return and
+  reload. Owner and teacher destinations were exercised, and the teacher could
+  not use the administrator assignment reader.
+- **PASS** `P10-ASSIGNMENT-BR-06` — the 375px and 768px inbox layouts had no
+  horizontal overflow and zero axe WCAG 2.1 A/AA violations; sign-out
+  succeeded, after which the notification API returned 401.
+
+The complete runner removed the application process, synthetic fixture files,
+owned container and private Chrome profile. Ports 5434 and 3001 were free and
+no owned container or browser profile remained. The browser test uses history
+navigation and reload; it makes **no persisted-BFCache claim**. The former
+teacher remains an active target membership and therefore retains only that
+teacher's generic historical assignment-event notifications; this test does
+not claim assignment revocation revokes the underlying membership or erases
+immutable event history. It verifies that the former target does not receive
+the replacement teacher's event. D-064 membership/ScopeGrant, operational
+lifecycle and trash audiences remain pending.
+
+Earlier attempts were retained as private logs. A direct unguarded Vitest
+invocation was stopped by the required disposable-database guard before test
+execution or database writes. At source `1a45d40fc39c24806772bbb6593ddbe8e918dca6`,
+the first guarded run stopped because the existing selected integration test
+required its own learning-fixture path; the owned container was removed. At
+`e5701cc6436c4edd63911b5840dbc26e0cf7eaa5`, Playwright first rejected passing
+`--user-data-dir` to `browserType.launch`; a later attempt passed 3/6 scenarios
+and exposed an invalid assertion that treated Next.js `notFound()` page status
+200 as authorization. The harness now uses the repository's owned Chrome/CDP
+profile lifecycle and checks both the protected audit API and rendered
+owner-only content. The final run above passed without changing application
+authorization or weakening recipient assertions.
+
+This closes the focused authenticated browser slice for
+`TeacherClassSubjectAssignmentEvent`; it does not complete TCH-REQ-001,
+AUD-REQ-001, P10-07 or P10-08. On the same source, Node regression guards
+passed **207/207**, Prettier, ESLint, TypeScript and
+`npm audit --audit-level=high` passed with **0 vulnerabilities**. The browser
+runner separately passed fresh migration deployment/checksums, Prisma
+generation, focused source Vitest and fixture staging, and production build.
+The complete 527-test Vitest suite and official `npm run verify:phase9:local`
+wrapper were not rerun; this slice changed only browser/test harness and a
+package command, not application runtime, migrations or dependencies. The
+previous full cumulative gate at
+`e599b2d512dbd805e01ae6df73d6348bffa7360e` remains historical evidence, not
+a current-HEAD full-suite result.
+
+The source matrix identifies the next source-specific browser gaps as
+`LearningSubmissionReview` delivery and the post-decision
+`PaymentVerificationDecision` notification action. Permission-audit recipient
+delivery remains pending under D-064. Persisted BFCache restoration remains
+unverified under private `no-store`; none of these gaps is waived by the
+assignment browser run.
 
 ## Phase 10 authenticated family/report/finance browser — 13 November 2026
 
@@ -524,7 +608,7 @@ Covers trash and cross-tenant isolation, native hidden-tab/privacy and printing,
 
 ## Incomplete acceptance and strict policy boundaries
 
-- **P10-07 / P10-08: PARTIAL.** The notice/inbox (12/12 at `87b7c9d`), attendance (4/4 at `adfee0e`), attendance-correction requester/reviewer events (5/5 at `a831f455946d53dd7382e283f60fe614b392d538`), result-sheet, learning identity/enrollment revocation, approved-asset-rights, current class announcement (6/6), catalog/asset (7/7), authenticated account-security/real credential-change browser (5/5 at `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`), current lesson-notification browser (3/3 at `1c31189da76fead5261dfaa394e9d7f16a841588`), and family/report/finance browser (3/3 at `001657098ff086f5fc9406f6f8c296804668889f`) slices are verified at their cited commits. Family report integration also exercised cross-school and guardian relationship revocation; those are not distinct browser mutations. Exact teacher-assignment-change browser coverage remains open. Permission-audit recipients remain pending under D-064. These are not a fresh cumulative authenticated run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Persisted BFCache and whole-phase requirements traceability remain open; see the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
+- **P10-07 / P10-08: PARTIAL.** The notice/inbox (12/12 at `87b7c9d`), attendance (4/4 at `adfee0e`), attendance-correction requester/reviewer events (5/5 at `a831f455946d53dd7382e283f60fe614b392d538`), result-sheet, learning identity/enrollment revocation, approved-asset-rights, current class announcement (6/6), catalog/asset (7/7), authenticated account-security/real credential-change browser (5/5 at `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`), current lesson-notification browser (3/3 at `1c31189da76fead5261dfaa394e9d7f16a841588`), family/report/finance browser (3/3 at `001657098ff086f5fc9406f6f8c296804668889f`), and teacher-assignment browser (6/6 at `29f9b8dd9fda46b549b6e03dac8ac935961927b4`) slices are verified at their cited commits. Family report integration also exercised cross-school and guardian relationship revocation; those are not distinct browser mutations. Permission-audit recipients remain pending under D-064. These are not a fresh cumulative authenticated run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Persisted BFCache and whole-phase requirements traceability remain open; see the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
 - **D-064: BLOCKED / PENDING CONTRACT.** Do not infer or enable recipient audiences for membership/ScopeGrant, school/subscription operational lifecycle events or Phase 11 trash outbox. Preserve source capture without falsely recording delivery success. Specify and separately test source-specific recipients, inactive-school visibility, authorization, revocation and retention before expanding delivery.
 - **DEL-REQ-001 (Phase 11): PARTIAL at whole-phase level.** The current integrated source passed 12/12 lifecycle database tests and 7/7 authenticated browser workflows, including exact 30/90-day boundaries and `PURGE_BLOCKED`. The tested source scope remains never-submitted lesson drafts; generic additional-source adapters and production scheduling/operations are not verified. D-063 prohibits physical purge of protected history; D-064 keeps unsupported lifecycle notification recipients pending.
 - **D-063: PROTECTED.** Protected academic and audit history remains non-purgeable (`PURGE_BLOCKED`); no physical purge is authorized.
@@ -533,6 +617,6 @@ Covers trash and cross-tenant isolation, native hidden-tab/privacy and printing,
 
 ## Next acceptance actions
 
-1. Reconcile the remaining Phase 10 requirements using the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md); next implement exact teacher-assignment-change browser coverage, then run only the required current-source cumulative P10-08 gates. Family/report/finance browser acceptance passes 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`; attendance corrections pass 5/5 at `a831f455946d53dd7382e283f60fe614b392d538`. Keep permission-event notifications pending under D-064. Persisted BFCache remains unexercised under private `no-store`.
+1. Reconcile the remaining Phase 10 requirements using the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md). Teacher-assignment browser coverage is now 6/6 at `29f9b8dd9fda46b549b6e03dac8ac935961927b4`; next implement authenticated `LearningSubmissionReview` delivery and post-decision `PaymentVerificationDecision` browser workflows, then run the full current-source Vitest/official local gates and complete P10-08 traceability. Keep permission-event notifications pending under D-064. Persisted BFCache remains unexercised under private `no-store`.
 2. Implement and approve the Phase 11 deployment/monitoring contract before scheduling production retention; keep the runbook contract non-operational until those decisions are made, and do not interpret `PURGE_BLOCKED` as permission to erase history.
 3. Keep PR #111 and PR #112 draft and `main` unchanged until acceptance is explicit and evidence-backed.

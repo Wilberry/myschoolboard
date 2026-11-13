@@ -1,6 +1,6 @@
 # Milestone Checklist
 
-## Controlled Phase 10–11 integration — status through 12 November 2026
+## Controlled Phase 10–11 integration — status through 13 November 2026
 
 - [x] Created an isolated integration branch from Phase 10; Phase 11 reconciled
       without merging either feature branch into `main`.
@@ -42,6 +42,14 @@
       `e599b2d512dbd805e01ae6df73d6348bffa7360e`, with fresh nonce-attested
       PostgreSQL 17, 89 exact migration checksums, production build and
       successful resource teardown.
+- [x] Authenticated teacher-assignment notification browser passed 6/6 at
+      `29f9b8dd9fda46b549b6e03dac8ac935961927b4`; the focused source
+      integration and fixture staging tests passed 1/1 each, all 89 fresh
+      migration checksums and the production build passed, and the complete
+      runner exited 0 after cleanup.
+- [x] At `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, Node regression guards
+      passed 207/207; formatting, ESLint, TypeScript and dependency audit
+      passed, with 0 high-severity dependency vulnerabilities.
 - [x] Document the Phase 10 source-event recipient matrix and Phase 11
       retention deployment/operations contract; D-064 audiences and production
       scheduler/monitoring approval remain explicitly open.
@@ -51,8 +59,12 @@
       migration checksums, formatting, ESLint, TypeScript, production build
       and strict dependency audit (0 vulnerabilities).
 - [ ] Remaining Phase 10 source-specific browser coverage and full P10-07/08
-      acceptance; D-064 recipients stay pending and whole-phase acceptance
-      remains open.
+      cumulative acceptance; teacher-assignment coverage is now verified at
+      the source above. `LearningSubmissionReview` delivery and post-decision
+      `PaymentVerificationDecision` browser workflows remain outstanding;
+      permission-audit audiences stay pending under D-064. The full 527-test
+      Vitest suite and official `verify:phase9:local` wrapper remain required
+      at current source. Whole-phase acceptance remains open.
 - [ ] Approve and implement production retention scheduler cadence,
       restart/retry operations and backlog/failure monitoring before treating
       DEL-REQ-001 as fully accepted. A deployment contract is documented in

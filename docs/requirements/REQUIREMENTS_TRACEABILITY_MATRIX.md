@@ -1,5 +1,28 @@
 # Requirements Traceability Matrix
 
+## P10-07 authenticated teacher-assignment notification slice — 13 November 2026
+
+At source commit `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, the guarded
+`npm run verify:phase10:teacher-assignment-browser` run passed **6/6**
+authenticated Chrome scenarios. The focused source integration and synthetic
+fixture staging tests each passed **1/1**; a fresh nonce-attested, loopback-only
+PostgreSQL 17 tmpfs database verified all **89/89 migration checksums**,
+Prisma generation and production build. The complete runner exited 0 after
+removing the database container, app, fixtures and private Chrome profile.
+
+The browser exercised actual assignment creation, audited revocation and
+replacement through authorized routes; idempotent delivery to only the current
+School Super Admin and exact active target teacher; non-delivery to unrelated,
+unsupported-role and foreign-school accounts; generic historical content;
+replacement-recipient isolation; persisted read state and authorized deep
+links; owner-only audit access; 375/768px responsive axe checks; and sign-out.
+An active former target retained only that target's generic historical
+notifications and did not receive the replacement teacher's event. This does
+not assert membership revocation or deletion of immutable event history.
+Membership/ScopeGrant, operational lifecycle and Phase 11 trash notification
+audiences remain pending under D-064. This browser slice does not complete
+TCH-REQ-001 or AUD-REQ-001 and does not establish cumulative P10-08 acceptance.
+
 ## P10-07 authenticated attendance-correction notification slice — 13 November 2026
 
 At source commit `a831f455946d53dd7382e283f60fe614b392d538`, the guarded
@@ -911,7 +934,7 @@ The matrix below links requirements to the canonical domains and expected roadma
 | LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: learning browser 8/8 at `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; current catalog/asset browser 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e` with 89 exact migration checksums and cleanup; broader source and cumulative P10-08 acceptance outstanding |
 | SEC-REQ-001 | Security | All roles | Security and session controls | UserSession, AuditEvent | Auth and security | T-SEC-001 | Phase 1 | Specified |
 | DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: lifecycle DB 12/12 at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` with 89 exact checksums; browser 7/7 at `839744e55df1c381de9821e7302eb16ab5cd8ed1`; 30/90-day boundaries, holds, idempotency, rollback and `PURGE_BLOCKED` verified. Operations contract documented but production scheduling/monitoring/runbook, generic sources and whole-phase acceptance remain unverified; D-063/D-064 apply |
-| AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: source/recipient matrix records explicit adapters and D-064 pending types; class 6/6 and library 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; attendance-correction notifications 5/5 at `a831f455946d53dd7382e283f60fe614b392d538`; account-security/real credential-change browser 5/5 at `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`, lesson-notification browser 3/3 at `1c31189da76fead5261dfaa394e9d7f16a841588`, family/report/finance browser 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`, and auth/security integration 9/9 at `39e07c670f6f03c081cdc7efe5e8716c452edbec`; permission-audit recipients remain pending under D-064, with teacher-assignment browser and cumulative P10-08 outstanding |
+| AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: source/recipient matrix records explicit adapters and D-064 pending types; class 6/6 and library 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; attendance-correction notifications 5/5 at `a831f455946d53dd7382e283f60fe614b392d538`; teacher-assignment browser 6/6 at `29f9b8dd9fda46b549b6e03dac8ac935961927b4`; account-security/real credential-change browser 5/5 at `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`, lesson-notification browser 3/3 at `1c31189da76fead5261dfaa394e9d7f16a841588`, family/report/finance browser 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`, and auth/security integration 9/9 at `39e07c670f6f03c081cdc7efe5e8716c452edbec`; permission-audit recipients remain pending under D-064 and cumulative P10-08 remains outstanding |
 | SUB-REQ-001 | Subscription management | Platform Super Admin | Plans and entitlements | Subscription, Plan | Platform admin | T-SUB-001 | Phase 3 | Specified |
 | OPS-REQ-001 | Engineering operations | Engineering team | CI, migrations, monitoring | BuildConfig, Migration | DevOps and repos | T-OPS-001 | Phase 1 | Specified |
 

@@ -1,5 +1,40 @@
 # Project Status
 
+## Teacher-assignment notification acceptance — 13 November 2026
+
+At source `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, the guarded authenticated
+teacher-assignment browser passed **6/6** Chrome scenarios. The focused source
+integration test and fixture staging each passed **1/1**; a fresh
+nonce-attested, loopback-only PostgreSQL 17 tmpfs database verified all
+**89/89 migration checksums**, Prisma generation and the production build.
+The runner exited 0 after cleaning up its database, application, fixture files
+and private Chrome profile. It verified actual authorized assignment
+creation/revocation/replacement, delivery only to the current School Super
+Admin and exact active target teacher, idempotency, replacement isolation,
+generic history, owner-only audit, persisted read state, deep links,
+responsive axe checks and sign-out.
+
+The former target remained an active teacher and retained generic notifications
+for events addressed to that account; the browser verified that the account
+did not receive the replacement teacher's event. This does not claim
+assignment revocation disables the teacher's membership or deletes immutable
+history. No membership/ScopeGrant, operational lifecycle or Phase 11 trash
+recipient was enabled. At the same source, Node guards passed **207/207**,
+Prettier, ESLint and TypeScript passed, and `npm audit --audit-level=high`
+reported **0 vulnerabilities**. The full 527-test Vitest suite and official
+`npm run verify:phase9:local` wrapper were not rerun; focused integration and
+fixture tests, fresh migration checksums, Prisma generation and production
+build passed in the browser runner. The prior full local gates at
+`e599b2d512dbd805e01ae6df73d6348bffa7360e` remain historical, not current-HEAD
+full-suite evidence. The source matrix's next browser gaps are
+`LearningSubmissionReview` delivery and the post-decision
+`PaymentVerificationDecision` action. Permission-audit audiences remain
+pending under D-064, and persisted BFCache remains unverified under private
+`no-store`. Phase 10 and Phase 11 remain **PARTIAL**. See the
+[cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md),
+[source/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md),
+and [acceptance gaps](../quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md).
+
 ## Latest acceptance update — 13 November 2026
 
 At source `001657098ff086f5fc9406f6f8c296804668889f`, the guarded authenticated
