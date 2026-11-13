@@ -95,6 +95,7 @@ chmod 700 "$reports"
 report_fixture="/tmp/phase8-$(openssl rand -hex 12).json"
 financial_fixture="/tmp/phase9-$(openssl rand -hex 12).json"
 nonce="$(openssl rand -hex 24)"
+assignment_integration_fixture=''
 password="$(openssl rand -hex 24)"
 container_task=phase10-learning-browser-disposable
 if [ "$suite" = attendance-corrections ]; then
@@ -129,6 +130,9 @@ cleanup() {
     fi
   fi
   rm -f -- "$fixture" "$report_fixture" "$financial_fixture" "$reports/postgres.env"
+  if [ -n "$assignment_integration_fixture" ]; then
+    rm -f -- "$assignment_integration_fixture"
+  fi
   rm -rf -- "$reports/assets" "$reports/evidence"
   for port in 5434 3001; do
     if (echo >/dev/tcp/127.0.0.1/"$port") 2>/dev/null; then
@@ -321,7 +325,14 @@ console.log("PASS: synthetic correction and exact reviewer/requester identities 
 NODE
 elif [ "$suite" = teacher-assignment ]; then
 printf '\n=== Verify current assignment notification source integration ===\n'
-npx vitest run src/modules/learning-assignments/assignments.integration.test.ts \
+assignment_integration_fixture="/tmp/phase10-learning-$(openssl rand -hex 12).json"
+[ ! -e "$assignment_integration_fixture" ] || {
+  echo 'STOP: unexpected pre-existing assignment integration fixture path'
+  exit 1
+}
+PHASE10_BROWSER_FIXTURE_FILE="$assignment_integration_fixture" \
+  PHASE10_LEARNING_BROWSER_FIXTURE_FILE="$assignment_integration_fixture" \
+  npx vitest run src/modules/learning-assignments/assignments.integration.test.ts \
   -t 'delivers actual assignment-permission changes only to the affected teacher and current school owner' \
   > "$reports/assignment-notification-integration.log" 2>&1 || {
     echo "FAIL: assignment notification source integration (private log: $reports/assignment-notification-integration.log)"
