@@ -384,7 +384,17 @@ try {
         const { assignmentReleaseId, assetReleaseId } = f.assetRights;
         const assignmentPath = `/my-learning-assignments?releaseId=${assignmentReleaseId}`;
         const submissionsPath = `/learning-assignment-releases/${assignmentReleaseId}/submissions`;
-        await drain(owner);
+        async function drainLearningModules() {
+          for (let i = 0; i < 100; i++) {
+            const response = await api(owner, "/module-delivery", {});
+            assert.equal(response.status(), 200);
+            const batch = await response.json();
+            assert.equal(batch.failed, false);
+            if (!batch.processed) return;
+          }
+          throw Error("Synthetic learning review queue exceeded bounded drain");
+        }
+        await drainLearningModules();
         const assignmentResponse = await api(assetStudent, assignmentPath);
         assert.equal(assignmentResponse.status(), 200);
         assertPrivateNoStore(assignmentResponse);
