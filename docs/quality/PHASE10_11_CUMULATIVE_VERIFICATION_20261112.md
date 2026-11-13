@@ -11,8 +11,48 @@
 - Phase 10 result-sheet browser acceptance evidence source: `5a23445b8089e043807fd61b234052f2f0ab1683`.
 - Phase 10 learning identity-revocation browser acceptance evidence source: `009a0128c01802670725e79833006a09a931499f`.
 - The result-sheet commits modify fixture/test and browser verification harnesses, not application implementation. This document **does not claim a cumulative re-run at the current HEAD**.
+- Comparing `e599b2d512dbd805e01ae6df73d6348bffa7360e` (class/catalog browser source) with the family run source `001657098ff086f5fc9406f6f8c296804668889f` shows no changes under `app/`, `src/` or `prisma/`. The class/library browser evidence remains applicable to those unchanged runtime sources; this family run did not rerun it.
 - This newer checkpoint supersedes _pending test-run_ statements in the 11 November integration snapshot; it does not supersede that document's policy blocks or unaccepted requirements.
 - Reports were read from private disposable local test runs and reduced to non-sensitive outcomes. Database passwords, nonces, authentication fixtures, raw logs, session cookies and PDFs are **not included**.
+
+## Phase 10 authenticated family/report/finance browser — 13 November 2026
+
+At source commit `001657098ff086f5fc9406f6f8c296804668889f`, the guarded
+`npm run verify:phase10:family-browser` workflow passed all **3/3**
+authenticated Chromium scenarios and exited 0 after teardown. It used a fresh
+nonce-attested PostgreSQL 17 database on mountless tmpfs, bound only to
+127.0.0.1; Prisma Client generation, fresh migration deployment and all
+**89/89 exact migration checksums** passed. Synthetic report and finance
+fixtures passed **5/5** and **1/1** selected integration tests respectively.
+The production build passed. Chrome 148.0.7778.96 and local axe-core were used.
+
+- **PASS** `P10-FAMILY-BR-01` — parent-first guardian notification, persisted
+  read state, report deep link, explicit acknowledgment and pupil-only unlock.
+- **PASS** `P10-FAMILY-BR-02` — hidden-tab concealment, browser history
+  navigation, report withdrawal suppression, axe WCAG checks at 375/768/1280px,
+  and no horizontal overflow.
+- **PASS** `P10-FAMILY-BR-03` — pending evidence and independent review,
+  guardian-only fee release/receipt visibility, unrelated/student denial,
+  authorized deep link and withdrawal suppression.
+
+The runner removed its owned database, synthetic fixture files, application
+process, asset/evidence directories and private Chrome profile; ports 5434 and
+3001 were free, with no owned test container or recent browser profile left.
+The first attempt at `33cadb22f2e56785494c3a7beb580748e5c3497e` failed before
+browser startup (**1 failed, 19 skipped**) because the selected report fixture
+test queried `PrivateOfficialReportComposition` before the earlier source,
+policy and composition tests in the same file had created it. Its private log
+remains at
+`/tmp/msb-phase10-learning-browser-MY3NNX/report-fixture.log`. The runner now
+executes that ordered prerequisite chain; the corrected run above passed.
+
+This is focused family workflow evidence, not whole P10-07/P10-08 acceptance.
+The selected report integration test exercises cross-school and relationship
+authorization assertions, but the browser scenarios do not independently
+mutate a guardian relationship or perform sign-out. No notification-body
+privacy claim beyond the existing source-level generic-payload tests is made.
+Persisted BFCache remains unverified under private `no-store`; no cumulative
+full-suite, dependency-audit or all-source browser rerun occurred.
 
 ## Phase 10 attendance notification browser — 12 November 2026
 
@@ -408,6 +448,7 @@ attestation, and then completed the full local gate above.
 | Dependency audit                            | **PASS: 0 vulnerabilities reported** | `npm audit --audit-level=high` in local terminal evidence                                                                                                                   |
 | Phase 11 authenticated browser              | **PASS: 7/7 checks**                 | Fresh integrated disposable DB and synthetic fixtures; source `839744e55df1c381de9821e7302eb16ab5cd8ed1`                                                                    |
 | Phase 10 authenticated notice/inbox browser | **PASS: 12/12 checks**               | Fresh nonce-attested 89-migration database, 15/15 integration tests, Chrome/axe; source `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; persisted BFCache blocked by `no-store` |
+| Phase 10 authenticated family browser       | **PASS: 3/3 checks**                 | Fresh nonce-attested 89-migration DB; report fixture 5/5, finance fixture 1/1; Chrome/axe; source `001657098ff086f5fc9406f6f8c296804668889f`; complete runner cleanup |
 | Phase 10 result-sheet authenticated browser | **PASS: 6/6 checks**                 | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `5a23445b8089e043807fd61b234052f2f0ab1683`                                                                   |
 | Phase 10 learning authenticated browser     | **PASS: 8/8 checks**                 | Chrome 148.0.7778.96; fresh nonce-attested 89-migration disposable DB; source `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; full runner and resource cleanup exited 0         |
 
@@ -442,7 +483,7 @@ Covers trash and cross-tenant isolation, native hidden-tab/privacy and printing,
 
 ## Incomplete acceptance and strict policy boundaries
 
-- **P10-07 / P10-08: PARTIAL.** The notice/inbox (12/12 at `87b7c9d`), attendance, result-sheet, learning identity/enrollment revocation, approved-asset-rights, current class announcement (6/6), catalog/asset (7/7), authenticated account-security/real credential-change browser (5/5 at `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`), and current lesson-notification browser (3/3 at `1c31189da76fead5261dfaa394e9d7f16a841588`) slices are verified at their cited commits. The academic run covers exact teacher submission, independent lesson review, current pupil release, read/deep link and withdrawal suppression. Permission-audit recipients remain pending under D-064. These are not a fresh cumulative authenticated run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Persisted BFCache and whole-phase requirements traceability remain open; see the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
+- **P10-07 / P10-08: PARTIAL.** The notice/inbox (12/12 at `87b7c9d`), attendance, result-sheet, learning identity/enrollment revocation, approved-asset-rights, current class announcement (6/6), catalog/asset (7/7), authenticated account-security/real credential-change browser (5/5 at `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`), current lesson-notification browser (3/3 at `1c31189da76fead5261dfaa394e9d7f16a841588`), and family/report/finance browser (3/3 at `001657098ff086f5fc9406f6f8c296804668889f`) slices are verified at their cited commits. Family report integration also exercised cross-school and guardian relationship revocation; those are not distinct browser mutations. Attendance-correction and teacher-assignment-change browser coverage remain open. Permission-audit recipients remain pending under D-064. These are not a fresh cumulative authenticated run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Persisted BFCache and whole-phase requirements traceability remain open; see the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
 - **D-064: BLOCKED / PENDING CONTRACT.** Do not infer or enable recipient audiences for membership/ScopeGrant, school/subscription operational lifecycle events or Phase 11 trash outbox. Preserve source capture without falsely recording delivery success. Specify and separately test source-specific recipients, inactive-school visibility, authorization, revocation and retention before expanding delivery.
 - **DEL-REQ-001 (Phase 11): PARTIAL at whole-phase level.** The current integrated source passed 12/12 lifecycle database tests and 7/7 authenticated browser workflows, including exact 30/90-day boundaries and `PURGE_BLOCKED`. The tested source scope remains never-submitted lesson drafts; generic additional-source adapters and production scheduling/operations are not verified. D-063 prohibits physical purge of protected history; D-064 keeps unsupported lifecycle notification recipients pending.
 - **D-063: PROTECTED.** Protected academic and audit history remains non-purgeable (`PURGE_BLOCKED`); no physical purge is authorized.
@@ -451,6 +492,6 @@ Covers trash and cross-tenant isolation, native hidden-tab/privacy and printing,
 
 ## Next acceptance actions
 
-1. Reconcile the remaining Phase 10 requirements using the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md); authenticated family, attendance-correction, permission-audit source evidence where policy permits, and teacher-assignment-change browser slices and current cumulative P10-08 remain open. Keep permission-event notifications pending under D-064. Persisted BFCache remains unexercised under private `no-store`.
+1. Reconcile the remaining Phase 10 requirements using the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md); next implement authenticated attendance-correction and exact teacher-assignment-change workflows, then run only the required current-source cumulative P10-08 gates. Family/report/finance browser acceptance now passes 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`. Keep permission-event notifications pending under D-064. Persisted BFCache remains unexercised under private `no-store`.
 2. Implement and approve the Phase 11 deployment/monitoring contract before scheduling production retention; keep the runbook contract non-operational until those decisions are made, and do not interpret `PURGE_BLOCKED` as permission to erase history.
 3. Keep PR #111 and PR #112 draft and `main` unchanged until acceptance is explicit and evidence-backed.

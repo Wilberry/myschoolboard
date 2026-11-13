@@ -2,6 +2,24 @@
 
 ## Latest acceptance update — 13 November 2026
 
+At source `001657098ff086f5fc9406f6f8c296804668889f`, the guarded authenticated
+family/report/finance browser passed **3/3** on a fresh nonce-attested,
+mountless PostgreSQL 17 tmpfs database bound only to loopback. Prisma
+generation, fresh migrations, **89/89 exact checksums**, report fixture chain
+5/5, finance fixture test 1/1 and the production build passed. The scenarios
+covered parent-first report notification/read/deep link/acknowledgment and
+pupil unlock; hidden-tab/history, report withdrawal, axe at 375/768/1280px;
+and pending financial evidence, independent review, guardian-only account and
+receipt access, unrelated/student denial, deep link and withdrawal. The runner
+exited 0 after owned DB, app, fixture and Chrome-profile cleanup; ports 5434
+and 3001 were free. A first fixture attempt failed before browser startup due
+to missing in-file report source prerequisites; the runner was corrected to
+execute the ordered prerequisite chain. This is focused family workflow
+evidence only: no dedicated browser guardian-revocation mutation, sign-out,
+notification-body privacy or persisted-BFCache claim. Phase 10 and Phase 11
+remain PARTIAL. See the [cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md)
+and [source/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
+
 At integration source `e599b2d512dbd805e01ae6df73d6348bffa7360e`, the fresh
 nonce-attested class/library browser runner passed **13/13** authenticated
 scenarios (class 6/6, library 7/7). It bootstrapped PostgreSQL 17 on loopback
