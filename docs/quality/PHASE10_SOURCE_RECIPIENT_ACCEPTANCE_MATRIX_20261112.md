@@ -12,6 +12,10 @@ source ID; a recipient is considered only when the current source-owned
 predicate allows that user. Unknown source types are left pending. The inbox
 projection contains generic text and a locally constructed link, not source
 payloads, marks, financial references, credentials, or asset bytes.
+The browser column records authenticated workflow/privacy evidence; a browser
+authorization workflow is not by itself proof of notification delivery unless
+the row explicitly says it exercised the inbox. Source-adapter delivery
+predicates and retries have separate focused integration evidence.
 
 | Source event                         | Current recipient contract                                                                                                                                                           | Current-source evidence and remaining browser evidence                                                                                                                                                      |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -42,6 +46,37 @@ payloads, marks, financial references, credentials, or asset bytes.
 | Official school notice            | Exact notice publication visibility and current notice authorization; withdrawal suppresses disclosure without rewriting history.        | Authenticated browser 12/12 at `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; separate channel and outbox.                                                  |
 | Class announcement                | Current class-only audience and exact author/reviewer workflow; withdrawal removes content and inbox disclosure.                         | Current authenticated browser 6/6 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`.                                                                         |
 | Account credential/security event | Current authenticated account subject only, through the separate account-security channel; no password or credential payload is exposed. | Focused auth/security integration 9/9 at `39e07c670f6f03c081cdc7efe5e8716c452edbec`; broader current authenticated browser evidence remains outstanding. |
+
+## Evidence freshness and provenance reconciliation
+
+The following comparisons use the cited evidence commit as the base and
+`e599b2d512dbd805e01ae6df73d6348bffa7360e` as the integrated code source:
+
+- The notice authorization/runtime files did not change after `87b7c9d`.
+  `scripts/verify-phase10-browser.mjs` changed only its Chrome process-group
+  and profile cleanup/result-writing path; the 12 scenario assertions did not
+  change. The notice evidence remains valid for those recorded scenarios, but
+  the revised teardown itself was not rerun by the class/library runner.
+- The attendance runtime/CSS paths did not change after `adfee0e`; the
+  4-scenario browser evidence remains applicable to the current behavior.
+- The results and notification runtime/browser paths did not change after
+  `5a23445`; the 6-scenario result-sheet evidence remains applicable to the
+  current behavior.
+- The learning authorization/runtime paths did not change after `4780836`.
+  The later `catalog.integration.test.ts` change only fixes exact temporary
+  asset-directory cleanup. The 8-scenario learning authorization result
+  remains applicable to that behavior; the new 7-scenario catalog browser run
+  at `e599b2d` separately verifies current catalog/asset behavior.
+- Phase 11 lifecycle code and `verify-phase11-browser.mjs` did not change
+  after `839744e`; its 12/12 database and 7/7 browser evidence remains
+  applicable to the current lifecycle implementation.
+- Family/report/finance and academic/security browser artifacts do not all
+  preserve their exact original source SHA or a clean-worktree attestation.
+  Their application runtime paths show no later change from the recorded
+  cumulative code base, while the family, academic and security browser
+  scripts received cleanup-only changes (assertions unchanged). Because the
+  original per-run SHA/provenance is missing or dirty, treat those runs as
+  supporting history, not standalone current-source browser acceptance.
 
 ## Shared acceptance controls
 
