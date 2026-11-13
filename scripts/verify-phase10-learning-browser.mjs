@@ -997,19 +997,17 @@ try {
         (await api(assetStudent, "/module-notifications")).status(),
         401,
       );
-      await assetStudent.page.goto(
-        `${base}/schools/${f.school}/my-learning-assignments?releaseId=${f.assetRights.assignmentReleaseId}`,
+      const signedOutAssignmentUrl = `${base}/schools/${f.school}/my-learning-assignments?releaseId=${f.assetRights.assignmentReleaseId}`;
+      await assetStudent.page.goto(signedOutAssignmentUrl);
+      assert.ok(
+        [base + "/", signedOutAssignmentUrl].includes(assetStudent.page.url()),
       );
-      await Promise.race([
-        assetStudent.page.waitForURL(base + "/").then(() => "redirect"),
-        assetStudent.page
-          .getByText(
-            "Communication records unavailable. Your access or the school’s visibility policy may have changed.",
-            { exact: true },
-          )
-          .waitFor()
-          .then(() => "concealed"),
-      ]);
+      const deniedWorkspace = await api(
+        assetStudent,
+        `/learning-assignment-workspace?releaseId=${f.assetRights.assignmentReleaseId}`,
+      );
+      assert.equal(deniedWorkspace.status(), 401);
+      assertPrivateNoStore(deniedWorkspace);
       assert.equal(
         await assetStudent.page
           .getByRole("heading", {
