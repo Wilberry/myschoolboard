@@ -38,6 +38,7 @@
     "verify:phase10:browser": "node scripts/verify-phase10-browser.mjs",
     "test:phase10-browser-process": "node --test scripts/phase10-browser-process.test.mjs",
     "verify:phase10:class-browser": "node scripts/verify-phase10-class-browser.mjs",
+    "verify:phase10:class-library-browser": "bash scripts/verify-phase10-class-library-browser.sh",
     "verify:phase10:library-browser": "node scripts/verify-phase10-library-browser.mjs",
     "verify:phase10:learning-browser": "node scripts/verify-phase10-learning-browser.mjs",
     "worker:phase10:boundaries:once": "tsx scripts/run-phase10-boundary-worker.ts --once",

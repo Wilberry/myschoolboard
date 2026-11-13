@@ -4,39 +4,13 @@ import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { stopPhase10Browser } from "./phase10-browser-process.mjs";
+import { verifyPhase10BrowserDatabaseIdentity } from "./phase10-browser-database-identity.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ??
     "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core",
 );
-const identity = JSON.parse(
-  await readFile(process.env.PHASE10_DISPOSABLE_IDENTITY_FILE, "utf8"),
-);
-assert.equal(identity.phase, "phase10");
-assert.equal(identity.root, process.cwd());
-function docker(args) {
-  return execFileSync(
-    "docker",
-    ["--host=unix:///var/run/docker.sock", ...args],
-    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-  );
-}
-const physical = JSON.parse(docker(["inspect", identity.id]))[0];
-assert.equal(physical.Config.Labels["codex.task"], "phase10");
-assert.deepEqual(physical.Mounts, []);
-assert.ok(physical.HostConfig.Tmpfs["/var/lib/postgresql/data"]);
-assert.ok(physical.State.Running);
-assert.equal(
-  JSON.parse(docker(["inspect", identity.runner]))[0].HostConfig.NetworkMode,
-  "container:" + identity.id,
-);
-docker([
-  "exec",
-  identity.runner,
-  "node",
-  "scripts/verify-phase9-disposable.mjs",
-  "--preflight",
-]);
+const identity = await verifyPhase10BrowserDatabaseIdentity();
 const fixturePath = process.env.PHASE10_BROWSER_FIXTURE_FILE;
 assert.match(fixturePath ?? "", /^\/tmp\/phase10-[\w-]+\.json$/);
 const f = JSON.parse(await readFile(fixturePath, "utf8"));
@@ -44,11 +18,11 @@ assert.match(f.school, /^p10-class-/);
 const base = "http://localhost:3001",
   root = `/api/schools/${f.school}`,
   url = `${base}/schools/${f.school}/class-announcements`;
-assert.equal(identity.port, 3001);
+if (identity) assert.equal(identity.port, 3001);
 assert.ok(process.env.DISPLAY);
 const profile = await mkdtemp("/tmp/phase10-chromium-");
 const child = spawn(
-  "/usr/bin/chromium",
+  process.env.CHROME_EXECUTABLE ?? "/usr/bin/chromium",
   [
     "--no-sandbox",
     "--no-first-run",

@@ -172,13 +172,17 @@ beforeAll(async () => {
 }, 45000);
 afterAll(async () => {
   vi.unstubAllEnvs();
-  if (process.env.PHASE10_LIBRARY_BROWSER_FIXTURE_FILE) {
+  try {
+    if (!process.env.PHASE10_LIBRARY_BROWSER_FIXTURE_FILE) {
+      await prisma.school.deleteMany({ where: { id: { in: [s, foreign] } } });
+      await prisma.user.deleteMany({
+        where: { id: { in: Object.values(users) } },
+      });
+    }
+  } finally {
+    if (assetStorage) await rm(assetStorage, { recursive: true, force: true });
     await prisma.$disconnect();
-    return;
   }
-  await prisma.school.deleteMany({ where: { id: { in: [s, foreign] } } });
-  await prisma.user.deleteMany({ where: { id: { in: Object.values(users) } } });
-  await prisma.$disconnect();
 });
 
 import {
@@ -382,7 +386,7 @@ it("protects catalog history and terminal withdrawal", async () => {
 });
 
 import sharp from "sharp";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import {
   uploadLearningAsset as upload,
   attestLearningAssetRights as rights,
