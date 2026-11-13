@@ -980,10 +980,19 @@ try {
         );
       }
       await open(assetStudent, `${base}/schools/${f.school}/inbox`);
+      const signedOut = assetStudent.page.waitForResponse(
+        (response) => response.url() === `${base}/api/auth/sign-out`,
+      );
       await assetStudent.page
         .getByRole("button", { name: "Sign out", exact: true })
         .click();
-      await assetStudent.page.waitForURL(base + "/");
+      assert.equal((await signedOut).status(), 200);
+      await assetStudent.page
+        .getByText(
+          "Communication information concealed. Recheck access to continue.",
+          { exact: true },
+        )
+        .waitFor();
       assert.equal(
         (await api(assetStudent, "/module-notifications")).status(),
         401,
