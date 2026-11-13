@@ -897,6 +897,7 @@ try {
         "Pupil must read their previously authorized image-reference submission before enrollment ends",
       );
 
+      await open(assetStudent, url + "?releaseId=" + release);
       await assetStudent.page.bringToFront();
       const authorizedPage = await assetStudent.page.reload();
       assert.ok(authorizedPage);
