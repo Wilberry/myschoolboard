@@ -519,7 +519,7 @@ try {
       const pendingAlerts = pendingInbox.items.filter(
         (item) =>
           !ownerBeforeIds.has(item.id) &&
-          item.href === `${base}/schools/${fee.schoolA}/finance`,
+          item.href === `/schools/${fee.schoolA}/finance`,
       );
       assert.equal(
         pendingAlerts.length,
@@ -562,7 +562,7 @@ try {
       const decisionAlerts = decisionInbox.items.filter(
         (item) =>
           !adminBeforeIds.has(item.id) &&
-          item.href === `${base}/schools/${fee.schoolA}/finance`,
+          item.href === `/schools/${fee.schoolA}/finance`,
       );
       assert.equal(decisionAlerts.length, 1);
       const decisionAlert = decisionAlerts[0];
