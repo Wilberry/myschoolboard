@@ -4,6 +4,14 @@ umask 077
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
+suite="${1:-learning}"
+case "$suite" in
+  learning|academic) ;;
+  *)
+    echo 'STOP: suite must be learning or academic'
+    exit 2
+    ;;
+esac
 
 branch="$(git branch --show-current)"
 [ "$branch" = 'integration/phase10-11-d064' ] || {
@@ -243,12 +251,24 @@ npm run build > "$reports/build.log" 2>&1 || {
 }
 
 printf '\n=== Start headed production app ===\n'
-PHASE10_LEARNING_ASSIGNMENTS_ENABLED=true \
-  PHASE10_LIBRARY_STORAGE_DIR="$PHASE10_LIBRARY_STORAGE_DIR" \
-  PHASE10_LIBRARY_ENABLED=true \
-  PHASE10_ASSETS_ENABLED=true \
-  setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
-  > "$reports/app.log" 2>&1 &
+if [ "$suite" = academic ]; then
+  PHASE10_LEARNING_ASSIGNMENTS_ENABLED=true \
+    PHASE10_LIBRARY_STORAGE_DIR="$PHASE10_LIBRARY_STORAGE_DIR" \
+    PHASE10_LIBRARY_ENABLED=true \
+    PHASE10_ASSETS_ENABLED=true \
+    PHASE10_INAPP_ENABLED=true \
+    PHASE10_MODULE_INAPP_ENABLED=true \
+    PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED=true \
+    setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
+    > "$reports/app.log" 2>&1 &
+else
+  PHASE10_LEARNING_ASSIGNMENTS_ENABLED=true \
+    PHASE10_LIBRARY_STORAGE_DIR="$PHASE10_LIBRARY_STORAGE_DIR" \
+    PHASE10_LIBRARY_ENABLED=true \
+    PHASE10_ASSETS_ENABLED=true \
+    setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
+    > "$reports/app.log" 2>&1 &
+fi
 server_pid=$!
 app_ready=0
 for _ in $(seq 1 90); do
@@ -266,20 +286,41 @@ done
   exit 1
 }
 
-printf '\n=== Run authenticated learning browser acceptance ===\n'
-node scripts/verify-phase10-learning-browser.mjs \
-  > "$reports/browser.log" 2>&1 || {
-    echo "FAIL: authenticated learning browser acceptance (private log: $reports/browser.log)"
-    if [ -s "$reports/browser-results.json" ]; then
-      node --input-type=module -e '
-        import {readFileSync} from "node:fs";
-        const report=JSON.parse(readFileSync(process.env.PHASE10_BROWSER_RESULTS_FILE,"utf8"));
-        for(const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
-      '
-    fi
-    exit 1
-  }
-node --input-type=module <<'NODE'
+if [ "$suite" = academic ]; then
+  printf '\n=== Run authenticated academic lesson browser acceptance ===\n'
+  PHASE10_BROWSER_RESULTS_FILE="$reports/academic-browser-results.json" \
+    node scripts/verify-phase10-academic-browser.mjs \
+    > "$reports/academic-browser.log" 2>&1 || {
+      echo "FAIL: authenticated academic browser acceptance (private log: $reports/academic-browser.log)"
+      exit 1
+    }
+  node --input-type=module - "$reports/academic-browser-results.json" "$source_sha" <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const [file, sha] = process.argv.slice(2);
+const report = JSON.parse(readFileSync(file, "utf8"));
+assert.equal(report.outcome, "PASS");
+assert.equal(report.sourceSha, sha);
+assert.equal(report.checks.length, 3);
+assert.ok(report.checks.every((check) => check.outcome === "PASS"));
+for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
+console.log(`PASS: authenticated academic browser 3/3 at ${sha}`);
+NODE
+else
+  printf '\n=== Run authenticated learning browser acceptance ===\n'
+  node scripts/verify-phase10-learning-browser.mjs \
+    > "$reports/browser.log" 2>&1 || {
+      echo "FAIL: authenticated learning browser acceptance (private log: $reports/browser.log)"
+      if [ -s "$reports/browser-results.json" ]; then
+        node --input-type=module -e '
+          import {readFileSync} from "node:fs";
+          const report=JSON.parse(readFileSync(process.env.PHASE10_BROWSER_RESULTS_FILE,"utf8"));
+          for(const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
+        '
+      fi
+      exit 1
+    }
+  node --input-type=module <<'NODE'
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const report = JSON.parse(readFileSync(process.env.PHASE10_BROWSER_RESULTS_FILE, "utf8"));
@@ -292,4 +333,5 @@ for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`
 console.log(`PASS: authenticated learning browser scenarios on source ${report.sourceSha}`);
 NODE
 
-echo 'PASS: focused learning browser acceptance; this is not whole-phase acceptance'
+  echo 'PASS: focused learning browser acceptance; this is not whole-phase acceptance'
+fi
