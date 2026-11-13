@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { readFile, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { execFileSync, spawn } from "node:child_process";
+import { readFile, mkdtemp, stat, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { stopPhase10Browser } from "./phase10-browser-process.mjs";
 import { verifyPhase9DatabaseIdentity } from "./verify-phase9-disposable.mjs";
 
 verifyPhase9DatabaseIdentity(process.env);
@@ -82,11 +83,24 @@ const axe = await readFile(axePath, "utf8");
 const apiRoot = `${base}/api/schools/${encodeURIComponent(f.school)}`;
 const schoolRoot = `${base}/schools/${encodeURIComponent(f.school)}`;
 const profile = await mkdtemp("/tmp/phase10-assignment-chromium-");
+const child = spawn(
+  chrome,
+  [
+    "--no-sandbox",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`,
+    "about:blank",
+  ],
+  { detached: true, stdio: "ignore" },
+);
 const results = [];
 const contexts = [];
 let browser;
 let failure;
 let browserVersion;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function check(name, run) {
   await run();
@@ -171,12 +185,22 @@ function assertGenericItem(item, role, assignmentIds) {
 }
 
 try {
-  browser = await chromium.launch({
-    executablePath: chrome,
-    headless: false,
-    args: ["--no-sandbox", `--user-data-dir=${profile}`],
+  let port;
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    try {
+      port = (await readFile(`${profile}/DevToolsActivePort`, "utf8")).split(
+        "\n",
+      )[0];
+      break;
+    } catch {
+      await sleep(100);
+    }
+  }
+  assert.ok(port, "Chrome remote debugging endpoint did not become ready");
+  browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`, {
+    noDefaults: true,
   });
-  browserVersion = browser.version();
+  browserVersion = await browser.version();
   const owner = await actor("owner");
   const target = await actor("target");
   const replacement = await actor("replacement");
@@ -523,7 +547,12 @@ try {
 } finally {
   for (const context of contexts) await context.close().catch(() => undefined);
   if (browser) await browser.close().catch(() => undefined);
-  await rm(profile, { recursive: true, force: true });
+  try {
+    await stopPhase10Browser(child, profile);
+  } catch (error) {
+    failure ??= error;
+    console.error("Failed to stop the owned Chrome process/profile", error);
+  }
 
   const resultPath = process.env.PHASE10_ASSIGNMENT_BROWSER_RESULT_FILE;
   assert.match(
