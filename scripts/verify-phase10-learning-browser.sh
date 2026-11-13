@@ -256,6 +256,7 @@ if [ "$suite" = family ]; then
   unset PHASE9_BROWSER_FIXTURE_FILE
   npx vitest run src/modules/fees/financial-accounts.integration.test.ts \
     -t 'delivers payment decisions only to the exact active submitter and suppresses pending evidence after review' \
+    --reporter=verbose \
     > "$reports/payment-decision-integration.log" 2>&1 || {
       echo "FAIL: payment-decision notification recipient integration (private log: $reports/payment-decision-integration.log)"
       exit 1
