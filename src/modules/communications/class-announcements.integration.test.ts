@@ -456,16 +456,6 @@ it("stages only explicitly requested private synthetic browser fixtures", async 
   const file = process.env.PHASE10_CLASS_BROWSER_FIXTURE_FILE;
   if (!file) return;
   expect(file).toMatch(/^\/tmp\/phase10-class-[\w-]+\.json$/);
-  const freshForm = randomUUID();
-  await prisma.formTeacherResponsibility.create({
-    data: {
-      id: freshForm,
-      schoolId: s,
-      membershipId: members.form,
-      classId: room,
-      sessionId: session,
-    },
-  });
   await writeFile(
     file,
     JSON.stringify({
@@ -476,7 +466,7 @@ it("stages only explicitly requested private synthetic browser fixtures", async 
       members,
       password: "Synthetic-class-announcement-password-42",
       assignment,
-      formResponsibilityId: freshForm,
+      formResponsibilityId: responsibility,
       term,
       room,
       session,
