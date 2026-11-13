@@ -1271,6 +1271,7 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
           password,
           categoryId,
           revisionId,
+          obligationId,
           sessionId,
           termId,
           classId,

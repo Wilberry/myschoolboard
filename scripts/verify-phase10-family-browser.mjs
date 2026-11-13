@@ -69,6 +69,7 @@ const report = JSON.parse(
   );
 assert.match(report.schoolA, /^asm-school-a-/);
 assert.match(fee.schoolA, /^p9-account-a-/);
+assert.ok(typeof fee.obligationId === "string" && fee.obligationId.length > 0);
 assert.ok(process.env.DISPLAY);
 const sourceSha = execFileSync("git", ["rev-parse", "HEAD"], {
   encoding: "utf8",
