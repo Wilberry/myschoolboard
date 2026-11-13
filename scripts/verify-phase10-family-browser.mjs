@@ -154,7 +154,9 @@ async function drain(a, school) {
 }
 async function openInbox(a, school) {
   await a.page.bringToFront();
-  await a.page.goto(`${base}/schools/${school}/inbox`);
+  await a.page.goto(`${base}/schools/${school}/inbox`, {
+    waitUntil: "domcontentloaded",
+  });
   await a.page
     .getByRole("heading", { name: "In-app notifications", exact: true })
     .waitFor();
