@@ -1,41 +1,56 @@
 import assert from "node:assert/strict";
-import { readFile, mkdtemp, writeFile } from "node:fs/promises";
+import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { stopPhase10Browser } from "./phase10-browser-process.mjs";
+import { verifyPhase10BrowserDatabaseIdentity } from "./phase10-browser-database-identity.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ??
     "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core",
 );
-const identity = JSON.parse(
-  await readFile(process.env.PHASE10_DISPOSABLE_IDENTITY_FILE, "utf8"),
-);
-assert.equal(identity.phase, "phase10");
-assert.equal(identity.root, process.cwd());
-assert.equal(identity.port, 3001);
+const identity = await verifyPhase10BrowserDatabaseIdentity();
+const dockerEndpoint =
+  process.env.MSB_DOCKER_ENDPOINT ?? "unix:///var/run/docker.sock";
 const docker = (args) =>
-  execFileSync("docker", ["--host=unix:///var/run/docker.sock", ...args], {
+  execFileSync("docker", ["--host=" + dockerEndpoint, ...args], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
-const physical = JSON.parse(docker(["inspect", identity.id]))[0];
-assert.equal(physical.Config.Labels["codex.task"], "phase10");
-assert.deepEqual(physical.Mounts, []);
-assert.ok(physical.HostConfig.Tmpfs["/var/lib/postgresql/data"]);
-assert.ok(physical.State.Running);
-assert.equal(
-  JSON.parse(docker(["inspect", identity.runner]))[0].HostConfig.NetworkMode,
-  "container:" + identity.id,
-);
-docker([
-  "exec",
-  identity.runner,
-  "node",
-  "scripts/verify-phase9-disposable.mjs",
-  "--preflight",
-]);
+if (!identity) {
+  const id = process.env.MSB_VERIFY_CONTAINER;
+  assert.ok(id, "The locally attested database container ID is required");
+  const physical = JSON.parse(docker(["inspect", id]))[0];
+  assert.equal(
+    physical.Config.Labels["msb.task"],
+    "phase10-security-browser-disposable",
+  );
+  assert.equal(physical.Config.Image, "postgres:17-alpine");
+  assert.deepEqual(physical.Mounts, []);
+  assert.ok(physical.HostConfig.Tmpfs["/var/lib/postgresql/data"]);
+  assert.ok(physical.State.Running);
+  assert.deepEqual(physical.HostConfig.PortBindings["5432/tcp"], [
+    { HostIp: "127.0.0.1", HostPort: "5434" },
+  ]);
+}
+function runPrivateScript(script, ...args) {
+  if (identity)
+    return docker([
+      "exec",
+      identity.runner,
+      "node",
+      "--import",
+      "tsx",
+      script,
+      ...args,
+    ]);
+  return execFileSync(process.execPath, ["--import", "tsx", script, ...args], {
+    cwd: process.cwd(),
+    env: process.env,
+    stdio: "inherit",
+  });
+}
 assert.match(
   process.env.PHASE10_BROWSER_FIXTURE_FILE ?? "",
   /^\/tmp\/phase10-security-[\w-]+\.json$/,
@@ -48,7 +63,7 @@ assert.ok(process.env.DISPLAY);
 const base = "http://localhost:3001";
 const profile = await mkdtemp("/tmp/phase10-security-chromium-");
 const child = spawn(
-  "/usr/bin/chromium",
+  process.env.CHROME_EXECUTABLE ?? "/usr/bin/chromium",
   [
     "--no-sandbox",
     "--no-first-run",
@@ -62,6 +77,7 @@ const child = spawn(
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 let browser, failure;
+let workerFile;
 async function check(name, fn) {
   await fn();
   results.push({ name, outcome: "PASS" });
@@ -226,7 +242,6 @@ try {
       assert.ok(!text.includes("Session started"));
     },
   );
-  let workerFile;
   if (process.env.PHASE10_SECURITY_INBOX_ACCEPTANCE === "1") {
     await check(
       "P10-SECURITY-BR-05 account/platform delivery, actual read/unread, deep links and authenticated CLI",
@@ -358,17 +373,13 @@ try {
           JSON.stringify({ cookie, userId: f.users.operator }),
           { mode: 0o600, flag: "wx" },
         );
-        docker(["cp", workerFile, identity.runner + ":" + workerFile]);
-        docker([
-          "exec",
-          identity.runner,
-          "node",
-          "--import",
-          "tsx",
+        if (identity)
+          docker(["cp", workerFile, identity.runner + ":" + workerFile]);
+        runPrivateScript(
           "scripts/verify-phase10-security-worker-session.ts",
           workerFile,
           "--allowed",
-        ]);
+        );
       },
     );
   }
@@ -381,16 +392,11 @@ try {
         (await api(operator, "/api/platform/security-evidence")).status(),
         200,
       );
-      docker([
-        "exec",
-        identity.runner,
-        "node",
-        "--import",
-        "tsx",
+      runPrivateScript(
         "scripts/prepare-phase10-security-browser.ts",
         "--revoke",
         process.env.PHASE10_BROWSER_FIXTURE_FILE,
-      ]);
+      );
       assert.equal(
         (await api(operator, "/api/platform/security-evidence")).status(),
         404,
@@ -423,16 +429,11 @@ try {
           ).status(),
           404,
         );
-        docker([
-          "exec",
-          identity.runner,
-          "node",
-          "--import",
-          "tsx",
+        runPrivateScript(
           "scripts/verify-phase10-security-worker-session.ts",
           workerFile,
           "--denied",
-        ]);
+        );
       }
       assert.equal((await api(operator)).status(), 200);
     },
@@ -512,6 +513,7 @@ try {
             browser: "Authenticated native Chromium",
             checks: results,
             outcome: failure ? "FAIL" : "PASS",
+            sourceCommit: process.env.PHASE10_SECURITY_BROWSER_SOURCE_SHA,
             limitations: [
               "No persisted BFCache assertion",
               "Other source adapters and cumulative phase acceptance remain separate checks",
@@ -525,7 +527,11 @@ try {
     try {
       await browser?.close();
     } finally {
-      await stopPhase10Browser(child, profile);
+      try {
+        await stopPhase10Browser(child, profile);
+      } finally {
+        if (workerFile) await rm(workerFile, { force: true });
+      }
     }
   }
 }
