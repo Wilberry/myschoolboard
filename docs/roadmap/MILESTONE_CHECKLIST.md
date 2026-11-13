@@ -37,14 +37,27 @@
       integration file passed 15/15, all 89 migration checksums and production
       build passed. Chromium did not persist the private `no-store` page, so the
       genuine BFCache gate remains explicitly open.
-- [ ] Fresh current-HEAD cumulative test rerun and remaining Phase 10
-      acceptance; the documented 527-test, guard and dependency-audit results
-      are from their recorded earlier source. D-064 recipients stay pending
-      and whole-phase acceptance remains open.
-- [ ] Establish production retention scheduler cadence, restart/retry
-      operations, backlog/failure monitoring and an operational runbook before
-      treating DEL-REQ-001 as fully accepted; local operator batch evidence is
-      not production scheduling evidence.
+- [x] Current integrated class-announcement browser passed 6/6 and
+      catalog/approved-asset browser passed 7/7 at
+      `e599b2d512dbd805e01ae6df73d6348bffa7360e`, with fresh nonce-attested
+      PostgreSQL 17, 89 exact migration checksums, production build and
+      successful resource teardown.
+- [x] Document the Phase 10 source-event recipient matrix and Phase 11
+      retention deployment/operations contract; D-064 audiences and production
+      scheduler/monitoring approval remain explicitly open.
+- [x] Current-source CI-equivalent local gates passed at
+      `e599b2d512dbd805e01ae6df73d6348bffa7360e`: 207/207 Node guards,
+      527/527 Vitest tests in 58/58 files, fresh PostgreSQL 17 with 89 exact
+      migration checksums, formatting, ESLint, TypeScript, production build
+      and strict dependency audit (0 vulnerabilities).
+- [ ] Remaining Phase 10 source-specific browser coverage and full P10-07/08
+      acceptance; D-064 recipients stay pending and whole-phase acceptance
+      remains open.
+- [ ] Approve and implement production retention scheduler cadence,
+      restart/retry operations and backlog/failure monitoring before treating
+      DEL-REQ-001 as fully accepted. A deployment contract is documented in
+      `PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md`; it is not an
+      approved schedule, implemented production runbook or production evidence.
 
 ## Phase 10 permission-change evidence — 9 November 2026
 

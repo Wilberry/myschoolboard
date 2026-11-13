@@ -2,6 +2,29 @@
 
 ## Latest acceptance update — 12 November 2026
 
+At integration source `e599b2d512dbd805e01ae6df73d6348bffa7360e`, the fresh
+nonce-attested class/library browser runner passed **13/13** authenticated
+scenarios (class 6/6, library 7/7). It bootstrapped PostgreSQL 17 on loopback
+with mountless tmpfs, applied and checksum-verified all 89 migrations, staged
+synthetic-only fixtures, generated Prisma Client, built the production app,
+and completed Chrome/axe checks. The first attempts exposed a duplicate
+synthetic Form Teacher fixture and a runner that had not enabled raster
+inspection; both were fixed without relaxing assertions. The final complete
+runner exited 0, removed its owned database/browser resources, left ports 5434
+and 3001 free, and the integration worktree was clean. This evidence covers
+the current class and catalog browser slices only, not full P10-07/P10-08.
+See the [source-event/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+and [retention operations contract](../quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md).
+
+The sequential CI-equivalent local gates also passed at that same code source:
+PostgreSQL 17 fresh bootstrap and all **89/89 exact migration checksums**,
+**207/207 Node guards**, **527/527 Vitest tests across 58/58 files**,
+formatting, ESLint, TypeScript, production build and `npm audit
+--audit-level=high` (**0 vulnerabilities**). Node v22.23.2 and npm 10.9.8
+were used; the disposable database was removed and port 5434 was free. These
+results precede this documentation-only evidence update and do not close
+unverified source-specific browser or policy gates.
+
 The clean learning-browser rerun passed **8/8** at source
 `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`. It used a fresh nonce-attested
 mountless PostgreSQL 17 tmpfs database, verified all 89 migration checksums,

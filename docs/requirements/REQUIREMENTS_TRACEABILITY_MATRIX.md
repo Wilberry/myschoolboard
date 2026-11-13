@@ -1,5 +1,40 @@
 # Requirements Traceability Matrix
 
+## P10-07 current integrated class and library browser slice — 12 November 2026
+
+At source commit `e599b2d512dbd805e01ae6df73d6348bffa7360e`, the complete local
+class/library browser runner passed **13/13** authenticated synthetic-account
+scenarios (class announcements 6/6; catalog and approved asset rights 7/7).
+The fresh PostgreSQL 17 mountless-tmpfs database was loopback-only and
+nonce-attested; all 89 migrations and exact checksums passed, Prisma Client was
+generated, both scoped fixtures were staged, and the production build and
+Chrome/axe workflows passed. The runner exited 0 after its owned database,
+browser profiles and ports were cleaned up. A fixture conflict was corrected
+by reusing the setup's existing primary Form Teacher authorization. A later
+browser failure showed that the runner had not enabled actual raster
+inspection; enabling it only for the loopback test app made the final run
+verify `CLEAN` processing rather than weakening the assertion.
+
+The sequential CI-equivalent local gates also passed at that code source:
+89/89 exact migration checksums, 207/207 Node guards, 527/527 Vitest tests in
+58/58 files, formatting, ESLint, TypeScript, production build and dependency
+audit with zero vulnerabilities. The exact local evidence and toolchain
+versions are recorded in the [cumulative checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
+The [source-event/recipient acceptance matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+records all implemented adapters, common authorization/revocation/dedup/retry/
+privacy controls, individual browser provenance and D-064 pending audiences.
+This closes current-source class and catalog browser slices only; it does not
+complete P10-07, P10-08, COM-REQ-001, LIB-REQ-001 or AUD-REQ-001.
+
+## DEL-REQ-001 retention operations contract — 12 November 2026
+
+The [Phase 11 retention operations contract](../quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md)
+documents deployment decisions, failure/backlog monitoring, restart/retry,
+safe operator access and recovery. No production cadence, scheduler,
+operator path or physical purge is approved or implemented by that document.
+DEL-REQ-001 remains partial; D-063 and D-064 remain controlling.
+
 ## ATT-REQ-001 attendance notification browser slice — 12 November 2026
 
 At integration commit `adfee0ec19dc7791c6f2e965ad28e68408574f17`, the class
@@ -792,11 +827,11 @@ The matrix below links requirements to the canonical domains and expected roadma
 
 | RES-REQ-001 | Results and report cards | Teacher, HM, Principal, School Super Admin | Approve and publish report cards | ResultSheet, ReportCard | Results area | T-RES-001 | Phase 8 | Specified |
 | FEE-REQ-001 | Existing fee configuration, obligations, review/allocation, waiver/reversal foundation plus exact accounts, school receipts, private images and explicit recipient releases | Owner review/configuration/reports; Admin own submissions; current verified student/guardian published accounts only | School locks, strict input, exact minor units, immutable history, independent actors, idempotency and current tenant/identity authorization | Existing ledgers plus FeeAccountRelease, FeeReceipt, PaymentEvidenceAttachment and FeeAccountBalance view; 58 migrations verified | Private no-store staff/recipient pages and APIs; eleven default-OFF flags | T-FEE-001: 207 guards, 414 Vitest tests, 11 real Chromium scenarios, exact checksums/fresh bootstrap, accessibility/privacy/concurrency, build/lint/types/audit PASS; see PHASE9_CLOUD_ACCEPTANCE_20261106.md | Phase 9 | Locally accepted manual school accounting; PR pending GitHub API; no live provider, refund or production release |
-| COM-REQ-001 | Communication | School admin, Teacher, Parent | Notice board and class announcements | Notice, Announcement | Communication UI | T-COM-001 | Phase 10 | Partial: P10-01–03 implemented with authenticated browser evidence; full P10-07/08 and integration acceptance outstanding |
-| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: P10-04–06 implemented; clean authenticated browser 8/8 at `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`, 89 migration checksums and resource cleanup passed; broader source and cumulative P10-08 acceptance outstanding |
+| COM-REQ-001 | Communication | School admin, Teacher, Parent | Notice board and class announcements | Notice, Announcement | Communication UI | T-COM-001 | Phase 10 | Partial: notice browser 12/12 at `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; current integrated class browser 6/6 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; full P10-07/08 and cumulative acceptance outstanding |
+| LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: learning browser 8/8 at `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; current catalog/asset browser 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e` with 89 exact migration checksums and cleanup; broader source and cumulative P10-08 acceptance outstanding |
 | SEC-REQ-001 | Security | All roles | Security and session controls | UserSession, AuditEvent | Auth and security | T-SEC-001 | Phase 1 | Specified |
-| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: lifecycle DB 12/12 at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` with 89 exact checksums; browser 7/7 at `839744e55df1c381de9821e7302eb16ab5cd8ed1`; 30/90-day boundaries, holds, idempotency, rollback and `PURGE_BLOCKED` verified. Production scheduling/monitoring/runbook and generic sources remain unverified; D-063/D-064 apply |
-| AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: notice/class and learning/resource inboxes, registered audit inspection and transactional source capture; remaining source/security adapters and P10-08 outstanding |
+| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: lifecycle DB 12/12 at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8` with 89 exact checksums; browser 7/7 at `839744e55df1c381de9821e7302eb16ab5cd8ed1`; 30/90-day boundaries, holds, idempotency, rollback and `PURGE_BLOCKED` verified. Operations contract documented but production scheduling/monitoring/runbook, generic sources and whole-phase acceptance remain unverified; D-063/D-064 apply |
+| AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: source/recipient matrix records current explicit adapters and D-064 pending types; class 6/6 and library 7/7 current browser slices at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; remaining source/browser coverage and cumulative P10-08 outstanding |
 | SUB-REQ-001 | Subscription management | Platform Super Admin | Plans and entitlements | Subscription, Plan | Platform admin | T-SUB-001 | Phase 3 | Specified |
 | OPS-REQ-001 | Engineering operations | Engineering team | CI, migrations, monitoring | BuildConfig, Migration | DevOps and repos | T-OPS-001 | Phase 1 | Specified |
 

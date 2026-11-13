@@ -1,0 +1,124 @@
+# Phase 11 retention operations and deployment contract
+
+**Status: documented requirements; production scheduler and live operations
+are not implemented or approved.** This contract does not select a cadence,
+deployment system, production identity, or destructive disposition. Do not
+invoke the disposable-only verification command against a shared or production
+database.
+
+## Verified local behavior
+
+The retention service processes at most 100 due cases in each of its ordered
+school-expiry, recovery-grant-expiry, and platform-expiry stages. Each
+transition checks the expected case version and commits lifecycle state with
+its immutable `TrashEvent` and `TrashEventOutbox` evidence in one transaction.
+Version/not-found conflicts are deferred to a later run. A committed state
+prevents duplicate transitions; a transaction failure rolls back the state and
+outbox together. The focused lifecycle suite verifies exact 30/90-day
+boundaries, bounded work, rerun idempotency, concurrency, rollback/retry,
+holds, authorization revocation and `PURGE_BLOCKED`.
+
+The existing local `npm run verify:phase11:retention` command is a
+nonce-attested disposable-database verification path and requires a current
+platform-operator session. It is not a production scheduler or production
+operations entry point. Production invocation must remain disabled until a
+separately reviewed deployment adapter and acceptance evidence exist.
+
+## Deployment decisions required before production scheduling
+
+The responsible product and operations owners must approve and record:
+
+- the deployment scheduler/service and its least-privilege application entry
+  point;
+- a cadence and bounded execution budget appropriate to the retention policy;
+- named operational ownership, escalation, maintenance and holiday coverage;
+- how the scheduler obtains a fresh authenticated platform-operator identity
+  without impersonation, shared human credentials or a public cron endpoint;
+- timeout, overlap/concurrency policy and a safe stop/disable mechanism;
+- monitored service-level objectives for due-case backlog and successful run
+  freshness; and
+- an audited rollout/rollback procedure.
+
+No values for these decisions are selected by this document. Do not add a
+production cron route, bypass interactive authorization, use direct SQL
+mutation, or schedule a destructive purge as a substitute.
+
+## Monitoring and failure detection contract
+
+Before enabling a scheduler, operations must be able to detect and alert on:
+
+- absence or staleness of a successful run;
+- run duration, processed count and the count/age of eligible due cases left
+  after each bounded batch;
+- repeated failures, transaction/outbox errors and retry backlog;
+- repeated version conflicts or unexpectedly skipped cases;
+- abnormal queue growth, a stalled oldest-due case, and concurrency/lease
+  contention; and
+- attempts to process held or protected cases.
+
+Metrics and alerts must avoid pupil names, academic content, financial details,
+credentials and raw source payloads. Operational logs should carry a
+correlation/run identifier, counts, stage, outcome and safe failure category.
+The current implementation has no verified production metrics, alerting,
+missed-run detection or backlog dashboard; do not report these controls as
+implemented.
+
+## Restart and retry
+
+The future scheduler must treat each invocation as at-least-once. A process
+restart may rerun the bounded worker: already committed transitions remain
+complete, while failed transactions leave case state and outbox unchanged for
+retry. Conflicting expected versions are not force-updated; they are deferred
+and surfaced for the next run/monitoring cycle. Repeated failures must alert an
+operator rather than trigger unbounded rapid retries.
+
+The scheduler must prevent accidental overlapping work or rely on the
+service's transaction/version concurrency controls with bounded overlap. It
+must preserve immutable history and verify that the event and outbox committed
+with each state transition. Never mark a case complete based on a process exit
+alone if transaction outcome is unknown; inspect the authorized lifecycle
+history before deciding whether a retry is needed.
+
+## Operator access and safe recovery
+
+- Use a named, authenticated, currently authorized platform operator and the
+  reviewed application operation only; require reauthorization for each
+  invocation.
+- Do not use shared passwords, service impersonation, school-owner elevation,
+  direct database DML, manual event insertion, or unaudited state repair.
+- Limit access to the minimum recovery metadata and record the operator,
+  reason, run/correlation identifier, time, stage and outcome in protected
+  operational audit evidence.
+- On a failure or backlog alert, pause or disable the scheduler through its
+  approved control, preserve logs and database evidence, inspect the case
+  version/hold/history/outbox through authorized read-only surfaces, and
+  retry only through the approved operation after the cause is understood.
+- Escalate unresolved conflicts or suspected data corruption through the
+  incident process. Any repair must be separately authorized, transactional,
+  audited and non-destructive; this runbook grants no repair permission.
+- Verify case state, legal hold, immutable history and outbox evidence after
+  recovery. Confirm metrics recover and backlog declines before restoring
+  normal scheduling.
+
+## Protected history and notification boundaries
+
+D-063 remains controlling: protected academic and audit history is
+non-purgeable and remains `PURGE_BLOCKED`. Expiry is not authorization for
+physical deletion. No `DELETE`, `TRUNCATE`, archive disposal or bypass is
+authorized by this contract. Preserve holds and immutable lifecycle evidence.
+
+D-064 also remains controlling: `TrashEventOutbox` notifications have no
+approved recipient resolver. Keep them pending and do not infer recipients
+from an event actor, subject or school role. This operations contract does not
+enable external notifications or alter source-event retention.
+
+## Acceptance status
+
+Locally verified: bounded transactional worker behavior, 12/12 lifecycle
+integration tests and 7/7 authenticated lifecycle browser workflows are
+recorded in the [cumulative verification checkpoint](./PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
+Not verified or approved: production scheduler/deployment, cadence, named
+operational ownership, production metrics/alerts/backlog detection, live
+restart/recovery exercise, and any production operator path. DEL-REQ-001
+therefore remains **PARTIAL** at phase level.

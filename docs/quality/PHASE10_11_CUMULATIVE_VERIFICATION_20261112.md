@@ -325,6 +325,76 @@ scheduler cadence, operational monitoring/alerting and live audit operations
 remain **unverified**, not implied by the local worker test. Keep expiry work
 off production until deployment scheduling and monitoring are established.
 
+A separate [Phase 11 retention operations contract](./PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md)
+now documents deployment decisions, monitoring, restart/retry, safe operator
+access and recovery requirements. It deliberately selects no production
+cadence or deployment identity and grants no purge authority; live
+scheduler/monitoring acceptance remains open.
+
+## Current integrated class and library browser acceptance — 12 November 2026
+
+At source commit `e599b2d512dbd805e01ae6df73d6348bffa7360e`, the complete
+local class/library browser runner exited 0 with **13/13 authenticated
+scenarios passing**: class announcements 6/6 and catalog/approved-asset rights
+7/7. The runner used synthetic accounts and a freshly created PostgreSQL 17
+mountless-tmpfs container bound to loopback only, passed nonce attestation,
+applied fresh migrations and exact checksums for all 89 migration files,
+generated Prisma Client, staged the scoped fixtures, built the production
+application, and exercised Chrome/axe. The full runner completed its teardown;
+the owned database container and browser resources were removed and ports
+5434/3001 were free.
+
+The first class fixture attempt failed before browser startup because setup
+already owned the unique primary Form Teacher responsibility; the fixture was
+corrected to reuse that exact authorization. The first library browser attempt
+then exposed that the runner had not enabled the actual raster inspection
+service, so upload correctly produced `ERROR` rather than `CLEAN`. The runner
+now enables inspection only for its loopback production-app process, and the
+final browser test verifies actual clean processing. Neither correction
+weakens application authorization or browser assertions. Both successful
+browser sets are current at `e599b2d512dbd805e01ae6df73d6348bffa7360e`.
+
+The guarded runner's database-identity tests passed 5/5 during the run; the
+focused browser database/process safety suites passed 11/11 immediately
+before it. These targeted results are not a full Node guard, Vitest, lint,
+typecheck, dependency-audit, or Phase 10 cumulative run. The explicit
+[source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+records which adapters do and do not have current browser evidence.
+
+## Current-source CI-equivalent local gates — source `e599b2d`
+
+The repository's sequential `npm run verify:phase9:local` wrapper completed
+successfully against a fresh PostgreSQL 17 container with a mountless tmpfs
+data directory and a `127.0.0.1:5434` binding. The database identity nonce was
+attested read-only after the empty database had been freshly migrated; no
+shared, development or production database was used.
+
+| Gate                      | Actual result                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| Node/npm                  | Node `v22.23.2`; npm `10.9.8`                                                 |
+| Fresh database bootstrap  | **PASS**; 89 migrations deployed, seed completed against disposable test data |
+| Prisma                    | **PASS**; Prisma Client `7.10.1` generated                                    |
+| Exact migration integrity | **PASS**; 89/89 exact applied migration checksums                             |
+| Node regression guards    | **PASS**; 207/207                                                             |
+| Vitest integration suite  | **PASS**; 527/527 tests, 58/58 files                                          |
+| Formatting                | **PASS**; Prettier                                                            |
+| Lint                      | **PASS**; ESLint                                                              |
+| TypeScript                | **PASS**; `tsc --noEmit`                                                      |
+| Production build          | **PASS**; Next.js 16.4.3                                                      |
+| Dependency security       | **PASS**; `npm audit --audit-level=high`, 0 vulnerabilities                   |
+| Cleanup                   | **PASS**; disposable container removed, port 5434 released                    |
+
+This full local gate was executed against code source `e599b2d`; the later
+changes in this checkpoint are documentation-only. It does not substitute for
+the browser and policy gaps listed below.
+
+The first cumulative database setup attempt stopped before tests because the
+nonce-marker table had been created before `prisma migrate deploy`, causing
+Prisma `P3005` on the intentionally empty schema. That disposable container
+was removed. The corrected setup applied migrations to a fresh empty database
+first, inserted the identity marker afterward, passed read-only nonce
+attestation, and then completed the full local gate above.
+
 ## Completed local gates
 
 | Gate                                        | Outcome                              | Scope / qualification                                                                                                                                                       |
@@ -372,7 +442,7 @@ Covers trash and cross-tenant isolation, native hidden-tab/privacy and printing,
 
 ## Incomplete acceptance and strict policy boundaries
 
-- **P10-07 / P10-08: PARTIAL.** The notice/inbox (12/12 at `87b7c9d`), attendance, result-sheet, learning identity/enrollment revocation and approved-asset-rights browser slices are verified, but do not constitute a fresh cumulative authenticated run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Persisted BFCache and whole-phase requirements traceability remain open.
+- **P10-07 / P10-08: PARTIAL.** The notice/inbox (12/12 at `87b7c9d`), attendance, result-sheet, learning identity/enrollment revocation, approved-asset-rights, current class announcement (6/6) and catalog/asset (7/7) browser slices are verified at their cited commits. These do not constitute a fresh cumulative authenticated run of every Phase 10 communication, learning-resource, finance, academic, security and operational surface. Persisted BFCache and whole-phase requirements traceability remain open; see the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
 - **D-064: BLOCKED / PENDING CONTRACT.** Do not infer or enable recipient audiences for membership/ScopeGrant, school/subscription operational lifecycle events or Phase 11 trash outbox. Preserve source capture without falsely recording delivery success. Specify and separately test source-specific recipients, inactive-school visibility, authorization, revocation and retention before expanding delivery.
 - **DEL-REQ-001 (Phase 11): PARTIAL at whole-phase level.** The current integrated source passed 12/12 lifecycle database tests and 7/7 authenticated browser workflows, including exact 30/90-day boundaries and `PURGE_BLOCKED`. The tested source scope remains never-submitted lesson drafts; generic additional-source adapters and production scheduling/operations are not verified. D-063 prohibits physical purge of protected history; D-064 keeps unsupported lifecycle notification recipients pending.
 - **D-063: PROTECTED.** Protected academic and audit history remains non-purgeable (`PURGE_BLOCKED`); no physical purge is authorized.
@@ -381,6 +451,6 @@ Covers trash and cross-tenant isolation, native hidden-tab/privacy and printing,
 
 ## Next acceptance actions
 
-1. Reconcile all remaining Phase 10 P10-07/P10-08 requirements and critical IDs against D-023, security, privacy and operations requirements; persisted BFCache remains unexercised under private `no-store`, and whole-phase cumulative coverage remains open.
-2. Keep Phase 11 limited to its documented supported source until additional source and operational retention contracts exist; do not interpret `PURGE_BLOCKED` as permission to erase history.
+1. Reconcile the remaining Phase 10 requirements using the [source/recipient matrix](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md); authenticated family, lesson/correction, security and assignment-change browser slices and current cumulative P10-08 remain open. Persisted BFCache remains unexercised under private `no-store`.
+2. Implement and approve the Phase 11 deployment/monitoring contract before scheduling production retention; keep the runbook contract non-operational until those decisions are made, and do not interpret `PURGE_BLOCKED` as permission to erase history.
 3. Keep PR #111 and PR #112 draft and `main` unchanged until acceptance is explicit and evidence-backed.

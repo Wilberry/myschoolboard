@@ -23,6 +23,8 @@ This folder is the canonical documentation set for the MySchoolBoard project.
 ### Requirements and quality
 
 - [quality/PHASE2_ACCEPTANCE_MATRIX.md](quality/PHASE2_ACCEPTANCE_MATRIX.md) — Phase 2 tenant, identity, and session security acceptance gates and evidence plan
+- [quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md](quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md) — Phase 10 source-event recipient contracts, verification controls, browser evidence and D-064 pending audiences
+- [quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md](quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md) — Phase 11 retention deployment, monitoring, restart and safe-operator requirements; no production schedule approved
 
 - [requirements/FUNCTIONAL_REQUIREMENTS.md](requirements/FUNCTIONAL_REQUIREMENTS.md) — functional requirement catalog
 - [requirements/NON_FUNCTIONAL_REQUIREMENTS.md](requirements/NON_FUNCTIONAL_REQUIREMENTS.md) — measurable quality and platform targets
