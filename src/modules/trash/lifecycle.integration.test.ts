@@ -1,5 +1,7 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 import { writeFile } from "node:fs/promises";
 import { beforeAll, afterAll, it, expect, vi } from "vitest";
 const ctx = vi.hoisted(() => ({ headers: new Headers() }));
@@ -723,6 +725,224 @@ it("runs the bounded retention batch idempotently and retains protected source a
     eventCount + 1,
   );
 });
+/**
+ * Actual child-process CLI acceptance. The parent already passed the
+ * disposable-database nonce preflight; the child must independently attest
+ * again before authenticating or attempting any lifecycle mutation.
+ * Cookies and credentials are held only in memory, never printed or persisted.
+ */
+it("runs authenticated retention CLI with safe replay", async () => {
+  actor("teacher");
+  const newNote = await createLessonNote(school, {
+    termId: term,
+    assignmentId: assignment,
+    topic: "Synthetic operator CLI retention source",
+    objectives: "Verify authenticated operator and bounded replay",
+    content: "Synthetic protected history retained by CLI expiry",
+  });
+  const staged = await call("teacher", intent("TRASH", { noteId: newNote.id }));
+  expect(staged.status).toBe(201);
+  const newCaseId = (await staged.json()).result.id as string;
+  const removed = await call(
+    "owner",
+    intent("REMOVE_SCHOOL", { caseId: newCaseId, expectedVersion: 1 }),
+  );
+  expect(removed.status).toBe(201);
+
+  // Exact existing test-only technique: mutate only this disposable synthetic
+  // case to the due boundary, and re-enable the immutable trigger in the same
+  // transaction. No production clock override or source-history deletion.
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`ALTER TABLE "TrashCase" DISABLE TRIGGER "TrashCase_immutable"`;
+    await tx.$executeRaw`UPDATE "TrashCase"
+      SET "platformExpiresAt"=clock_timestamp()-interval '1 second'
+      WHERE "schoolId"=${school} AND "id"=${newCaseId}::uuid`;
+    await tx.$executeRaw`ALTER TABLE "TrashCase" ENABLE TRIGGER "TrashCase_immutable"`;
+  });
+  const beforeEvents = await prisma.trashEvent.count({
+    where: { caseId: newCaseId },
+  });
+  const beforeOutbox = await prisma.trashEventOutbox.count({
+    where: { caseId: newCaseId },
+  });
+
+  function runCli(
+    cookie: string,
+    nonce = process.env.PHASE9_TEST_DATABASE_NONCE,
+  ) {
+    // Explicit allowlist avoids inherited feature flags, cloud credentials,
+    // database overrides and arbitrary service environment configuration.
+    const childEnv: NodeJS.ProcessEnv = {
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      NODE_ENV: "test",
+      TEST_DATABASE_DISPOSABLE: "1",
+      ALLOW_DEMO_SEED: "1",
+      DATABASE_URL: process.env.DATABASE_URL,
+      TEST_DATABASE_URL: process.env.TEST_DATABASE_URL,
+      PHASE9_TEST_DATABASE_NONCE: nonce,
+      BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+      BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+      DEV_ADMIN_EMAIL: process.env.DEV_ADMIN_EMAIL,
+      DEV_ADMIN_PASSWORD: process.env.DEV_ADMIN_PASSWORD,
+      PHASE11_OPERATOR_COOKIE: cookie,
+    };
+    // Override any local dotenv flags instead of inheriting accidental
+    // notification, billing or lifecycle settings from the test host.
+    for (const flag of [
+      "PHASE9_FEE_WRITE_ENABLED",
+      "PHASE10_NOTICES_ENABLED",
+      "PHASE10_INAPP_ENABLED",
+      "PHASE10_CLASS_ANNOUNCEMENTS_ENABLED",
+      "PHASE10_LIBRARY_ENABLED",
+      "PHASE10_LEARNING_ASSIGNMENTS_ENABLED",
+      "PHASE10_AUDIT_ENABLED",
+      "PHASE10_MODULE_INAPP_ENABLED",
+      "PHASE10_REPORT_NOTIFICATIONS_ENABLED",
+      "PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED",
+      "PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED",
+      "PHASE10_SUBSCRIPTION_BOUNDARIES_ENABLED",
+      "PHASE10_AUTH_SECURITY_ENABLED",
+      "PHASE10_SECURITY_INAPP_ENABLED",
+      "PHASE10_PERMISSION_NOTIFICATIONS_ENABLED",
+      "PHASE10_ASSETS_ENABLED",
+      "PHASE10_RASTER_INSPECTION_ENABLED",
+      "PHASE11_TRASH_ENABLED",
+      "PHASE9_FINANCIAL_READ_ENABLED",
+      "PHASE9_ACCOUNT_RELEASE_ENABLED",
+      "PHASE9_RECEIPT_ENABLED",
+      "PHASE9_EVIDENCE_UPLOAD_ENABLED",
+      "PHASE9_PAYMENT_EVIDENCE_ENABLED",
+      "PHASE9_PAYMENT_REVIEW_ENABLED",
+      "PHASE9_MANUAL_ALLOCATION_ENABLED",
+      "PHASE9_MANUAL_REVERSAL_ENABLED",
+      "PHASE9_FEE_ADJUSTMENT_PROPOSALS_ENABLED",
+      "PHASE9_EFFECTIVE_WAIVER_ENABLED",
+    ]) {
+      childEnv[flag] = "false";
+    }
+    const child = spawnSync(
+      resolve(process.cwd(), "node_modules", ".bin", "tsx"),
+      ["scripts/run-phase11-retention.ts"],
+      {
+        cwd: process.cwd(),
+        env: childEnv,
+        shell: false,
+        encoding: "utf8",
+        timeout: 60_000,
+        maxBuffer: 16_384,
+      },
+    );
+    expect(child.error == null).toBe(true);
+    expect(child.signal).toBeNull();
+    expect([0, 1]).toContain(child.status);
+    const emitted = `${child.stdout ?? ""}\n${child.stderr ?? ""}`;
+    // Assert only booleans: a failing expectation must never echo a cookie.
+    for (const secret of [cookie, process.env.BETTER_AUTH_SECRET]) {
+      if (secret) expect(emitted.includes(secret)).toBe(false);
+    }
+    const nonEmptyLines = emitted.split(/\r?\n/).filter(Boolean);
+    // No library diagnostics or raw service exceptions may accompany the
+    // privacy-safe JSON record; failing expectations must not echo the lines.
+    expect(nonEmptyLines.length).toBe(1);
+    const lines = nonEmptyLines.filter((line) =>
+      line.startsWith('{"event":"phase11_retention_run"'),
+    );
+    expect(lines.length).toBe(1);
+    const record = JSON.parse(lines[0]) as Record<string, unknown>;
+    expect(Object.keys(record).sort()).toEqual(
+      [
+        "event",
+        "schemaVersion",
+        "runId",
+        "outcome",
+        "startedAt",
+        "finishedAt",
+        "durationMs",
+        "processed",
+        "failureStage",
+        "physicalDeletes",
+        "backlogMeasured",
+        "alertingConfigured",
+      ].sort(),
+    );
+    expect(record).toMatchObject({
+      event: "phase11_retention_run",
+      schemaVersion: 1,
+      physicalDeletes: 0,
+      backlogMeasured: false,
+      alertingConfigured: false,
+    });
+    return { status: child.status, record };
+  }
+
+  const unattested = runCli(cookies.platform, "0".repeat(48));
+  expect(unattested.status).toBe(1);
+  expect(unattested.record).toMatchObject({
+    outcome: "FAILED",
+    failureStage: "ATTESTATION",
+    processed: null,
+  });
+  const anonymous = runCli("");
+  expect(anonymous.status).toBe(1);
+  expect(anonymous.record).toMatchObject({
+    outcome: "FAILED",
+    failureStage: "AUTHENTICATION",
+    processed: null,
+  });
+  const wrongRole = runCli(cookies.teacher);
+  expect(wrongRole.status).toBe(1);
+  expect(wrongRole.record).toMatchObject({
+    outcome: "FAILED",
+    failureStage: "EXECUTION",
+    processed: null,
+  });
+  expect(
+    (await prisma.trashCase.findUniqueOrThrow({ where: { id: newCaseId } }))
+      .state,
+  ).toBe("PLATFORM");
+  expect(await prisma.trashEvent.count({ where: { caseId: newCaseId } })).toBe(
+    beforeEvents,
+  );
+
+  const accepted = runCli(cookies.platform);
+  expect(accepted.status).toBe(0);
+  expect(accepted.record).toMatchObject({
+    outcome: "SUCCEEDED",
+    processed: 1,
+    failureStage: null,
+  });
+  expect(
+    await prisma.trashCase.findUniqueOrThrow({ where: { id: newCaseId } }),
+  ).toMatchObject({ state: "PURGE_BLOCKED", version: 3 });
+  expect(await prisma.trashEvent.count({ where: { caseId: newCaseId } })).toBe(
+    beforeEvents + 1,
+  );
+  expect(
+    await prisma.trashEventOutbox.count({ where: { caseId: newCaseId } }),
+  ).toBe(beforeOutbox + 1);
+  expect(
+    await prisma.lessonNote.findUnique({ where: { id: newNote.id } }),
+  ).not.toBeNull();
+  expect(
+    await prisma.lessonNoteRevision.count({ where: { noteId: newNote.id } }),
+  ).toBeGreaterThan(0);
+
+  const replay = runCli(cookies.platform);
+  expect(replay.status).toBe(0);
+  expect(replay.record).toMatchObject({
+    outcome: "SUCCEEDED",
+    processed: 0,
+    failureStage: null,
+  });
+  expect(await prisma.trashEvent.count({ where: { caseId: newCaseId } })).toBe(
+    beforeEvents + 1,
+  );
+  expect(
+    await prisma.trashEventOutbox.count({ where: { caseId: newCaseId } }),
+  ).toBe(beforeOutbox + 1);
+}, 240_000);
+
 it("captures one immutable minimal envelope per actual lifecycle event without foreign or invented sources", async () => {
   const events = await prisma.trashEvent.findMany({
     where: { schoolId: school },
