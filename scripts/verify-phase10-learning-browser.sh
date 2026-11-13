@@ -223,8 +223,10 @@ if [ "$suite" = family ]; then
     exit 1
   }
   export PHASE8_BROWSER_FIXTURE_FILE="$report_fixture"
+  # The browser fixture test consumes report evidence frozen by earlier tests
+  # in this file, so run that ordered prerequisite chain on the fresh DB.
   npx vitest run src/modules/assessments/questions.integration.test.ts \
-    -t 'publishes only approved versions and gates verified recipients, acknowledgment, withdrawal and revocation' \
+    -t 'prepares and delivers DB-frozen result-sheet review notifications with current audience suppression|adopts versioned school report grade scales without touching old report sources|adopts immutable school calculation policies without rewriting frozen pupils|freezes private official composition with DB-recomputed pinned grade evidence, never releases|publishes only approved versions and gates verified recipients, acknowledgment, withdrawal and revocation' \
     > "$reports/report-fixture.log" 2>&1 || {
       echo "FAIL: synthetic report fixture staging (private log: $reports/report-fixture.log)"
       exit 1
