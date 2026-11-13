@@ -6,9 +6,9 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 suite="${1:-learning}"
 case "$suite" in
-  learning|academic|family|attendance-corrections) ;;
+  learning|academic|family|attendance-corrections|teacher-assignment) ;;
   *)
-    echo 'STOP: suite must be learning, academic, family, or attendance-corrections'
+    echo 'STOP: suite must be learning, academic, family, attendance-corrections, or teacher-assignment'
     exit 2
     ;;
 esac
@@ -69,6 +69,13 @@ for port in 5434 3001; do
     exit 2
   fi
 done
+if [ "$suite" = teacher-assignment ]; then
+  available_kb="$(df -Pk "$root" | awk 'END {print $4}')"
+  [[ "$available_kb" =~ ^[0-9]+$ ]] && [ "$available_kb" -ge 5000000 ] || {
+    echo 'STOP: teacher-assignment browser requires at least 5 GB free storage'
+    exit 2
+  }
+fi
 docker image inspect postgres:17-alpine >/dev/null 2>&1 || {
   echo 'STOP: postgres:17-alpine is not available locally'
   exit 2
@@ -77,6 +84,9 @@ docker image inspect postgres:17-alpine >/dev/null 2>&1 || {
 if [ "$suite" = attendance-corrections ]; then
   reports="$(mktemp -d /tmp/msb-phase10-attendance-browser-XXXXXX)"
   fixture="/tmp/phase10-attendance-$(openssl rand -hex 12).json"
+elif [ "$suite" = teacher-assignment ]; then
+  reports="$(mktemp -d /tmp/msb-phase10-assignment-browser-XXXXXX)"
+  fixture="/tmp/phase10-assignment-$(openssl rand -hex 12).json"
 else
   reports="$(mktemp -d /tmp/msb-phase10-learning-browser-XXXXXX)"
   fixture="/tmp/phase10-learning-$(openssl rand -hex 12).json"
@@ -89,6 +99,8 @@ password="$(openssl rand -hex 24)"
 container_task=phase10-learning-browser-disposable
 if [ "$suite" = attendance-corrections ]; then
   container_task=phase10-attendance-correction-browser-disposable
+elif [ "$suite" = teacher-assignment ]; then
+  container_task=phase10-assignment-notification-browser-disposable
 fi
 container_name="msb-p10-${suite}-$(openssl rand -hex 8)"
 container_id=''
@@ -185,6 +197,11 @@ if [ "$suite" = attendance-corrections ]; then
   export PHASE10_ATTENDANCE_BROWSER_LOCAL_ATTESTED=1
   export PHASE10_ATTENDANCE_BROWSER_FIXTURE_FILE="$fixture"
   export PHASE10_ATTENDANCE_BROWSER_RESULT_FILE="$reports/browser-results.json"
+elif [ "$suite" = teacher-assignment ]; then
+  export PHASE10_ASSIGNMENT_BROWSER_LOCAL_ATTESTED=1
+  export PHASE10_ASSIGNMENT_BROWSER_FIXTURE_FILE="$fixture"
+  export PHASE10_ASSIGNMENT_BROWSER_RESULT_FILE="$reports/browser-results.json"
+  export PHASE10_ASSIGNMENT_BROWSER_SOURCE_SHA="$source_sha"
 fi
 export PHASE10_DISPOSABLE_IDENTITY_FILE="$reports/identity.json"
 export PLAYWRIGHT_MODULE="$playwright"
@@ -302,6 +319,46 @@ assert.ok(fixture.reviewerNotificationId && fixture.requesterNotificationId);
 assert.equal(fixture.browserRecipient, "browserform");
 console.log("PASS: synthetic correction and exact reviewer/requester identities staged privately");
 NODE
+elif [ "$suite" = teacher-assignment ]; then
+printf '\n=== Verify current assignment notification source integration ===\n'
+npx vitest run src/modules/learning-assignments/assignments.integration.test.ts \
+  -t 'delivers actual assignment-permission changes only to the affected teacher and current school owner' \
+  > "$reports/assignment-notification-integration.log" 2>&1 || {
+    echo "FAIL: assignment notification source integration (private log: $reports/assignment-notification-integration.log)"
+    exit 1
+  }
+node --input-type=module - "$reports/assignment-notification-integration.log" <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const output = readFileSync(process.argv[2], "utf8");
+assert.match(output, /Tests\s+1 passed/);
+console.log("PASS: assignment notification source integration 1/1");
+NODE
+printf '\n=== Stage synthetic teacher-assignment notification actors ===\n'
+[ ! -e "$fixture" ] || {
+  echo 'STOP: unexpected pre-existing assignment fixture path'
+  exit 1
+}
+npx vitest run src/modules/teacher-assignments/notification-browser.integration.test.ts \
+  > "$reports/assignment-fixture.log" 2>&1 || {
+    echo "FAIL: synthetic teacher-assignment fixture (private log: $reports/assignment-fixture.log)"
+    exit 1
+  }
+[ -s "$fixture" ] && [ "$(stat -c %a "$fixture")" = 600 ] || {
+  echo 'FAIL: private teacher-assignment fixture missing or has unsafe permissions'
+  exit 1
+}
+node --input-type=module - "$fixture" <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const fixture = JSON.parse(readFileSync(process.argv[2], "utf8"));
+assert.match(fixture.school, /^assignment-browser-school-/);
+assert.match(fixture.foreign, /^assignment-browser-foreign-/);
+assert.ok(fixture.classId && fixture.subjectId && fixture.membershipIds.owner);
+assert.ok(fixture.membershipIds.target && fixture.membershipIds.replacement);
+assert.ok(fixture.emails.owner && fixture.emails.platformSupport && fixture.password);
+console.log("PASS: synthetic assignment actors and exact target identities staged privately");
+NODE
 else
   printf '\n=== Stage synthetic learning assignment and browser identity ===\n'
   [ ! -e "$fixture" ] || {
@@ -368,6 +425,13 @@ elif [ "$suite" = attendance-corrections ]; then
   PHASE10_INAPP_ENABLED=true \
     PHASE10_MODULE_INAPP_ENABLED=true \
     PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED=true \
+    setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
+    > "$reports/app.log" 2>&1 &
+elif [ "$suite" = teacher-assignment ]; then
+  PHASE10_INAPP_ENABLED=true \
+    PHASE10_MODULE_INAPP_ENABLED=true \
+    PHASE10_PERMISSION_NOTIFICATIONS_ENABLED=true \
+    PHASE10_AUDIT_ENABLED=true \
     setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
     > "$reports/app.log" 2>&1 &
 else
@@ -452,6 +516,26 @@ assert.equal(report.checks.length, 5);
 assert.ok(report.checks.every((check) => check.outcome === "PASS"));
 for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
 console.log(`PASS: authenticated attendance-correction browser 5/5 at ${sha}`);
+NODE
+elif [ "$suite" = teacher-assignment ]; then
+printf '\n=== Run authenticated teacher-assignment notification browser acceptance ===\n'
+node scripts/verify-phase10-teacher-assignment-browser.mjs \
+  > "$reports/assignment-browser.log" 2>&1 || {
+    echo "FAIL: authenticated teacher-assignment browser acceptance (private log: $reports/assignment-browser.log)"
+    exit 1
+  }
+node --input-type=module - "$reports/browser-results.json" "$source_sha" <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const [file, sha] = process.argv.slice(2);
+const report = JSON.parse(readFileSync(file, "utf8"));
+assert.equal(report.outcome, "PASS");
+assert.equal(report.sourceCommit, sha);
+assert.equal(report.checks.length, 6);
+assert.ok(report.checks.every((check) => check.outcome === "PASS"));
+console.log(`Chrome ${report.browserVersion}`);
+for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
+console.log(`PASS: authenticated teacher-assignment browser 6/6 at ${sha}`);
 NODE
 else
   printf '\n=== Run authenticated learning browser acceptance ===\n'

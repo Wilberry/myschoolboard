@@ -44,6 +44,7 @@
     "verify:phase10:academic-browser": "bash scripts/verify-phase10-learning-browser.sh academic",
     "verify:phase10:family-browser": "bash scripts/verify-phase10-learning-browser.sh family",
     "verify:phase10:attendance-corrections-browser": "bash scripts/verify-phase10-learning-browser.sh attendance-corrections",
+    "verify:phase10:teacher-assignment-browser": "bash scripts/verify-phase10-learning-browser.sh teacher-assignment",
     "verify:phase10:security-browser": "bash scripts/verify-phase10-security-browser.sh",
     "worker:phase10:boundaries:once": "tsx scripts/run-phase10-boundary-worker.ts --once",
     "worker:phase10:boundaries": "tsx scripts/run-phase10-boundary-worker.ts --watch",
