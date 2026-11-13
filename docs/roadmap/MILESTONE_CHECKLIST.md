@@ -2,6 +2,15 @@
 
 ## Controlled Phase 10–11 integration — status through 13 November 2026
 
+- [x] Phase 11 local retention telemetry passed 14/14 focused Node tests at
+      `e2925ee2f9b810fa2a3652e19451f7cb726faa98`; Node guards 221/221,
+      lifecycle integration 12/12, 89 exact migration checksums, and cumulative
+      Vitest 530 passed/1 skipped. Formatting, lint, typecheck, production
+      build, dependency audit and disposable database cleanup passed. This is
+      local structured command output only, not production monitoring or a
+      scheduler. See
+      [candidate checkpoint](../quality/PHASE11_RETENTION_TELEMETRY_CANDIDATE_20261113.md).
+
 - [x] `LearningSubmissionRevision` task-author-only browser acceptance passed
       10/10 at `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`; focused disposable
       database integration/fixture selection passed 3/3 (22 unrelated tests
@@ -93,8 +102,10 @@
 - [ ] Approve and implement production retention scheduler cadence,
       restart/retry operations and backlog/failure monitoring before treating
       DEL-REQ-001 as fully accepted. A deployment contract is documented in
-      `PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md`; it is not an
-      approved schedule, implemented production runbook or production evidence.
+      `PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md`; locally verified
+      telemetry at `e2925ee` remains stdout/stderr only and does not provide
+      measured backlog, alerts, an approved schedule, implemented production
+      runbook or production evidence.
 
 ## Phase 10 permission-change evidence — 9 November 2026
 

@@ -3,6 +3,8 @@
 ## Scope and provenance
 
 - Integration branch: `integration/phase10-11-d064`.
+- Latest Phase 11 local retention telemetry and cumulative verification source:
+  `e2925ee2f9b810fa2a3652e19451f7cb726faa98`.
 - Latest focused attendance UI fix and browser run: `adfee0ec19dc7791c6f2e965ad28e68408574f17`.
 - Integrated Vitest and migration checksum evidence: `ac107ea41ec88d9688d6717e09693c0a5f7ae64b` (prior source checkpoint).
 - Phase 11 authenticated browser evidence source: `e33eced4d0c13a7a4d7cbbfa1930f1ef0fe79183`.
@@ -17,6 +19,51 @@
 - Comparing `e599b2d512dbd805e01ae6df73d6348bffa7360e` (class/catalog browser source) with the family run source `001657098ff086f5fc9406f6f8c296804668889f` shows no changes under `app/`, `src/` or `prisma/`. The class/library browser evidence remains applicable to those unchanged runtime sources; this family run did not rerun it.
 - This newer checkpoint supersedes _pending test-run_ statements in the 11 November integration snapshot; it does not supersede that document's policy blocks or unaccepted requirements.
 - Reports were read from private disposable local test runs and reduced to non-sensitive outcomes. Database passwords, nonces, authentication fixtures, raw logs, session cookies and PDFs are **not included**.
+
+## Phase 11 local retention telemetry and current-source gates — 13 November 2026
+
+At source `e2925ee2f9b810fa2a3652e19451f7cb726faa98`, the existing explicit
+development-only `verify:phase11:retention` command now emits one
+schema-versioned, allowlisted JSON run record. It does not add a scheduler,
+route, migration, recipient, retry or purge behavior. Attestation still
+precedes session authentication and the Phase 11 write flag; failures produce
+only an allowlisted stage, cleanup always runs, and caller-supplied sensitive
+fields are excluded.
+
+- **PASS 14/14** focused offline telemetry tests using injected synthetic
+  authentication, attestation and batch dependencies.
+- **PASS 221/221** Node regression guards.
+- **PASS 12/12** Phase 11 lifecycle integration tests on a fresh PostgreSQL
+  17.11 database.
+- **PASS 530 tests; 1 skipped** across 58 passed and 1 skipped Vitest files
+  through the complete `npm test` command. The skipped case is not counted as
+  passed.
+- **PASS 89/89 exact applied migration checksums**, Prisma generation,
+  deployment and synthetic seed (2 schools); read-only disposable identity
+  preflight passed.
+- **PASS** Prettier, ESLint, TypeScript, production build with synthetic local
+  configuration, and `npm audit --audit-level=high` (0 vulnerabilities).
+  `npm run verify:local:guards` independently passed 221/221.
+- The database was fresh, nonce-attested, loopback-only on port 5434 and
+  mountless on tmpfs. Docker used the local Unix socket. The owned container
+  was removed and port 5434 released. No browser, external service, shared or
+  production database, real operator session or actual retention batch was
+  used.
+- The first `migrate deploy` attempt stopped at Prisma P3005 because the
+  nonce-marker table was created before migrations. Inspection found only
+  that test-created marker in the fresh database; it alone was removed, the 89
+  migrations were deployed, and the marker was recreated afterward. This
+  setup correction changed no application or migration files.
+- `npm ci` and the official `verify:local` wrapper were not run; dependency
+  manifests were unchanged. The equivalent local gates were run manually in
+  sequence.
+
+DEL-REQ-001 remains **PARTIAL**. The report goes only to the local command's
+stdout/stderr; backlog is explicitly unmeasured and alerting unconfigured.
+No durable telemetry, freshness detection, scheduler, production identity,
+live restart/recovery exercise or authenticated operator-run exercise was
+verified. D-063 protected history and D-064 pending notification audiences
+remain unchanged.
 
 ## Current-source learning and cumulative acceptance — 13 November 2026
 
@@ -664,8 +711,8 @@ attestation, and then completed the full local gate above.
 | Dependency audit                            | **PASS: 0 vulnerabilities reported** | `npm audit --audit-level=high` in local terminal evidence                                                                                                                   |
 | Phase 11 authenticated browser              | **PASS: 7/7 checks**                 | Fresh integrated disposable DB and synthetic fixtures; source `839744e55df1c381de9821e7302eb16ab5cd8ed1`                                                                    |
 | Phase 10 authenticated notice/inbox browser | **PASS: 12/12 checks**               | Fresh nonce-attested 89-migration database, 15/15 integration tests, Chrome/axe; source `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; persisted BFCache blocked by `no-store` |
-| Phase 10 authenticated family browser       | **PASS: 3/3 checks**                 | Fresh nonce-attested 89-migration DB; report fixture 5/5, finance fixture 1/1; Chrome/axe; source `001657098ff086f5fc9406f6f8c296804668889f`; complete runner cleanup |
-| Phase 10 attendance-correction browser      | **PASS: 5/5 checks**                 | Fresh nonce-attested 89-migration DB; correction integration 13/13; Chrome/axe; source `a831f455946d53dd7382e283f60fe614b392d538`; complete runner cleanup |
+| Phase 10 authenticated family browser       | **PASS: 3/3 checks**                 | Fresh nonce-attested 89-migration DB; report fixture 5/5, finance fixture 1/1; Chrome/axe; source `001657098ff086f5fc9406f6f8c296804668889f`; complete runner cleanup       |
+| Phase 10 attendance-correction browser      | **PASS: 5/5 checks**                 | Fresh nonce-attested 89-migration DB; correction integration 13/13; Chrome/axe; source `a831f455946d53dd7382e283f60fe614b392d538`; complete runner cleanup                  |
 | Phase 10 result-sheet authenticated browser | **PASS: 6/6 checks**                 | Chrome 148.0.7778.96; fresh 89-migration disposable DB; source `5a23445b8089e043807fd61b234052f2f0ab1683`                                                                   |
 | Phase 10 learning authenticated browser     | **PASS: 8/8 checks**                 | Chrome 148.0.7778.96; fresh nonce-attested 89-migration disposable DB; source `47808369b17a9b9f1fda1f49a80b58198ea6a5b8`; full runner and resource cleanup exited 0         |
 

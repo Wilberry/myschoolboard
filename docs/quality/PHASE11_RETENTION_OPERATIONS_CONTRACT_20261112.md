@@ -21,8 +21,17 @@ holds, authorization revocation and `PURGE_BLOCKED`.
 The existing local `npm run verify:phase11:retention` command is a
 nonce-attested disposable-database verification path and requires a current
 platform-operator session. It is not a production scheduler or production
-operations entry point. Production invocation must remain disabled until a
-separately reviewed deployment adapter and acceptance evidence exist.
+operations entry point. At source
+`e2925ee2f9b810fa2a3652e19451f7cb726faa98`, it emits one allowlisted,
+schema-versioned JSON outcome record to stdout on success or stderr on
+failure. The record includes an opaque run ID, timestamps, elapsed duration,
+outcome, a bounded processed count only on confirmed success, a safe failure
+stage, and `physicalDeletes: 0`; `backlogMeasured` and `alertingConfigured`
+are explicitly false. It omits raw errors and user, school, case, SQL and
+content data. This local command output is not durable operational audit
+evidence or monitored production telemetry. Production invocation must remain
+disabled until a separately reviewed deployment adapter and acceptance
+evidence exist.
 
 ## Deployment decisions required before production scheduling
 
@@ -61,7 +70,8 @@ credentials and raw source payloads. Operational logs should carry a
 correlation/run identifier, counts, stage, outcome and safe failure category.
 The current implementation has no verified production metrics, alerting,
 missed-run detection or backlog dashboard; do not report these controls as
-implemented.
+implemented. The locally emitted run record does not measure backlog, persist
+run history, configure alerts, or establish scheduler freshness.
 
 ## Restart and retry
 
@@ -117,8 +127,13 @@ enable external notifications or alter source-event retention.
 Locally verified: bounded transactional worker behavior, 12/12 lifecycle
 integration tests and 7/7 authenticated lifecycle browser workflows are
 recorded in the [cumulative verification checkpoint](./PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+The local retention command's structured outcome and its privacy-safe failure
+handling passed 14/14 focused Node tests at
+`e2925ee2f9b810fa2a3652e19451f7cb726faa98`; the lifecycle suite passed 12/12
+again at that source. The actual authenticated operator command was not run.
 
 Not verified or approved: production scheduler/deployment, cadence, named
-operational ownership, production metrics/alerts/backlog detection, live
-restart/recovery exercise, and any production operator path. DEL-REQ-001
-therefore remains **PARTIAL** at phase level.
+operational ownership, durable production metrics/alerts/backlog detection,
+live restart/recovery exercise, an authenticated operator-run exercise on the
+disposable database, and any production operator path. DEL-REQ-001 therefore
+remains **PARTIAL** at phase level.

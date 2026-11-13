@@ -4,26 +4,26 @@ This document is the functional baseline for the specification. It is intentiona
 
 ## Requirement catalog
 
-| ID | Area | Priority | Delivery phase | Status |
-| --- | --- | --- | --- | --- |
-| PLAT-REQ-001 | Platform administration | Critical | Phase 3 | Specified |
-| TEN-REQ-001 | Tenant isolation | Critical | Phase 2 | Specified |
-| SCH-REQ-001 | School structure | Critical | Phase 4 | Specified |
-| USR-REQ-001 | Users and roles | Critical | Phase 2 | Specified |
-| ADM-REQ-001 | Admissions | High | Phase 4 | Specified |
-| TCH-REQ-001 | Teacher assignments | Critical | Phase 5 | Specified |
-| ATT-REQ-001 | Attendance | Critical | Phase 6 | Specified |
-| LES-REQ-001 | Lesson notes | High | Phase 6 | Specified |
-| ASM-REQ-001 | Assessments and CBT | Critical | Phase 7 | Specified |
-| RES-REQ-001 | Results and reports | Critical | Phase 8 | Implemented; locally accepted at ce14d17; development integration pending |
-| FEE-REQ-001 | Fees and payments | High | Phase 9 | Specified |
-| COM-REQ-001 | Communications | High | Phase 10 | Specified |
-| LIB-REQ-001 | Library | Medium | Phase 10 | Specified |
-| SEC-REQ-001 | Security | Critical | Phase 1 | Specified |
-| DEL-REQ-001 | Trash and recovery | Critical | Phase 11 | Specified |
-| AUD-REQ-001 | Audit and notifications | Critical | Phase 10 | Specified |
-| SUB-REQ-001 | Subscriptions | Critical | Phase 3 | Specified |
-| OPS-REQ-001 | Engineering and operations | Critical | Phase 1 | Specified |
+| ID           | Area                       | Priority | Delivery phase | Status                                                                                          |
+| ------------ | -------------------------- | -------- | -------------- | ----------------------------------------------------------------------------------------------- |
+| PLAT-REQ-001 | Platform administration    | Critical | Phase 3        | Specified                                                                                       |
+| TEN-REQ-001  | Tenant isolation           | Critical | Phase 2        | Specified                                                                                       |
+| SCH-REQ-001  | School structure           | Critical | Phase 4        | Specified                                                                                       |
+| USR-REQ-001  | Users and roles            | Critical | Phase 2        | Specified                                                                                       |
+| ADM-REQ-001  | Admissions                 | High     | Phase 4        | Specified                                                                                       |
+| TCH-REQ-001  | Teacher assignments        | Critical | Phase 5        | Specified                                                                                       |
+| ATT-REQ-001  | Attendance                 | Critical | Phase 6        | Specified                                                                                       |
+| LES-REQ-001  | Lesson notes               | High     | Phase 6        | Specified                                                                                       |
+| ASM-REQ-001  | Assessments and CBT        | Critical | Phase 7        | Specified                                                                                       |
+| RES-REQ-001  | Results and reports        | Critical | Phase 8        | Implemented; locally accepted at ce14d17; development integration pending                       |
+| FEE-REQ-001  | Fees and payments          | High     | Phase 9        | Specified                                                                                       |
+| COM-REQ-001  | Communications             | High     | Phase 10       | Specified                                                                                       |
+| LIB-REQ-001  | Library                    | Medium   | Phase 10       | Specified                                                                                       |
+| SEC-REQ-001  | Security                   | Critical | Phase 1        | Specified                                                                                       |
+| DEL-REQ-001  | Trash and recovery         | Critical | Phase 11       | Partial; local lifecycle and retention telemetry tested, whole-phase operations acceptance open |
+| AUD-REQ-001  | Audit and notifications    | Critical | Phase 10       | Specified                                                                                       |
+| SUB-REQ-001  | Subscriptions              | Critical | Phase 3        | Specified                                                                                       |
+| OPS-REQ-001  | Engineering and operations | Critical | Phase 1        | Specified                                                                                       |
 
 ## Requirement details
 

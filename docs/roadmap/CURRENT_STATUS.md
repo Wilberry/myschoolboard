@@ -1,5 +1,59 @@
 # Project Status
 
+## Phase 11 local retention telemetry checkpoint — 13 November 2026
+
+- **Phase and milestone:** Phase 11, local retention-run observability,
+  implemented at `e2925ee2f9b810fa2a3652e19451f7cb726faa98`.
+- **Requirement IDs addressed:** DEL-REQ-001 operational evidence subset only;
+  requirement and phase remain partial.
+- **Files and modules changed:** `scripts/run-phase11-retention.ts`,
+  `scripts/phase11-retention-operator.mjs`,
+  `scripts/phase11-retention-telemetry.mjs`,
+  `scripts/phase11-retention-telemetry.test.mjs`, `package.json`, and the
+  telemetry, operations, cumulative, traceability, acceptance-gap, and roadmap
+  documents.
+- **Database migrations:** None added or modified. Fresh PostgreSQL 17.11
+  applied and verified the existing 89 migrations.
+- **Authorization implications:** The local command still attests the
+  disposable DB before reading the current platform-operator session and only
+  enables Phase 11 after authentication. The actual operator command was not
+  invoked. No API route or audience was added.
+- **Tests added:** 14 dependency-free Node tests for record validation,
+  sensitive-field omission, attestation/auth ordering, bounded results,
+  cleanup and failure outcomes.
+- **Tests executed and actual results:** Focused telemetry tests 14/14;
+  Node guards 221/221; lifecycle integration 12/12; `npm test` 530 passed,
+  1 skipped across 58 passed and 1 skipped files. Migration checksums 89/89;
+  Prisma generation, deployment, disposable preflight and synthetic seed
+  passed.
+- **Build, lint and type-check:** Prettier, ESLint, TypeScript, production
+  build with synthetic local configuration and dependency audit passed; audit
+  reported 0 vulnerabilities.
+- **Security and tenant-isolation considerations:** The report is allowlisted,
+  emits no raw exception, user/school/case ID, SQL, cookie or content, and
+  reports `physicalDeletes: 0`. D-063 protected history remains non-purgeable;
+  D-064 unsupported notification audiences remain pending.
+- **Known limitations:** Local stdout/stderr is not durable operational
+  telemetry. Backlog measurement and alerting remain false/unconfigured.
+  Production scheduler, named ownership, alerting, restart/recovery and
+  authenticated operator-run evidence remain outstanding. One Vitest test was
+  skipped and is not reported as passing.
+- **Deviations from documentation:** The initial fresh DB attempt stopped
+  before migration at Prisma P3005 because the nonce marker was created too
+  early. Only that test-created marker was removed from the disposable DB;
+  migration deployment and exact checksums then passed. No source migration
+  changed. `npm ci` and the official wrapper were not run because dependency
+  manifests were unchanged; local gates ran sequentially.
+- **Documentation files updated:** Telemetry candidate, retention operations
+  contract, cumulative verification, acceptance gaps, traceability,
+  functional requirement status, documentation index, roadmap and this status.
+- **Remaining tasks:** Approve and validate production scheduling/identity,
+  durable freshness/backlog/failure monitoring and restart/recovery; assess
+  remaining supported lifecycle sources.
+- **Exit-gate result:** **PASS** for local telemetry and cumulative local
+  gates; **BLOCKED** for DEL-REQ-001 whole-phase acceptance and production
+  readiness.
+
 ## Phase 10 submission-revision notification acceptance — 13 November 2026
 
 At source `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`, the guarded authenticated
