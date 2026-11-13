@@ -390,9 +390,32 @@ try {
         2,
       );
       assert.equal(
-        (await target.context.request.get(`${schoolRoot}/audit`)).status(),
+        (
+          await target.context.request.get(
+            `${apiRoot}/audit?source=TeacherClassSubjectAssignmentEvent`,
+          )
+        ).status(),
         404,
-        "A teacher cannot open the school-owner audit destination",
+        "A teacher cannot query the school-owner assignment audit",
+      );
+      await target.page.goto(`${schoolRoot}/audit`);
+      assert.equal(
+        await target.page
+          .getByRole("heading", {
+            name: "School audit evidence",
+            exact: true,
+          })
+          .count(),
+        0,
+        "A teacher must not render the school-owner audit workspace",
+      );
+      assert.equal(
+        await target.page
+          .getByText("TeacherClassSubjectAssignmentEvent: CREATED", {
+            exact: true,
+          })
+          .count(),
+        0,
       );
       await owner.page.setViewportSize({ width: 1280, height: 900 });
       await owner.page.addScriptTag({ content: axe });
