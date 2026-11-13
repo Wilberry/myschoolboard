@@ -6,9 +6,9 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 suite="${1:-learning}"
 case "$suite" in
-  learning|academic) ;;
+  learning|academic|family) ;;
   *)
-    echo 'STOP: suite must be learning or academic'
+    echo 'STOP: suite must be learning, academic, or family'
     exit 2
     ;;
 esac
@@ -62,6 +62,7 @@ case "$docker_endpoint" in
     exit 2
     ;;
 esac
+export MSB_DOCKER_ENDPOINT="$docker_endpoint"
 for port in 5434 3001; do
   if (echo >/dev/tcp/127.0.0.1/"$port") 2>/dev/null; then
     echo "STOP: port $port is already in use; no container was created"
@@ -76,6 +77,8 @@ docker image inspect postgres:17-alpine >/dev/null 2>&1 || {
 reports="$(mktemp -d /tmp/msb-phase10-learning-browser-XXXXXX)"
 chmod 700 "$reports"
 fixture="/tmp/phase10-learning-$(openssl rand -hex 12).json"
+report_fixture="/tmp/phase8-$(openssl rand -hex 12).json"
+financial_fixture="/tmp/phase9-$(openssl rand -hex 12).json"
 nonce="$(openssl rand -hex 24)"
 password="$(openssl rand -hex 24)"
 container_name="msb-p10-learning-$(openssl rand -hex 8)"
@@ -104,10 +107,8 @@ cleanup() {
       exit_code=1
     fi
   fi
-  rm -f -- "$fixture" "$reports/postgres.env"
-  if [ -d "$reports/assets" ]; then
-    rm -rf -- "$reports/assets"
-  fi
+  rm -f -- "$fixture" "$report_fixture" "$financial_fixture" "$reports/postgres.env"
+  rm -rf -- "$reports/assets" "$reports/evidence"
   for port in 5434 3001; do
     if (echo >/dev/tcp/127.0.0.1/"$port") 2>/dev/null; then
       echo "FAIL: port $port remains in use after cleanup"
@@ -215,22 +216,64 @@ npm run verify:migration-checksums > "$reports/checksums.log" 2>&1 || {
 }
 echo 'PASS: fresh migrations and exact repository checksums'
 
-printf '\n=== Stage synthetic learning assignment and browser identity ===\n'
-[ ! -e "$fixture" ] || {
-  echo 'STOP: unexpected pre-existing fixture path'
-  exit 1
-}
-npx vitest run src/modules/learning-assignments/assignments.integration.test.ts \
-  -t 'intersects approved image rights with each pupil instead of widening the task audience' \
-  > "$reports/fixture.log" 2>&1 || {
-    echo "FAIL: synthetic learning integration fixture (private log: $reports/fixture.log)"
+if [ "$suite" = family ]; then
+  printf '\n=== Stage synthetic report and finance browser actors ===\n'
+  [ ! -e "$report_fixture" ] && [ ! -e "$financial_fixture" ] || {
+    echo 'STOP: unexpected pre-existing family fixture path'
     exit 1
   }
-[ -s "$fixture" ] && [ "$(stat -c %a "$fixture")" = 600 ] || {
-  echo 'FAIL: private learning browser fixture missing or has unsafe permissions'
-  exit 1
-}
-node --input-type=module <<'NODE'
+  export PHASE8_BROWSER_FIXTURE_FILE="$report_fixture"
+  npx vitest run src/modules/assessments/questions.integration.test.ts \
+    -t 'publishes only approved versions and gates verified recipients, acknowledgment, withdrawal and revocation' \
+    > "$reports/report-fixture.log" 2>&1 || {
+      echo "FAIL: synthetic report fixture staging (private log: $reports/report-fixture.log)"
+      exit 1
+    }
+  [ -s "$report_fixture" ] && [ "$(stat -c %a "$report_fixture")" = 600 ] || {
+    echo 'FAIL: private report browser fixture missing or has unsafe permissions'
+    exit 1
+  }
+  export PHASE9_BROWSER_FIXTURE_FILE="$financial_fixture"
+  npx vitest run src/modules/fees/financial-accounts.integration.test.ts \
+    -t 'scopes the staff workflow and stages a fresh enrolled browser pupil without restoring revoked identities' \
+    > "$reports/finance-fixture.log" 2>&1 || {
+      echo "FAIL: synthetic finance fixture staging (private log: $reports/finance-fixture.log)"
+      exit 1
+    }
+  [ -s "$financial_fixture" ] && [ "$(stat -c %a "$financial_fixture")" = 600 ] || {
+    echo 'FAIL: private finance browser fixture missing or has unsafe permissions'
+    exit 1
+  }
+  export PHASE10_REPORT_FIXTURE_FILE="$report_fixture"
+  export PHASE10_FINANCIAL_FIXTURE_FILE="$financial_fixture"
+  node --input-type=module <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const report = JSON.parse(readFileSync(process.env.PHASE10_REPORT_FIXTURE_FILE, "utf8"));
+const fee = JSON.parse(readFileSync(process.env.PHASE10_FINANCIAL_FIXTURE_FILE, "utf8"));
+assert.match(report.schoolA, /^asm-school-a-/);
+assert.ok(report.pendingCompositionId && report.users && report.password);
+assert.match(fee.schoolA, /^p9-account-a-/);
+assert.ok(fee.browserPupilId && fee.browserEnrollmentId && fee.password);
+console.log("PASS: synthetic parent/student report and fee actors staged privately");
+NODE
+else
+  printf '\n=== Stage synthetic learning assignment and browser identity ===\n'
+  [ ! -e "$fixture" ] || {
+    echo 'STOP: unexpected pre-existing fixture path'
+    exit 1
+  }
+  npx vitest run src/modules/learning-assignments/assignments.integration.test.ts \
+    -t 'intersects approved image rights with each pupil instead of widening the task audience' \
+    > "$reports/fixture.log" 2>&1 || {
+      echo "FAIL: synthetic learning integration fixture (private log: $reports/fixture.log)"
+      exit 1
+    }
+  [ -s "$fixture" ] && [ "$(stat -c %a "$fixture")" = 600 ] || {
+    echo 'FAIL: private learning browser fixture missing or has unsafe permissions'
+    exit 1
+  }
+  node --input-type=module <<'NODE'
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const fixture = JSON.parse(readFileSync(process.env.PHASE10_BROWSER_FIXTURE_FILE, "utf8"));
@@ -243,6 +286,7 @@ assert.ok(fixture.assetRights.otherStudentId && fixture.assetRights.otherEnrollm
 assert.ok(fixture.password);
 console.log("PASS: synthetic learning task and independently attested student identity staged privately");
 NODE
+fi
 
 printf '\n=== Build local production app ===\n'
 npm run build > "$reports/build.log" 2>&1 || {
@@ -259,6 +303,20 @@ if [ "$suite" = academic ]; then
     PHASE10_INAPP_ENABLED=true \
     PHASE10_MODULE_INAPP_ENABLED=true \
     PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED=true \
+    setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
+    > "$reports/app.log" 2>&1 &
+elif [ "$suite" = family ]; then
+  PHASE9_FEE_WRITE_ENABLED=true \
+    PHASE9_PAYMENT_EVIDENCE_ENABLED=true \
+    PHASE9_PAYMENT_REVIEW_ENABLED=true \
+    PHASE9_MANUAL_ALLOCATION_ENABLED=true \
+    PHASE9_FINANCIAL_READ_ENABLED=true \
+    PHASE9_ACCOUNT_RELEASE_ENABLED=true \
+    PHASE9_RECEIPT_ENABLED=true \
+    PHASE10_INAPP_ENABLED=true \
+    PHASE10_MODULE_INAPP_ENABLED=true \
+    PHASE10_REPORT_NOTIFICATIONS_ENABLED=true \
+    PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED=true \
     setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
     > "$reports/app.log" 2>&1 &
 else
@@ -305,6 +363,25 @@ assert.equal(report.checks.length, 3);
 assert.ok(report.checks.every((check) => check.outcome === "PASS"));
 for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
 console.log(`PASS: authenticated academic browser 3/3 at ${sha}`);
+NODE
+elif [ "$suite" = family ]; then
+printf '\n=== Run authenticated report and finance browser acceptance ===\n'
+node scripts/verify-phase10-family-browser.mjs \
+  > "$reports/family-browser.log" 2>&1 || {
+    echo "FAIL: authenticated family browser acceptance (private log: $reports/family-browser.log)"
+    exit 1
+  }
+node --input-type=module - "$reports/browser-results.json" "$source_sha" <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const [file, sha] = process.argv.slice(2);
+const report = JSON.parse(readFileSync(file, "utf8"));
+assert.equal(report.outcome, "PASS");
+assert.equal(report.sourceSha, sha);
+assert.equal(report.checks.length, 3);
+assert.ok(report.checks.every((check) => check.outcome === "PASS"));
+for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
+console.log(`PASS: authenticated family browser 3/3 at ${sha}`);
 NODE
 else
   printf '\n=== Run authenticated learning browser acceptance ===\n'

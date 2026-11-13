@@ -4,38 +4,55 @@ import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { stopPhase10Browser } from "./phase10-browser-process.mjs";
+import { verifyPhase10BrowserDatabaseIdentity } from "./phase10-browser-database-identity.mjs";
+import { verifyPhase9DatabaseIdentity } from "./verify-phase9-disposable.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ??
     "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core",
 );
-const identity = JSON.parse(
-  await readFile(process.env.PHASE10_DISPOSABLE_IDENTITY_FILE, "utf8"),
-);
-assert.equal(identity.phase, "phase10");
-assert.equal(identity.root, process.cwd());
-assert.equal(identity.port, 3001);
 const docker = (args) =>
-  execFileSync("docker", ["--host=unix:///var/run/docker.sock", ...args], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-const physical = JSON.parse(docker(["inspect", identity.id]))[0];
-assert.equal(physical.Config.Labels["codex.task"], "phase10");
-assert.deepEqual(physical.Mounts, []);
-assert.ok(physical.HostConfig.Tmpfs["/var/lib/postgresql/data"]);
-assert.ok(physical.State.Running);
-assert.equal(
-  JSON.parse(docker(["inspect", identity.runner]))[0].HostConfig.NetworkMode,
-  "container:" + identity.id,
-);
-docker([
-  "exec",
-  identity.runner,
-  "node",
-  "scripts/verify-phase9-disposable.mjs",
-  "--preflight",
-]);
+  execFileSync(
+    "docker",
+    [
+      "--host=" +
+        (process.env.MSB_DOCKER_ENDPOINT ?? "unix:///var/run/docker.sock"),
+      ...args,
+    ],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+const localContainerId = process.env.MSB_VERIFY_CONTAINER;
+if (localContainerId) {
+  verifyPhase9DatabaseIdentity(process.env);
+  const identity = JSON.parse(
+    await readFile(process.env.PHASE10_DISPOSABLE_IDENTITY_FILE, "utf8"),
+  );
+  assert.equal(identity.phase, "phase10");
+  assert.equal(identity.root, process.cwd());
+  assert.equal(identity.port, 3001);
+  assert.equal(identity.id, localContainerId);
+  const physical = JSON.parse(docker(["inspect", localContainerId]))[0];
+  assert.equal(
+    physical.Config.Labels["msb.task"],
+    "phase10-learning-browser-disposable",
+  );
+  assert.equal(physical.Config.Image, "postgres:17-alpine");
+  assert.deepEqual(physical.Mounts, []);
+  assert.ok(physical.HostConfig.Tmpfs["/var/lib/postgresql/data"]);
+  assert.ok(physical.State.Running);
+  assert.deepEqual(physical.HostConfig.PortBindings["5432/tcp"], [
+    { HostIp: "127.0.0.1", HostPort: "5434" },
+  ]);
+} else {
+  const identity = await verifyPhase10BrowserDatabaseIdentity();
+  assert.ok(identity);
+  assert.equal(identity.phase, "phase10");
+  assert.equal(identity.root, process.cwd());
+  assert.equal(identity.port, 3001);
+}
 assert.match(
   process.env.PHASE10_REPORT_FIXTURE_FILE ?? "",
   /^\/tmp\/phase8-[\w-]+\.json$/,
@@ -53,12 +70,16 @@ const report = JSON.parse(
 assert.match(report.schoolA, /^asm-school-a-/);
 assert.match(fee.schoolA, /^p9-account-a-/);
 assert.ok(process.env.DISPLAY);
+const sourceSha = execFileSync("git", ["rev-parse", "HEAD"], {
+  encoding: "utf8",
+}).trim();
+assert.equal(process.env.PHASE10_BROWSER_SOURCE_SHA ?? sourceSha, sourceSha);
 const base = "http://localhost:3001",
   results = [],
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const profile = await mkdtemp("/tmp/phase10-family-chromium-");
 const child = spawn(
-  "/usr/bin/chromium",
+  process.env.CHROME_EXECUTABLE ?? "/usr/bin/chromium",
   [
     "--no-sandbox",
     "--no-first-run",
@@ -468,6 +489,7 @@ try {
             browser: "Authenticated native Chromium",
             checks: results,
             outcome: failure ? "FAIL" : "PASS",
+            sourceSha,
             limitations: [
               "No persisted BFCache assertion",
               "Report/fee source setup uses authenticated browser-context API requests; new inbox/read and report acknowledgment use actual UI",
