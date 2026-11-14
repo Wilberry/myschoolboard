@@ -1,5 +1,50 @@
 # Project Status
 
+## Phase 11 retention CLI failure/retry acceptance — 14 November 2026
+
+- **Phase and milestone:** Phase 11, transactional retention failure and
+  fresh-process retry; source commit
+  `dd81156ba921aff4e5580520fdaa66099a8f7873`.
+- **Requirement IDs addressed:** DEL-REQ-001 local transaction/recovery
+  evidence only; whole-phase requirement remains partial.
+- **Files and modules changed:** `src/modules/trash/lifecycle.integration.test.ts`
+  now shares the existing allowlisted CLI process helper and adds a synthetic
+  outbox-failure/retry test. No application runtime was modified.
+- **Database migrations:** None. Fresh disposable PostgreSQL 17 passed all
+  89 exact migration checksums.
+- **Authorization implications:** The failing, retry and replay invocations
+  each use the actual current authenticated platform operator path and
+  independent disposable-database attestation. No authorization bypass or
+  recipient audience was added.
+- **Tests added:** One integration case verifies rollback after an outbox
+  trigger failure, fresh-process retry, protected-source retention and
+  idempotent replay.
+- **Tests executed and actual results:** Focused retry 1/1; lifecycle file
+  14/14; Node guards 221/221; full Vitest 532 passed, 1 skipped. Prisma
+  generation/deployment, 89/89 checksums, synthetic seed and nonce attestation
+  passed.
+- **Build, lint and type-check:** Prettier, ESLint, TypeScript, production
+  build and dependency audit passed; audit reported 0 vulnerabilities.
+- **Security and tenant-isolation considerations:** The trigger was unique to
+  this test's synthetic case, installed only in the nonce-attested disposable
+  DB and removed in `finally`. Failed execution left lifecycle state/event/
+  outbox unchanged; successful retry retained the lesson and revisions and
+  appended a single immutable event/outbox pair. D-063 and D-064 remain in
+  force.
+- **Known limitations:** This is controlled transaction rollback plus a new
+  process retry, not SIGKILL/process-crash or production scheduler restart
+  acceptance. Durable metrics, alerting, backlog monitoring, production
+  identity/cadence and runbook remain outstanding.
+- **Deviations from documentation:** `npm ci`, the `verify:local` wrapper and
+  GitHub Actions were not run; sequential equivalent local gates passed.
+- **Documentation files updated:** Failure/retry candidate, cumulative
+  verification, operations contract, requirements traceability, roadmap and
+  documentation index.
+- **Remaining tasks:** Verify approved production retention scheduling,
+  monitoring and operational recovery; DEL-REQ-001 and Phase 11 remain partial.
+- **Exit-gate result:** **PASS** for this local disposable failure/retry slice
+  and cumulative local gates; **BLOCKED** for whole DEL-REQ-001 acceptance.
+
 ## Phase 11 authenticated retention CLI acceptance — 13 November 2026
 
 - **Phase and milestone:** Phase 11, authenticated local operator-command

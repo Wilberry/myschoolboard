@@ -1,4 +1,42 @@
-# Phase 10–11 cumulative verification checkpoint — 12–13 November 2026
+# Phase 10–11 cumulative verification checkpoint — 12–14 November 2026
+
+## Phase 11 retention CLI failure/retry and current-source gates — 14 November 2026
+
+At source commit `dd81156ba921aff4e5580520fdaa66099a8f7873`, the authenticated
+retention CLI was exercised through a synthetic outbox-trigger failure,
+transaction rollback, fresh-process retry and idempotent replay. The database
+was a fresh PostgreSQL 17 instance, empty before migration deployment,
+mountless-tmpfs with no mounts, and bound only to `127.0.0.1:5434`. Exact
+checksums **89/89** and read-only nonce attestation passed.
+
+- **PASS 1/1** focused failure/retry scenario; 13 unrelated tests filtered.
+- **PASS 14/14** full Phase 11 lifecycle integration file.
+- During the failed invocation, the test trigger raised only for its synthetic
+  case's `TrashEventOutbox` insert. The CLI produced an allowlisted
+  `EXECUTION` failure record. The case stayed at `PLATFORM` version 2 and
+  event/outbox counts were unchanged, demonstrating transactional rollback.
+- The test removed its own trigger/function in `finally`. A new process then
+  reattested and authenticated, made exactly one transition to `PURGE_BLOCKED`
+  with one immutable event/outbox pair, and retained lesson content/revisions.
+  A third distinct run ID reported zero processed cases and left counts stable.
+- **PASS 221/221** Node regression guards; full Vitest **532 passed, 1 skipped**
+  across **58 passed, 1 skipped** files.
+- **PASS** Prisma generation, fresh deployment, migration checksums,
+  disposable nonce attestation, synthetic seed, Prettier, ESLint, TypeScript,
+  production build and `npm audit --audit-level=high` (**0 vulnerabilities**).
+- The full sequential local command exited 0; the owned disposable database
+  container was removed and port 5434 released. No application server or
+  browser was needed.
+- `npm ci`, the `verify:local` wrapper and GitHub Actions were not run; local
+  gates were run sequentially.
+
+This verifies transaction rollback followed by a fresh authenticated process
+retry. It does not simulate SIGKILL during an in-flight transaction or verify
+production scheduler/restart behavior, durable monitoring, backlog/freshness
+metrics, alerting or production operator identity. DEL-REQ-001 remains
+**PARTIAL**. D-063 protected history remains non-purgeable and D-064 lifecycle
+notification audiences remain pending. See the
+[failure/retry record](./PHASE11_RETENTION_CLI_FAILURE_RETRY_CANDIDATE_20261114.md).
 
 ## Scope and provenance
 

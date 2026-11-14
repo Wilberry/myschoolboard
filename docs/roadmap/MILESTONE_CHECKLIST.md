@@ -1,6 +1,18 @@
 # Milestone Checklist
 
-## Controlled Phase 10–11 integration — status through 13 November 2026
+## Controlled Phase 10–11 integration — status through 14 November 2026
+
+- [x] Retention CLI transaction-failure/retry acceptance passed at
+      `dd81156ba921aff4e5580520fdaa66099a8f7873`: focused test 1/1, lifecycle
+      integration 14/14, 221/221 Node guards, 532 passed/1 skipped Vitest,
+      89 exact migration checksums, formatting, ESLint, TypeScript, production
+      build and dependency audit (0 vulnerabilities). A forced synthetic
+      outbox failure rolled back without changing state/event/outbox; an
+      independently authenticated new process retried once and replay was
+      idempotent. The disposable DB was removed and port 5434 released. This
+      is not process-crash or production restart evidence; DEL-REQ-001 remains
+      partial. See
+      [failure/retry record](../quality/PHASE11_RETENTION_CLI_FAILURE_RETRY_CANDIDATE_20261114.md).
 
 - [x] Authenticated retention CLI acceptance passed at
       `98507e69e448ceb0905acfb88d3be96f60787973`: focused CLI test 1/1,

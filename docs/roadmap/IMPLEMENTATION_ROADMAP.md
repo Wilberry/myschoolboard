@@ -93,9 +93,14 @@ The Project Owner's [Standing Development Mandate](../project/STANDING_DEVELOPME
   passed 1/1 focused and 13/13 lifecycle integration tests; current-source
   cumulative gates passed with 221/221 Node guards, 531 passed/1 skipped
   Vitest tests, 89 exact migration checksums, formatting, lint, typecheck,
-  production build and zero-vulnerability audit. This verifies only the local
-  disposable command path; it does not establish durable production telemetry,
-  scheduler deployment, backlog/failure monitoring or restart/retry operations.
+  production build and zero-vulnerability audit. At
+  `dd81156ba921aff4e5580520fdaa66099a8f7873`, the focused transactional
+  failure/retry test passed 1/1 and lifecycle integration passed 14/14; the
+  latest local cumulative gates passed with 532 Vitest passed/1 skipped and the
+  same Node, migration, formatting, lint, type, build and audit gates. This
+  verifies local disposable transaction rollback and fresh-process retry only;
+  it does not establish production telemetry, scheduler deployment,
+  backlog/failure monitoring or crash/restart operations.
   Preserve D-063 non-purgeable academic/audit history and D-064 pending
   notification audiences; DEL-REQ-001 remains open at whole-phase level.
 

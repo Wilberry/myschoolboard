@@ -141,9 +141,21 @@ immutable event and outbox evidence were retained. The focused test passed
 gates and exact 89/89 migration checksums also passed; see the linked
 cumulative checkpoint and [CLI evidence](./PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md).
 
+At `dd81156ba921aff4e5580520fdaa66099a8f7873`, a second focused disposable
+database case forced a transactional `TrashEventOutbox` insert failure with a
+unique synthetic trigger. The failed CLI invocation left the case at
+`PLATFORM` version 2 and preserved the original event/outbox counts. After
+removing only the test-owned trigger/function, a new authenticated process
+reattested and retried: one transition to `PURGE_BLOCKED` and one matching
+event/outbox were committed; a subsequent invocation processed zero. The
+focused case passed 1/1, the complete lifecycle file 14/14, and current-source
+cumulative gates passed with exact 89/89 checksums. This verifies application
+transaction rollback and a fresh-process retry, not an operating-system crash
+or deployment restart. See the [failure/retry evidence](./PHASE11_RETENTION_CLI_FAILURE_RETRY_CANDIDATE_20261114.md).
+
 Not verified or approved: production scheduler/deployment, cadence, named
 operational ownership, durable production metrics/alerts/backlog detection,
 live process-crash/restart recovery exercise, and any production operator
 path. Local stdout/stderr is not durable operational evidence. The disposable
-operator test does not authorize or substantiate a production schedule.
+operator tests do not authorize or substantiate a production schedule.
 DEL-REQ-001 therefore remains **PARTIAL** at phase level.
