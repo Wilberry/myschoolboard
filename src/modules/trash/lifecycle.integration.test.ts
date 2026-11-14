@@ -77,6 +77,121 @@ async function event(
 ) {
   return tx.$executeRaw`INSERT INTO "TrashEvent" ("id","schoolId","caseId","action","actorUserId","requestKey","reason","version") VALUES (${randomUUID()}::uuid,${school},${id}::uuid,${action},${users.platform},${randomUUID()}::uuid,'Synthetic database clock boundary',${version})`;
 }
+/**
+ * Spawn the actual development-only retention CLI with an explicit synthetic
+ * allowlist. Each invocation is a new process and independently reattests
+ * the disposable database; no cookie or environment secret enters test logs.
+ */
+function runCli(
+  cookie: string,
+  nonce = process.env.PHASE9_TEST_DATABASE_NONCE,
+) {
+  // Explicit allowlist avoids inherited feature flags, cloud credentials,
+  // database overrides and arbitrary service environment configuration.
+  const childEnv: NodeJS.ProcessEnv = {
+    PATH: process.env.PATH,
+    HOME: process.env.HOME,
+    NODE_ENV: "test",
+    TEST_DATABASE_DISPOSABLE: "1",
+    ALLOW_DEMO_SEED: "1",
+    DATABASE_URL: process.env.DATABASE_URL,
+    TEST_DATABASE_URL: process.env.TEST_DATABASE_URL,
+    PHASE9_TEST_DATABASE_NONCE: nonce,
+    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+    BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+    DEV_ADMIN_EMAIL: process.env.DEV_ADMIN_EMAIL,
+    DEV_ADMIN_PASSWORD: process.env.DEV_ADMIN_PASSWORD,
+    PHASE11_OPERATOR_COOKIE: cookie,
+  };
+  // Override any local dotenv flags instead of inheriting accidental
+  // notification, billing or lifecycle settings from the test host.
+  for (const flag of [
+    "PHASE9_FEE_WRITE_ENABLED",
+    "PHASE10_NOTICES_ENABLED",
+    "PHASE10_INAPP_ENABLED",
+    "PHASE10_CLASS_ANNOUNCEMENTS_ENABLED",
+    "PHASE10_LIBRARY_ENABLED",
+    "PHASE10_LEARNING_ASSIGNMENTS_ENABLED",
+    "PHASE10_AUDIT_ENABLED",
+    "PHASE10_MODULE_INAPP_ENABLED",
+    "PHASE10_REPORT_NOTIFICATIONS_ENABLED",
+    "PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED",
+    "PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED",
+    "PHASE10_SUBSCRIPTION_BOUNDARIES_ENABLED",
+    "PHASE10_AUTH_SECURITY_ENABLED",
+    "PHASE10_SECURITY_INAPP_ENABLED",
+    "PHASE10_PERMISSION_NOTIFICATIONS_ENABLED",
+    "PHASE10_ASSETS_ENABLED",
+    "PHASE10_RASTER_INSPECTION_ENABLED",
+    "PHASE11_TRASH_ENABLED",
+    "PHASE9_FINANCIAL_READ_ENABLED",
+    "PHASE9_ACCOUNT_RELEASE_ENABLED",
+    "PHASE9_RECEIPT_ENABLED",
+    "PHASE9_EVIDENCE_UPLOAD_ENABLED",
+    "PHASE9_PAYMENT_EVIDENCE_ENABLED",
+    "PHASE9_PAYMENT_REVIEW_ENABLED",
+    "PHASE9_MANUAL_ALLOCATION_ENABLED",
+    "PHASE9_MANUAL_REVERSAL_ENABLED",
+    "PHASE9_FEE_ADJUSTMENT_PROPOSALS_ENABLED",
+    "PHASE9_EFFECTIVE_WAIVER_ENABLED",
+  ]) {
+    childEnv[flag] = "false";
+  }
+  const child = spawnSync(
+    resolve(process.cwd(), "node_modules", ".bin", "tsx"),
+    ["scripts/run-phase11-retention.ts"],
+    {
+      cwd: process.cwd(),
+      env: childEnv,
+      shell: false,
+      encoding: "utf8",
+      timeout: 60_000,
+      maxBuffer: 16_384,
+    },
+  );
+  expect(child.error == null).toBe(true);
+  expect(child.signal).toBeNull();
+  expect([0, 1]).toContain(child.status);
+  const emitted = `${child.stdout ?? ""}\n${child.stderr ?? ""}`;
+  // Assert only booleans: a failing expectation must never echo a cookie.
+  for (const secret of [cookie, process.env.BETTER_AUTH_SECRET]) {
+    if (secret) expect(emitted.includes(secret)).toBe(false);
+  }
+  const nonEmptyLines = emitted.split(/\r?\n/).filter(Boolean);
+  // No library diagnostics or raw service exceptions may accompany the
+  // privacy-safe JSON record; failing expectations must not echo the lines.
+  expect(nonEmptyLines.length).toBe(1);
+  const lines = nonEmptyLines.filter((line) =>
+    line.startsWith('{"event":"phase11_retention_run"'),
+  );
+  expect(lines.length).toBe(1);
+  const record = JSON.parse(lines[0]) as Record<string, unknown>;
+  expect(Object.keys(record).sort()).toEqual(
+    [
+      "event",
+      "schemaVersion",
+      "runId",
+      "outcome",
+      "startedAt",
+      "finishedAt",
+      "durationMs",
+      "processed",
+      "failureStage",
+      "physicalDeletes",
+      "backlogMeasured",
+      "alertingConfigured",
+    ].sort(),
+  );
+  expect(record).toMatchObject({
+    event: "phase11_retention_run",
+    schemaVersion: 1,
+    physicalDeletes: 0,
+    backlogMeasured: false,
+    alertingConfigured: false,
+  });
+  return { status: child.status, record };
+}
+
 beforeAll(async () => {
   verifyPhase9DatabaseIdentity(process.env);
   vi.stubEnv("PHASE11_TRASH_ENABLED", "true");
@@ -766,116 +881,6 @@ it("runs authenticated retention CLI with safe replay", async () => {
     where: { caseId: newCaseId },
   });
 
-  function runCli(
-    cookie: string,
-    nonce = process.env.PHASE9_TEST_DATABASE_NONCE,
-  ) {
-    // Explicit allowlist avoids inherited feature flags, cloud credentials,
-    // database overrides and arbitrary service environment configuration.
-    const childEnv: NodeJS.ProcessEnv = {
-      PATH: process.env.PATH,
-      HOME: process.env.HOME,
-      NODE_ENV: "test",
-      TEST_DATABASE_DISPOSABLE: "1",
-      ALLOW_DEMO_SEED: "1",
-      DATABASE_URL: process.env.DATABASE_URL,
-      TEST_DATABASE_URL: process.env.TEST_DATABASE_URL,
-      PHASE9_TEST_DATABASE_NONCE: nonce,
-      BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
-      BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
-      DEV_ADMIN_EMAIL: process.env.DEV_ADMIN_EMAIL,
-      DEV_ADMIN_PASSWORD: process.env.DEV_ADMIN_PASSWORD,
-      PHASE11_OPERATOR_COOKIE: cookie,
-    };
-    // Override any local dotenv flags instead of inheriting accidental
-    // notification, billing or lifecycle settings from the test host.
-    for (const flag of [
-      "PHASE9_FEE_WRITE_ENABLED",
-      "PHASE10_NOTICES_ENABLED",
-      "PHASE10_INAPP_ENABLED",
-      "PHASE10_CLASS_ANNOUNCEMENTS_ENABLED",
-      "PHASE10_LIBRARY_ENABLED",
-      "PHASE10_LEARNING_ASSIGNMENTS_ENABLED",
-      "PHASE10_AUDIT_ENABLED",
-      "PHASE10_MODULE_INAPP_ENABLED",
-      "PHASE10_REPORT_NOTIFICATIONS_ENABLED",
-      "PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED",
-      "PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED",
-      "PHASE10_SUBSCRIPTION_BOUNDARIES_ENABLED",
-      "PHASE10_AUTH_SECURITY_ENABLED",
-      "PHASE10_SECURITY_INAPP_ENABLED",
-      "PHASE10_PERMISSION_NOTIFICATIONS_ENABLED",
-      "PHASE10_ASSETS_ENABLED",
-      "PHASE10_RASTER_INSPECTION_ENABLED",
-      "PHASE11_TRASH_ENABLED",
-      "PHASE9_FINANCIAL_READ_ENABLED",
-      "PHASE9_ACCOUNT_RELEASE_ENABLED",
-      "PHASE9_RECEIPT_ENABLED",
-      "PHASE9_EVIDENCE_UPLOAD_ENABLED",
-      "PHASE9_PAYMENT_EVIDENCE_ENABLED",
-      "PHASE9_PAYMENT_REVIEW_ENABLED",
-      "PHASE9_MANUAL_ALLOCATION_ENABLED",
-      "PHASE9_MANUAL_REVERSAL_ENABLED",
-      "PHASE9_FEE_ADJUSTMENT_PROPOSALS_ENABLED",
-      "PHASE9_EFFECTIVE_WAIVER_ENABLED",
-    ]) {
-      childEnv[flag] = "false";
-    }
-    const child = spawnSync(
-      resolve(process.cwd(), "node_modules", ".bin", "tsx"),
-      ["scripts/run-phase11-retention.ts"],
-      {
-        cwd: process.cwd(),
-        env: childEnv,
-        shell: false,
-        encoding: "utf8",
-        timeout: 60_000,
-        maxBuffer: 16_384,
-      },
-    );
-    expect(child.error == null).toBe(true);
-    expect(child.signal).toBeNull();
-    expect([0, 1]).toContain(child.status);
-    const emitted = `${child.stdout ?? ""}\n${child.stderr ?? ""}`;
-    // Assert only booleans: a failing expectation must never echo a cookie.
-    for (const secret of [cookie, process.env.BETTER_AUTH_SECRET]) {
-      if (secret) expect(emitted.includes(secret)).toBe(false);
-    }
-    const nonEmptyLines = emitted.split(/\r?\n/).filter(Boolean);
-    // No library diagnostics or raw service exceptions may accompany the
-    // privacy-safe JSON record; failing expectations must not echo the lines.
-    expect(nonEmptyLines.length).toBe(1);
-    const lines = nonEmptyLines.filter((line) =>
-      line.startsWith('{"event":"phase11_retention_run"'),
-    );
-    expect(lines.length).toBe(1);
-    const record = JSON.parse(lines[0]) as Record<string, unknown>;
-    expect(Object.keys(record).sort()).toEqual(
-      [
-        "event",
-        "schemaVersion",
-        "runId",
-        "outcome",
-        "startedAt",
-        "finishedAt",
-        "durationMs",
-        "processed",
-        "failureStage",
-        "physicalDeletes",
-        "backlogMeasured",
-        "alertingConfigured",
-      ].sort(),
-    );
-    expect(record).toMatchObject({
-      event: "phase11_retention_run",
-      schemaVersion: 1,
-      physicalDeletes: 0,
-      backlogMeasured: false,
-      alertingConfigured: false,
-    });
-    return { status: child.status, record };
-  }
-
   const unattested = runCli(cookies.platform, "0".repeat(48));
   expect(unattested.status).toBe(1);
   expect(unattested.record).toMatchObject({
@@ -941,6 +946,124 @@ it("runs authenticated retention CLI with safe replay", async () => {
   expect(
     await prisma.trashEventOutbox.count({ where: { caseId: newCaseId } }),
   ).toBe(beforeOutbox + 1);
+}, 240_000);
+
+/**
+ * This exercises a failed CLI process followed by independent, authenticated
+ * restart/retry. It is not an operating-system crash or production scheduler
+ * simulation: the fault is a synthetic outbox trigger on an attested DB.
+ */
+it("retries an outbox-failed retention CLI in a new process without partial writes", async () => {
+  actor("teacher");
+  const note = await createLessonNote(school, {
+    termId: term,
+    assignmentId: assignment,
+    topic: "Synthetic operator retry source",
+    objectives: "Preserve exact lifecycle audit across failed CLI invocation",
+    content: "Protected synthetic draft must survive retention retries.",
+  });
+  const staged = await call("teacher", intent("TRASH", { noteId: note.id }));
+  expect(staged.status).toBe(201);
+  const id = (await staged.json()).result.id as string;
+  expect(
+    (
+      await call(
+        "owner",
+        intent("REMOVE_SCHOOL", { caseId: id, expectedVersion: 1 }),
+      )
+    ).status,
+  ).toBe(201);
+
+  // This test-only due-date setup touches only its own synthetic row. The
+  // immutable trigger is always re-enabled in the same transaction.
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`ALTER TABLE "TrashCase" DISABLE TRIGGER "TrashCase_immutable"`;
+    await tx.$executeRaw`UPDATE "TrashCase"
+      SET "platformExpiresAt"=clock_timestamp()-interval '1 second'
+      WHERE "schoolId"=${school} AND "id"=${id}::uuid`;
+    await tx.$executeRaw`ALTER TABLE "TrashCase" ENABLE TRIGGER "TrashCase_immutable"`;
+  });
+
+  const before = {
+    events: await prisma.trashEvent.count({ where: { caseId: id } }),
+    outbox: await prisma.trashEventOutbox.count({ where: { caseId: id } }),
+    revisions: await prisma.lessonNoteRevision.count({
+      where: { noteId: note.id },
+    }),
+  };
+  const fn = "p11_cli_retry_" + tag.replaceAll("-", "");
+  await prisma.$executeRawUnsafe(
+    `CREATE FUNCTION "${fn}"() RETURNS trigger AS $$ BEGIN IF NEW."caseId"='${id}'::uuid THEN RAISE EXCEPTION 'Synthetic CLI outbox failure'; END IF; RETURN NEW; END; $$ LANGUAGE plpgsql`,
+  );
+  try {
+    await prisma.$executeRawUnsafe(
+      `CREATE TRIGGER "${fn}" AFTER INSERT ON "TrashEventOutbox" FOR EACH ROW EXECUTE FUNCTION "${fn}"()`,
+    );
+    const failure = runCli(cookies.platform);
+    expect(failure.status).toBe(1);
+    expect(failure.record).toMatchObject({
+      outcome: "FAILED",
+      failureStage: "EXECUTION",
+      processed: null,
+      physicalDeletes: 0,
+    });
+    expect(
+      await prisma.trashCase.findUniqueOrThrow({ where: { id } }),
+    ).toMatchObject({ state: "PLATFORM", version: 2 });
+    expect(await prisma.trashEvent.count({ where: { caseId: id } })).toBe(
+      before.events,
+    );
+    expect(await prisma.trashEventOutbox.count({ where: { caseId: id } })).toBe(
+      before.outbox,
+    );
+  } finally {
+    // Remove only the uniquely named, test-created trigger and function.
+    await prisma.$executeRawUnsafe(
+      `DROP TRIGGER IF EXISTS "${fn}" ON "TrashEventOutbox"`,
+    );
+    await prisma.$executeRawUnsafe(`DROP FUNCTION IF EXISTS "${fn}"()`);
+  }
+
+  // A fresh child process independently reattests and authenticates; the
+  // rolled-back transition is retried once, not inferred from prior exit.
+  const recovered = runCli(cookies.platform);
+  expect(recovered.status).toBe(0);
+  expect(recovered.record).toMatchObject({
+    outcome: "SUCCEEDED",
+    processed: 1,
+    failureStage: null,
+    physicalDeletes: 0,
+  });
+  expect(
+    await prisma.trashCase.findUniqueOrThrow({ where: { id } }),
+  ).toMatchObject({ state: "PURGE_BLOCKED", version: 3 });
+  expect(await prisma.trashEvent.count({ where: { caseId: id } })).toBe(
+    before.events + 1,
+  );
+  expect(await prisma.trashEventOutbox.count({ where: { caseId: id } })).toBe(
+    before.outbox + 1,
+  );
+  expect(
+    await prisma.lessonNote.findUnique({ where: { id: note.id } }),
+  ).not.toBeNull();
+  expect(
+    await prisma.lessonNoteRevision.count({ where: { noteId: note.id } }),
+  ).toBe(before.revisions);
+
+  const replay = runCli(cookies.platform);
+  expect(replay.status).toBe(0);
+  expect(replay.record).toMatchObject({
+    outcome: "SUCCEEDED",
+    processed: 0,
+    physicalDeletes: 0,
+  });
+  expect(replay.record.runId).not.toBe(recovered.record.runId);
+  expect(await prisma.trashEvent.count({ where: { caseId: id } })).toBe(
+    before.events + 1,
+  );
+  expect(await prisma.trashEventOutbox.count({ where: { caseId: id } })).toBe(
+    before.outbox + 1,
+  );
 }, 240_000);
 
 it("captures one immutable minimal envelope per actual lifecycle event without foreign or invented sources", async () => {
