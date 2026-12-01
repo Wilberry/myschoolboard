@@ -98,9 +98,12 @@ The Project Owner's [Standing Development Mandate](../project/STANDING_DEVELOPME
   failure/retry test passed 1/1 and lifecycle integration passed 14/14; the
   latest local cumulative gates passed with 532 Vitest passed/1 skipped and the
   same Node, migration, formatting, lint, type, build and audit gates. This
-  verifies local disposable transaction rollback and fresh-process retry only;
-  it does not establish production telemetry, scheduler deployment,
-  backlog/failure monitoring or crash/restart operations.
+  verifies local disposable transaction rollback and fresh-process retry. A
+  test-only SIGKILL/uncertain-outcome recovery case passed 1/1 with lifecycle
+  integration 15/15 on worktree `integration/phase10-11-d064` based on
+  `02ac6f5`; this verifies local CLI recovery, not production scheduler or
+  deployment restart. It does not establish production telemetry, scheduler
+  deployment, backlog/failure monitoring or operational ownership.
   Preserve D-063 non-purgeable academic/audit history and D-064 pending
   notification audiences; DEL-REQ-001 remains open at whole-phase level.
 

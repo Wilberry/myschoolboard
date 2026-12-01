@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { writeFile } from "node:fs/promises";
 import { beforeAll, afterAll, it, expect, vi } from "vitest";
@@ -82,7 +82,7 @@ async function event(
  * allowlist. Each invocation is a new process and independently reattests
  * the disposable database; no cookie or environment secret enters test logs.
  */
-function runCli(
+function retentionCliEnvironment(
   cookie: string,
   nonce = process.env.PHASE9_TEST_DATABASE_NONCE,
 ) {
@@ -137,6 +137,35 @@ function runCli(
   ]) {
     childEnv[flag] = "false";
   }
+  return childEnv;
+}
+
+function startRetentionCli(cookie: string) {
+  const child = spawn(
+    resolve(process.cwd(), "node_modules", ".bin", "tsx"),
+    ["scripts/run-phase11-retention.ts"],
+    {
+      cwd: process.cwd(),
+      env: retentionCliEnvironment(cookie),
+      shell: false,
+      stdio: "ignore",
+    },
+  );
+  const exited = new Promise<{
+    code: number | null;
+    signal: NodeJS.Signals | null;
+  }>((resolveExit, rejectExit) => {
+    child.once("error", rejectExit);
+    child.once("exit", (code, signal) => resolveExit({ code, signal }));
+  });
+  return { child, exited };
+}
+
+function runCli(
+  cookie: string,
+  nonce = process.env.PHASE9_TEST_DATABASE_NONCE,
+) {
+  const childEnv = retentionCliEnvironment(cookie, nonce);
   const child = spawnSync(
     resolve(process.cwd(), "node_modules", ".bin", "tsx"),
     ["scripts/run-phase11-retention.ts"],
@@ -1064,6 +1093,188 @@ it("retries an outbox-failed retention CLI in a new process without partial writ
   expect(await prisma.trashEventOutbox.count({ where: { caseId: id } })).toBe(
     before.outbox + 1,
   );
+}, 240_000);
+
+it("recovers an uncertain retention transaction after its CLI process is killed", async () => {
+  actor("teacher");
+  const note = await createLessonNote(school, {
+    termId: term,
+    assignmentId: assignment,
+    topic: "Synthetic operator crash-recovery source",
+    objectives: "Preserve lifecycle atomicity across process termination",
+    content: "Protected synthetic draft must survive process termination.",
+  });
+  const staged = await call("teacher", intent("TRASH", { noteId: note.id }));
+  expect(staged.status).toBe(201);
+  const id = (await staged.json()).result.id as string;
+  expect(
+    (
+      await call(
+        "owner",
+        intent("REMOVE_SCHOOL", { caseId: id, expectedVersion: 1 }),
+      )
+    ).status,
+  ).toBe(201);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`ALTER TABLE "TrashCase" DISABLE TRIGGER "TrashCase_immutable"`;
+    await tx.$executeRaw`UPDATE "TrashCase"
+      SET "platformExpiresAt"=clock_timestamp()-interval '1 second'
+      WHERE "schoolId"=${school} AND "id"=${id}::uuid`;
+    await tx.$executeRaw`ALTER TABLE "TrashCase" ENABLE TRIGGER "TrashCase_immutable"`;
+  });
+  const before = {
+    events: await prisma.trashEvent.count({ where: { caseId: id } }),
+    outbox: await prisma.trashEventOutbox.count({ where: { caseId: id } }),
+    revisions: await prisma.lessonNoteRevision.count({
+      where: { noteId: note.id },
+    }),
+  };
+  const fn = "p11_cli_crash_" + tag.replaceAll("-", "");
+  const lockKey = Number.parseInt(tag.replaceAll("-", "").slice(0, 7), 16);
+  await prisma.$executeRawUnsafe(
+    `CREATE FUNCTION "${fn}"() RETURNS trigger AS $$ BEGIN IF NEW."id"='${id}'::uuid THEN PERFORM pg_advisory_xact_lock(${lockKey}::bigint); END IF; RETURN NEW; END; $$ LANGUAGE plpgsql`,
+  );
+  try {
+    await prisma.$executeRawUnsafe(
+      `CREATE TRIGGER "${fn}" BEFORE UPDATE ON "TrashCase" FOR EACH ROW EXECUTE FUNCTION "${fn}"()`,
+    );
+    let unlock!: () => void,
+      locked!: () => void,
+      backend = 0;
+    const release = new Promise<void>((resolve) => {
+        unlock = resolve;
+      }),
+      ready = new Promise<void>((resolve) => {
+        locked = resolve;
+      });
+    const holder = prisma.$transaction(
+      async (tx) => {
+        backend = (
+          await tx.$queryRaw<Array<{ pid: number }>>`
+            SELECT pg_backend_pid() AS pid
+          `
+        )[0].pid;
+        await tx.$executeRaw`
+          SELECT pg_advisory_xact_lock(${BigInt(lockKey)})
+        `;
+        locked();
+        await release;
+      },
+      { timeout: 15_000 },
+    );
+    await Promise.race([
+      ready,
+      holder.then(() => {
+        throw Error("Expected a held synthetic crash-test lock");
+      }),
+    ]);
+
+    const { child, exited } = startRetentionCli(cookies.platform);
+    let blockedBackend = 0;
+    let processExit: Awaited<typeof exited> | null = null;
+    try {
+      for (let attempt = 0; attempt < 200; attempt++) {
+        blockedBackend =
+          (
+            await prisma.$queryRaw<Array<{ pid: number }>>`
+            SELECT activity.pid
+            FROM pg_stat_activity activity
+            WHERE activity.datname=current_database()
+              AND activity.pid<>${backend}
+              AND ${backend}=ANY(pg_blocking_pids(activity.pid))
+            LIMIT 1
+          `
+          )[0]?.pid ?? 0;
+        if (blockedBackend) break;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      expect(blockedBackend).not.toBe(0);
+      child.kill("SIGKILL");
+      processExit = await exited;
+      expect(
+        await prisma.trashCase.findUniqueOrThrow({ where: { id } }),
+      ).toMatchObject({ state: "PLATFORM", version: 2 });
+      expect(await prisma.trashEvent.count({ where: { caseId: id } })).toBe(
+        before.events,
+      );
+      expect(
+        await prisma.trashEventOutbox.count({ where: { caseId: id } }),
+      ).toBe(before.outbox);
+    } finally {
+      if (!processExit) child.kill("SIGKILL");
+      unlock();
+      await holder;
+      if (!processExit) processExit = await exited;
+    }
+    expect(processExit).toEqual({ code: null, signal: "SIGKILL" });
+    let backendClosed = false;
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const active = (
+        await prisma.$queryRaw<Array<{ active: boolean }>>`
+          SELECT EXISTS(
+            SELECT 1 FROM pg_stat_activity WHERE pid=${blockedBackend}
+          ) AS active
+        `
+      )[0].active;
+      if (!active) {
+        backendClosed = true;
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    expect(backendClosed).toBe(true);
+
+    const afterCrash = await prisma.trashCase.findUniqueOrThrow({
+      where: { id },
+      select: { state: true, version: true },
+    });
+    const eventsAfterCrash = await prisma.trashEvent.count({
+      where: { caseId: id },
+    });
+    const outboxAfterCrash = await prisma.trashEventOutbox.count({
+      where: { caseId: id },
+    });
+    const committedBeforeRetry = afterCrash.state === "PURGE_BLOCKED";
+    if (committedBeforeRetry) {
+      expect(afterCrash.version).toBe(3);
+      expect(eventsAfterCrash).toBe(before.events + 1);
+      expect(outboxAfterCrash).toBe(before.outbox + 1);
+    } else {
+      expect(afterCrash).toEqual({ state: "PLATFORM", version: 2 });
+      expect(eventsAfterCrash).toBe(before.events);
+      expect(outboxAfterCrash).toBe(before.outbox);
+    }
+
+    const recovered = runCli(cookies.platform);
+    expect(recovered.status).toBe(0);
+    expect(recovered.record).toMatchObject({
+      outcome: "SUCCEEDED",
+      processed: committedBeforeRetry ? 0 : 1,
+      failureStage: null,
+      physicalDeletes: 0,
+    });
+    expect(
+      await prisma.trashCase.findUniqueOrThrow({ where: { id } }),
+    ).toMatchObject({ state: "PURGE_BLOCKED", version: 3 });
+    expect(await prisma.trashEvent.count({ where: { caseId: id } })).toBe(
+      before.events + 1,
+    );
+    expect(await prisma.trashEventOutbox.count({ where: { caseId: id } })).toBe(
+      before.outbox + 1,
+    );
+    expect(
+      await prisma.lessonNote.findUnique({ where: { id: note.id } }),
+    ).not.toBeNull();
+    expect(
+      await prisma.lessonNoteRevision.count({ where: { noteId: note.id } }),
+    ).toBe(before.revisions);
+  } finally {
+    await prisma.$executeRawUnsafe(
+      `DROP TRIGGER IF EXISTS "${fn}" ON "TrashCase"`,
+    );
+    await prisma.$executeRawUnsafe(`DROP FUNCTION IF EXISTS "${fn}"()`);
+  }
 }, 240_000);
 
 it("captures one immutable minimal envelope per actual lifecycle event without foreign or invented sources", async () => {

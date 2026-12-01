@@ -153,9 +153,20 @@ cumulative gates passed with exact 89/89 checksums. This verifies application
 transaction rollback and a fresh-process retry, not an operating-system crash
 or deployment restart. See the [failure/retry evidence](./PHASE11_RETENTION_CLI_FAILURE_RETRY_CANDIDATE_20261114.md).
 
+At worktree `integration/phase10-11-d064` based on `02ac6f5`, a test-only
+disposable-database case passed **1/1**, and the lifecycle file passed
+**15/15**. It sends SIGKILL to the authenticated CLI while its transaction is
+blocked on a synthetic test lock, confirms no partial state/event/outbox is
+visible, then accepts only a complete commit or rollback and verifies a fresh
+authenticated invocation leaves exactly one transition and event/outbox pair.
+The source lesson and revisions remain retained. Exact 89/89 migration
+checksums, nonce attestation, Prisma generation/deployment, synthetic seed,
+Prettier, ESLint and TypeScript passed. This is local uncertain-outcome
+recovery evidence, not production scheduling or service-restart evidence.
+
 Not verified or approved: production scheduler/deployment, cadence, named
 operational ownership, durable production metrics/alerts/backlog detection,
-live process-crash/restart recovery exercise, and any production operator
-path. Local stdout/stderr is not durable operational evidence. The disposable
+production restart/recovery exercise, and any production operator path. Local
+stdout/stderr is not durable operational evidence. The disposable
 operator tests do not authorize or substantiate a production schedule.
 DEL-REQ-001 therefore remains **PARTIAL** at phase level.

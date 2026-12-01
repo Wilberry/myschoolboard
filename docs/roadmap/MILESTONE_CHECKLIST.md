@@ -1,6 +1,15 @@
 # Milestone Checklist
 
-## Controlled Phase 10–11 integration — status through 14 November 2026
+## Controlled Phase 10–11 integration — status through 16 November 2026
+
+- [x] Local Phase 11 CLI process-termination recovery passed on 16 November
+      2026 in the `integration/phase10-11-d064` worktree based on `02ac6f5`:
+      focused test 1/1, lifecycle integration 15/15, 89/89 migration
+      checksums, nonce attestation, synthetic seed, format/lint/typecheck and
+      diff checks. The test accepts only a complete transaction outcome and
+      verifies authenticated retry converges to one transition. This is not
+      production scheduler/restart or monitoring acceptance; DEL-REQ-001
+      remains partial.
 
 - [x] Retention CLI transaction-failure/retry acceptance passed at
       `dd81156ba921aff4e5580520fdaa66099a8f7873`: focused test 1/1, lifecycle
@@ -121,7 +130,7 @@
       BFCache restoration remains unverified under private `no-store`;
       whole-phase acceptance remains open.
 - [ ] Approve and implement production retention scheduler cadence,
-      restart/retry operations and backlog/failure monitoring before treating
+      production restart/retry operations and backlog/failure monitoring before treating
       DEL-REQ-001 as fully accepted. A deployment contract is documented in
       `PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md`; locally verified
       telemetry at `e2925ee` remains stdout/stderr only and does not provide

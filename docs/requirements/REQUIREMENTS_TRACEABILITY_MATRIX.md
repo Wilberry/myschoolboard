@@ -1,5 +1,24 @@
 # Requirements Traceability Matrix
 
+## DEL-REQ-001 CLI process-termination recovery — 16 November 2026
+
+At worktree `integration/phase10-11-d064` based on `02ac6f5`, the local
+disposable-database test-only change kills the authenticated retention CLI
+while its due-case transaction is blocked. State, event and outbox remain
+invisible before releasing the lock; afterward the test accepts only a full
+commit or rollback, then verifies a fresh authenticated CLI invocation leaves
+one `PURGE_BLOCKED` transition, one event/outbox pair and the source lesson and
+revisions intact. This reflects the documented at-least-once rule: process
+exit alone does not determine transaction outcome.
+
+Focused test **1/1** and complete lifecycle integration **15/15** passed.
+Prisma generation/deployment, read-only nonce preflight, exact migration
+checksums **89/89**, synthetic seed, Prettier, ESLint, TypeScript and
+`git diff --check` passed. Full Vitest, Node guards, build, audit and the
+official wrapper were not run. No migration, runtime, scheduler, recipient or
+purge behavior changed. This is local evidence only; production recovery and
+whole-phase DEL-REQ-001 remain **PARTIAL**. D-063 and D-064 remain in force.
+
 ## DEL-REQ-001 retention CLI failure/retry acceptance — 14 November 2026
 
 At source `dd81156ba921aff4e5580520fdaa66099a8f7873`, a synthetic
@@ -1040,7 +1059,7 @@ The matrix below links requirements to the canonical domains and expected roadma
 | COM-REQ-001 | Communication | School admin, Teacher, Parent | Notice board and class announcements | Notice, Announcement | Communication UI | T-COM-001 | Phase 10 | Partial: notice browser 12/12 at `87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce`; current integrated class browser 6/6 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; family/report workflow 3/3 at `001657098ff086f5fc9406f6f8c296804668889f`; full P10-07/08 and cumulative acceptance outstanding |
 | LIB-REQ-001 | Library | Teacher, Student, Parent | Resource access | LibraryResource | Library portal | T-LIB-001 | Phase 10 | Partial: learning browser 10/10 at `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be` verifies enrollment/asset-rights intersections and LearningSubmissionRevision exact task-author delivery; catalog/asset browser 7/7 at `e599b2d512dbd805e01ae6df73d6348bffa7360e`; broader source and P10-08 acceptance remain outstanding |
 | SEC-REQ-001 | Security | All roles | Security and session controls | UserSession, AuditEvent | Auth and security | T-SEC-001 | Phase 1 | Specified |
-| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: historical lifecycle browser 7/7; focused CLI acceptance 1/1 and lifecycle integration 14/14 at `dd81156ba921aff4e5580520fdaa66099a8f7873`, including rollback after synthetic outbox failure, fresh-process authenticated retry and idempotent replay; 221/221 Node guards, 532 Vitest passed/1 skipped, 89 exact checksums, format/lint/type/build and audit pass. Local stdout and disposable execution are not production operations; scheduler, durable monitoring, backlog/alerts, process-crash recovery, generic sources and phase acceptance remain unverified; D-063/D-064 apply |
+| DEL-REQ-001 | Trash and recovery | School admin, Platform Super Admin | Trash retention and restore | TrashCase, TrashEvent, TrashEventOutbox | Private recovery APIs/UI | T-DEL-001 | Phase 11 | Partial: local SIGKILL/uncertain-outcome recovery 1/1 and lifecycle integration 15/15 on worktree `integration/phase10-11-d064` based on `02ac6f5`; prior browser 7/7, CLI failure/retry 14/14 and telemetry evidence remain separately scoped. Production scheduler/restart, durable monitoring, backlog/alerts, generic sources and phase acceptance remain unverified; D-063/D-064 apply |
 | AUD-REQ-001 | Audit and notifications | All roles | Audit and notifications | AuditLog, Notification | System operations | T-AUD-001 | Phase 10 | Partial: current source/recipient matrix; LearningSubmissionRevision browser 10/10 at `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`; LearningSubmissionReview browser 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`; PaymentVerificationDecision browser 4/4 and source integration 1/1 at `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`; Node guards 207/207, focused integration 3/3, format/lint/type/build and audit pass. Full Vitest and official wrapper not rerun. Permission-audit and other D-064 audiences remain pending; BFCache and P10-08 reconciliation outstanding |
 | SUB-REQ-001 | Subscription management | Platform Super Admin | Plans and entitlements | Subscription, Plan | Platform admin | T-SUB-001 | Phase 3 | Specified |
 | OPS-REQ-001 | Engineering operations | Engineering team | CI, migrations, monitoring | BuildConfig, Migration | DevOps and repos | T-OPS-001 | Phase 1 | Specified |

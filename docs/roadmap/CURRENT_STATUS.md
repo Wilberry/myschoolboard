@@ -1,5 +1,51 @@
 # Project Status
 
+## Phase 11 CLI process-termination recovery — 16 November 2026
+
+- **Phase and milestone:** Phase 11, local retention CLI termination and
+  at-least-once recovery; worktree based on `02ac6f5` with an uncommitted
+  test-only change.
+- **Requirement IDs addressed:** DEL-REQ-001 local process-termination
+  recovery evidence only; whole-phase requirement remains partial.
+- **Files and modules changed:** `src/modules/trash/lifecycle.integration.test.ts`
+  adds an allowlisted asynchronous CLI process helper and one authenticated
+  integration case. No application runtime changed.
+- **Database migrations:** None. A new local PostgreSQL 17 Compose test
+  container used tmpfs, no mounts and loopback port 5434. Prisma applied all
+  89 migrations, exact checksums passed 89/89, and only synthetic seed data
+  was used.
+- **Authorization implications:** The killed child and recovery invocation
+  independently attest the disposable database; the retry uses the current
+  authenticated platform operator path. No authorization bypass or audience
+  was added.
+- **Tests added:** Kill the CLI with SIGKILL while its due-case transaction is
+  blocked, verify no partial state/event/outbox is visible, then accept only a
+  complete commit or rollback and verify a fresh authenticated invocation
+  converges to one transition. Protected lesson and revision remain present.
+- **Tests executed and actual results:** Focused case 1/1; lifecycle file
+  15/15; Prisma generation/deployment, nonce preflight, 89/89 migration
+  checksums and synthetic seed passed.
+- **Build, lint and type-check:** Prettier, ESLint, TypeScript and
+  `git diff --check` passed. Full Vitest, Node guards, production build,
+  dependency audit and the official local wrapper were not run.
+- **Security and tenant-isolation considerations:** Only unique synthetic
+  records in the nonce-attested tmpfs database were mutated. D-063 protected
+  history remained retained; D-064 recipients remained pending.
+- **Known limitations:** This is local CLI transaction-outcome and fresh
+  process recovery evidence, not production scheduler, durable monitoring,
+  operational ownership, production identity or deployment restart acceptance.
+- **Deviations from documentation:** The initial marker-before-migration
+  attempt correctly failed Prisma's non-empty-schema guard; only the
+  test-created marker was removed, migrations were applied, then the marker
+  was recreated and re-attested before seeding.
+- **Documentation files updated:** Current status, traceability, operations
+  contract, acceptance gaps, milestone checklist and roadmap.
+- **Remaining tasks:** Verify approved production scheduling, identity,
+  monitoring, backlog/alerting and operational recovery; Phase 11 and
+  DEL-REQ-001 remain partial.
+- **Exit-gate result:** **PASS** for this local disposable recovery slice;
+  **BLOCKED** for whole DEL-REQ-001 acceptance.
+
 ## Phase 11 retention CLI failure/retry acceptance — 14 November 2026
 
 - **Phase and milestone:** Phase 11, transactional retention failure and
