@@ -77,3 +77,24 @@ contracts and outstanding release gates. Phase 11 `6ae1c1b` remains published,
 with its independent slice locally accepted and full DEL-REQ-001 PARTIAL. No Phase
 10/11 implementation was imported into this quality branch. Browser/performance,
 complete security/operations and integrated acceptance remain outstanding.
+
+## Restore diagnostic — 1 December 2026
+
+Source `071ede69ad6783ed30a2d0dd336efbd4b33a02b2`, fresh task-owned
+PostgreSQL 17 tmpfs source, 58/58 exact migration checksums, read-only nonce
+attestation and synthetic seed. A separate diagnostic restored an AES-256-GCM
+authenticated archive into a fresh tmpfs target with no published host port.
+Tampered ciphertext and a wrong key were rejected, and the function and index
+catalog hashes matched.
+
+The source and target had identical keys for 454 constraints, including the
+disposable marker. Default PostgreSQL constraint rendering differed for 12
+definitions. Pretty rendering reduced that to four and still differed on
+array-cast representation. The strict schema fingerprint gate remains open.
+The repository verifier and its acceptance criteria were unchanged. A
+candidate comparison must preserve constraint metadata and expression
+semantics and reject a deliberately changed constraint.
+
+The subsequent [Phase 12 acceptance matrix](PHASE12_ACCEPTANCE_MATRIX_20261107.md#encrypted-backuprestore-constraint-verification--1-december-2026)
+records the successful local run with the PostgreSQL-aware comparator.
+The original failures above remain historical evidence.

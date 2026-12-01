@@ -14,6 +14,7 @@ import { Transform } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { resolve, join } from "node:path";
 import pg from "pg";
+import { assertRestoredConstraints } from "./recovery-constraints.mjs";
 import { verifyPhase9DatabaseIdentity } from "./verify-phase9-disposable.mjs";
 
 // Explicitly test-only: source and target must be new task-owned tmpfs servers.
@@ -51,6 +52,30 @@ export async function fingerprintFromEnvironment() {
   await client.connect();
   try {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    await client.query("SET LOCAL search_path = pg_catalog");
+    const {
+      rows: [constraintCapabilities],
+    } = await client.query(`
+      SELECT current_setting('server_version_num')::integer / 10000 AS version,
+             EXISTS (
+               SELECT FROM pg_cast
+               WHERE castsource = 'varchar'::regtype AND casttarget = 'text'::regtype
+                 AND castmethod = 'b' AND castfunc = 0
+             ) AS "binaryVarcharText"
+    `);
+    const enumArrays = Object.fromEntries(
+      (
+        await client.query(`
+      SELECT a.oid::text AS oid, json_build_array(n.nspname, a.typname,
+               t.typname, json_agg(e.enumlabel ORDER BY e.enumsortorder)) AS identity
+      FROM pg_type a JOIN pg_type t ON t.typarray=a.oid AND t.typelem=0 AND t.typtype='e'
+      JOIN pg_namespace n ON n.oid=t.typnamespace
+      JOIN pg_enum e ON e.enumtypid=t.oid
+      WHERE a.typelem=t.oid AND a.typnamespace=t.typnamespace
+      GROUP BY a.oid,n.nspname,a.typname,t.typname
+    `)
+      ).rows.map(({ oid, identity }) => [oid, identity]),
+    );
     const names = (
       await client.query(
         "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename<>'myschoolboard_disposable_verification_marker' ORDER BY tablename",
@@ -80,13 +105,28 @@ export async function fingerprintFromEnvironment() {
     ).rows;
     const constraints = (
       await client.query(
-        "SELECT t.relname AS tablename,c.conname,pg_get_constraintdef(c.oid) AS definition FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname='public' AND t.relname<>'myschoolboard_disposable_verification_marker' ORDER BY t.relname,c.conname",
+        `SELECT t.relname AS tablename, c.conname, c.contype AS kind,
+                pg_get_constraintdef(c.oid) AS definition, c.conbin::text AS tree,
+                c.convalidated, c.condeferrable, c.condeferred, c.connoinherit,
+                c.conislocal, c.coninhcount,
+                c.conkey, c.confkey, c.confupdtype, c.confdeltype, c.confmatchtype,
+                c.confdelsetcols, c.conpfeqop, c.conppeqop, c.conffeqop, c.conexclop,
+                ref_ns.nspname AS referenced_schema, ref.relname AS referenced_table
+         FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid
+         JOIN pg_namespace n ON n.oid=t.relnamespace
+         LEFT JOIN pg_class ref ON ref.oid=c.confrelid
+         LEFT JOIN pg_namespace ref_ns ON ref_ns.oid=ref.relnamespace
+         WHERE n.nspname='public' AND t.relname<>'myschoolboard_disposable_verification_marker'
+         ORDER BY t.relname,c.conname`,
       )
     ).rows;
     await client.query("COMMIT");
     return {
       tables,
-      schemaSha256: sha(JSON.stringify({ functions, indexes, constraints })),
+      schemaSha256: sha(JSON.stringify({ functions, indexes })),
+      constraints,
+      constraintCapabilities,
+      enumArrays,
     };
   } finally {
     await client.end();
@@ -301,7 +341,7 @@ async function recovery() {
   const envFile = join(directory, "test.env");
   await writeFile(
     envFile,
-    `NODE_ENV=test\nTEST_DATABASE_DISPOSABLE=1\nALLOW_DEMO_SEED=1\nDATABASE_URL=postgresql://myschoolboard:${password}@localhost:5434/myschoolboard_test?schema=public\nTEST_DATABASE_URL=postgresql://myschoolboard:${password}@localhost:5434/myschoolboard_test?schema=public\nPHASE9_TEST_DATABASE_NONCE=${nonce}\nBETTER_AUTH_SECRET=${randomBytes(32).toString("hex")}\nBETTER_AUTH_URL=http://localhost:3002\nDEV_ADMIN_EMAIL=recovery@myschoolboard.test\nDEV_ADMIN_PASSWORD=Synthetic-recovery-password-42\nPATH=/workspace/shared/disposable-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n`,
+    `NODE_ENV=test\nTEST_DATABASE_DISPOSABLE=1\nALLOW_DEMO_SEED=1\nDATABASE_URL=postgresql://myschoolboard:${password}@localhost:5434/myschoolboard_test?schema=public\nTEST_DATABASE_URL=postgresql://myschoolboard:${password}@localhost:5434/myschoolboard_test?schema=public\nPHASE9_TEST_DATABASE_NONCE=${nonce}\nBETTER_AUTH_SECRET=${randomBytes(32).toString("hex")}\nBETTER_AUTH_URL=http://localhost:3002\nDEV_ADMIN_EMAIL=recovery@myschoolboard.test\nDEV_ADMIN_PASSWORD=Synthetic-recovery-password-42\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n`,
     { mode: 0o600, flag: "wx" },
   );
   // The identity guard uses synchronous psql. Serve its TCP relay in a
@@ -318,22 +358,47 @@ async function recovery() {
       "--user",
       "1000:1000",
       "-v",
-      "/workspace:/workspace",
-      "-v",
-      "/lib/x86_64-linux-gnu:/opt/host-lib:ro",
-      "-v",
-      "/workspace/phase9-tools/pgclient:/opt/pgclient:ro",
+      root + ":" + root + ":ro",
       "--env-file",
       envFile,
       "-w",
       root,
-      "node:22-bookworm",
+      "--entrypoint",
       "node",
+      runner.Image,
       "-e",
       relay,
     ]),
   );
-  assert.deepEqual(restored, before);
+  const {
+    constraints: sourceConstraints,
+    enumArrays: sourceEnumArrays,
+    ...sourceFingerprintWithoutConstraints
+  } = before;
+  const {
+    constraints: restoredConstraints,
+    enumArrays: restoredEnumArrays,
+    ...restoredFingerprintWithoutConstraints
+  } = restored;
+  assert.deepEqual(
+    restoredFingerprintWithoutConstraints,
+    sourceFingerprintWithoutConstraints,
+  );
+  const enumIdentities = (oids) =>
+    Object.values(oids)
+      .map((identity) => JSON.stringify(identity))
+      .sort();
+  assert.deepEqual(
+    enumIdentities(sourceEnumArrays),
+    enumIdentities(restoredEnumArrays),
+  );
+  assertRestoredConstraints(
+    sourceConstraints,
+    restoredConstraints,
+    before.constraintCapabilities,
+    sourceEnumArrays,
+    restoredEnumArrays,
+  );
   assert.deepEqual(sourceFingerprint(), before);
   const result = {
     outcome: "PASS",
@@ -348,6 +413,11 @@ async function recovery() {
     tablesVerified: before.tables.length,
     rowsVerified: before.tables.reduce((n, t) => n + t.rows, 0),
     schemaAndRowHashesMatch: true,
+    constraintsVerified: sourceConstraints.length,
+    constraintRenderingDifferences: sourceConstraints.filter(
+      (constraint, index) =>
+        constraint.definition !== restoredConstraints[index].definition,
+    ).length,
     encryption: "AES-256-GCM",
     tamperedCiphertextRejected: true,
     wrongKeyRejected: true,

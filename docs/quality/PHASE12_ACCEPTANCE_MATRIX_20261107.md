@@ -105,6 +105,49 @@ The SIGKILL probe establishes transaction rollback and retry with this
 candidate. The prior encrypted backup/restore fingerprint mismatch remains
 a separate open operational recovery gate.
 
+## Encrypted backup/restore constraint verification — 1 December 2026
+
+OPS-REQ-001 / SEC-REQ-001. Baseline
+`071ede69ad6783ed30a2d0dd336efbd4b33a02b2`. The PostgreSQL 17 source
+and restored target contained the same constraint catalog identities. These
+12 CHECK definitions differed in the default deparser output:
+
+| Parsed cause | Constraints |
+| --- | --- |
+| Same ordered AND operands in nested and flattened `BoolExpr` nodes | `AssessmentAttemptAnswerEvent_selection_check`, `AssessmentAttemptScore_validity_check`, `AssessmentDraftQuestion_rules_check`, `AssessmentManualComponent_content_check`, `AssessmentQuestion_content_check`, `FeeCategory_name_check` |
+| AND regrouping plus implicit/explicit display flags on otherwise identical cast nodes | `AssessmentDraft_rules_check` |
+| AND regrouping plus a reassigned database-local OID on the `features` variable. The catalog identifies the same `public.PlatformPlanFeature` enum array with the same ordered labels. | `PlatformPlanRevision_bounds` |
+| Whole-array `ArrayCoerceExpr` versus individual literal `RelabelType` nodes. The same bytes, element order, types and collation were retained. `pg_cast` verifies binary-compatible varchar-to-text conversion. These four also differed under pretty rendering. | `FeeAccountRelease_action_check`, `FeeAccountRelease_visibility_check`, `ReportAggregationRuleRevision_policy_check`, `ReportPublication_visibility_check` |
+
+The restore verifier preserves exact constraint inventory, catalog metadata
+and non-CHECK definitions. A differing CHECK must have a supported
+PostgreSQL 17 expression tree and a proven match under the narrow rules
+above. Unrecognized expressions or database-local identities fail
+comparison. Row, function and index hashes, enum-array identity, source
+immutability, nonce attestation, target isolation, and encryption checks
+remain part of the full verifier.
+
+The full `node scripts/verify-disposable-recovery.mjs` run passed on fresh
+task-owned PostgreSQL 17 tmpfs containers, with no published target port.
+Prisma generation, deployment, nonce preflight, synthetic seed, and
+58/58 exact migration checksums passed before snapshotting. AES-256-GCM
+wrong-key and tampering tests passed. Restore verified 84 tables, 65 rows,
+453 application constraints, all 12 accepted rendering differences, exact
+function/index hashes, and an unchanged source fingerprint. The disposable
+nonce marker was attested separately and excluded from row and constraint
+hashes. `npm run verify:local:guards` passed 231/231, including 24 new
+comparator tests. Formatting, focused ESLint, and `git diff --check` passed.
+
+To build a runner containing Node and matching PostgreSQL client tools,
+use `docker build -f scripts/phase12-recovery.Dockerfile -t msb-recovery-runner .`.
+The operator supplies the nonce-attested disposable source and its runner
+identity file. Both fingerprint processes use the same runner image, and
+the restored target fingerprint mounts only the project checkout read-only.
+
+This closes the local synthetic restore fingerprint gap for this candidate.
+Production backup ownership, retention, RPO/RTO, and operational exercises
+remain open. Phase 10, Phase 11, and DEL-REQ-001 remain PARTIAL.
+
 ## Phase 10 and 11 integration contracts
 
 - Review independently on their own branches. Do not cherry-pick migrations
