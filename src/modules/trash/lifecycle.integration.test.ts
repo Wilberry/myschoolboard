@@ -18,7 +18,7 @@ import {
 } from "@/src/modules/lesson-notes/service";
 import { GET, POST } from "@/app/api/schools/[schoolId]/trash/route";
 import { GET as PGET, POST as PPOST } from "@/app/api/platform/trash/route";
-import { expireTrashBatch } from "./service";
+import { expireTrashBatch, measureTrashBacklog } from "./service";
 import { deliverModuleBatch } from "@/src/modules/notifications/module-inapp";
 const tag = randomUUID(),
   school = `p11-school-${tag}`,
@@ -370,6 +370,73 @@ afterAll(async () => {
   }
   await prisma.$disconnect();
 });
+it("reports an empty backlog only to the current platform operator", async () => {
+  const zero = { count: 0, truncated: false };
+  expect(await measureTrashBacklog(users.platform)).toEqual({
+    overdueAfterSeconds: 0,
+    due: zero,
+    overdue: zero,
+    oldestDueAgeSeconds: null,
+    held: zero,
+    purgeBlocked: zero,
+  });
+  for (const actor of ["owner", "foreign", "teacher", "student"]) {
+    await expect(measureTrashBacklog(users[actor])).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  }
+  vi.stubEnv("PHASE11_TRASH_ENABLED", "false");
+  try {
+    await expect(measureTrashBacklog(users.platform)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  } finally {
+    vi.stubEnv("PHASE11_TRASH_ENABLED", "true");
+  }
+  await expect(measureTrashBacklog(users.platform, -1)).rejects.toMatchObject({
+    code: "INVALID_INPUT",
+  });
+
+  for (const [cookie, status] of [
+    ["", 1],
+    [cookies.foreign, 1],
+    [cookies.platform, 0],
+  ] as const) {
+    const result = spawnSync(
+      process.execPath,
+      ["--import", "tsx", "scripts/run-phase11-backlog.ts"],
+      {
+        env: {
+          ...retentionCliEnvironment(cookie),
+          PHASE11_BACKLOG_OVERDUE_SECONDS: "60",
+        },
+        encoding: "utf8",
+        timeout: 30_000,
+      },
+    );
+    expect(result.status).toBe(status);
+    const output = JSON.parse(status ? result.stderr : result.stdout);
+    expect(output).toEqual(
+      status
+        ? {
+            event: "phase11_retention_backlog",
+            schemaVersion: 1,
+            outcome: "FAILED",
+          }
+        : {
+            event: "phase11_retention_backlog",
+            schemaVersion: 1,
+            overdueAfterSeconds: 60,
+            due: zero,
+            overdue: zero,
+            oldestDueAgeSeconds: null,
+            held: zero,
+            purgeBlocked: zero,
+          },
+    );
+  }
+}, 60_000);
+
 it("keeps feature default-off and enforces real tenant and role boundaries", async () => {
   vi.stubEnv("PHASE11_TRASH_ENABLED", "false");
   expect((await call("owner")).status).toBe(404);
@@ -811,6 +878,137 @@ it("checks exact database-clock 30/90-day boundaries without production clock ov
   expect((await expireTrashBatch(users.platform)).processed).toBe(0);
   await expect(expireTrashBatch(users.teacher)).rejects.toThrow();
 });
+it("measures mixed retention states and exact deadlines without mutating history", async () => {
+  async function stage(topic: string, moveToPlatform = false) {
+    actor("teacher");
+    const note = await createLessonNote(school, {
+      termId: term,
+      assignmentId: assignment,
+      topic,
+      objectives: "Observe synthetic deadlines",
+      content: "Private diagnostic fixture",
+    });
+    const trashed = await call("teacher", intent("TRASH", { noteId: note.id }));
+    expect(trashed.status).toBe(201);
+    const id = (await trashed.json()).result.id as string;
+    if (moveToPlatform)
+      expect(
+        (
+          await call(
+            "owner",
+            intent("REMOVE_SCHOOL", { caseId: id, expectedVersion: 1 }),
+          )
+        ).status,
+      ).toBe(201);
+    return id;
+  }
+  const held = await stage("Synthetic held backlog case");
+  const recovery = await stage("Synthetic recovery backlog case", true);
+  const blocked = await stage("Synthetic blocked backlog case", true);
+  const future = await stage("Synthetic future backlog case", true);
+  expect(
+    (
+      await platform(
+        "platform",
+        intent("HOLD", {
+          caseId: held,
+          schoolId: school,
+          expectedVersion: 1,
+        }),
+      )
+    ).status,
+  ).toBe(201);
+  expect(
+    (
+      await platform(
+        "platform",
+        intent("AUTHORIZE_RECOVERY", {
+          caseId: recovery,
+          schoolId: school,
+          expectedVersion: 2,
+        }),
+      )
+    ).status,
+  ).toBe(201);
+
+  const original = await prisma.trashCase.findMany({
+    where: { id: { in: [held, recovery, blocked, future] } },
+  });
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`ALTER TABLE "TrashCase" DISABLE TRIGGER "TrashCase_immutable"`;
+    await tx.$executeRaw`UPDATE "TrashCase" SET "platformExpiresAt"=phase11_now()-interval '1 second' WHERE "id"=${blocked}::uuid`;
+    await tx.$executeRaw`ALTER TABLE "TrashCase" ENABLE TRIGGER "TrashCase_immutable"`;
+    await event(tx, blocked, "EXPIRE_PLATFORM", 2);
+  });
+
+  // Freeze the disposable clock at a whole second for equality assertions.
+  const [{ stamp }] = await prisma.$queryRaw<Array<{ stamp: string }>>`
+    SELECT date_trunc('second', clock_timestamp())::text AS stamp
+  `;
+  expect(stamp).toMatch(/^[0-9:. +\-]+$/);
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(
+      `CREATE OR REPLACE FUNCTION phase11_now() RETURNS TIMESTAMPTZ LANGUAGE SQL VOLATILE AS $$ SELECT '${stamp}'::timestamptz $$`,
+    );
+    await tx.$executeRaw`ALTER TABLE "TrashCase" DISABLE TRIGGER "TrashCase_immutable"`;
+    await tx.$executeRaw`UPDATE "TrashCase" SET "schoolExpiresAt"=phase11_now() WHERE "id"=${held}::uuid`;
+    await tx.$executeRaw`UPDATE "TrashCase" SET "platformExpiresAt"=phase11_now()-interval '120 seconds', "recoveryExpiresAt"=phase11_now()-interval '60 seconds' WHERE "id"=${recovery}::uuid`;
+    await tx.$executeRaw`UPDATE "TrashCase" SET "platformExpiresAt"=phase11_now()+interval '1 second' WHERE "id"=${future}::uuid`;
+    await tx.$executeRaw`ALTER TABLE "TrashCase" ENABLE TRIGGER "TrashCase_immutable"`;
+  });
+  try {
+    async function retainedState() {
+      const where = { caseId: { in: [held, recovery, blocked, future] } };
+      return {
+        cases: await prisma.trashCase.findMany({
+          where: { id: { in: where.caseId.in } },
+          orderBy: { id: "asc" },
+        }),
+        events: await prisma.trashEvent.count({ where }),
+        outbox: await prisma.trashEventOutbox.count({ where }),
+      };
+    }
+    const before = await retainedState();
+    const snapshot = await measureTrashBacklog(users.platform, 120);
+    expect(snapshot).toEqual({
+      overdueAfterSeconds: 120,
+      due: { count: 2, truncated: false },
+      overdue: { count: 0, truncated: false },
+      oldestDueAgeSeconds: 120,
+      held: { count: 1, truncated: false },
+      purgeBlocked: { count: 1, truncated: false },
+    });
+    expect((await measureTrashBacklog(users.platform, 119)).overdue.count).toBe(
+      1,
+    );
+    expect(await retainedState()).toEqual(before);
+    for (const secret of [
+      school,
+      foreign,
+      held,
+      recovery,
+      blocked,
+      future,
+      "Private diagnostic fixture",
+    ]) {
+      expect(JSON.stringify(snapshot)).not.toContain(secret);
+    }
+    await expect(measureTrashBacklog(users.foreign)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  } finally {
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`CREATE OR REPLACE FUNCTION phase11_now() RETURNS TIMESTAMPTZ LANGUAGE SQL VOLATILE AS $$ SELECT clock_timestamp() $$`;
+      await tx.$executeRaw`ALTER TABLE "TrashCase" DISABLE TRIGGER "TrashCase_immutable"`;
+      for (const row of original) {
+        if (row.id === blocked) continue;
+        await tx.$executeRaw`UPDATE "TrashCase" SET "schoolExpiresAt"=${row.schoolExpiresAt}, "platformExpiresAt"=${row.platformExpiresAt}, "recoveryExpiresAt"=${row.recoveryExpiresAt} WHERE "id"=${row.id}::uuid`;
+      }
+      await tx.$executeRaw`ALTER TABLE "TrashCase" ENABLE TRIGGER "TrashCase_immutable"`;
+    });
+  }
+}, 60_000);
+
 it("serializes overlapping bounded retention runs and retains protected source and audit history", async () => {
   actor("teacher");
   const note = await createLessonNote(school, {
@@ -900,12 +1098,14 @@ it("serializes overlapping bounded retention runs and retains protected source a
       await new Promise((resolve) => setTimeout(resolve, 25));
     }
     expect(blocked).toBe(2);
+    expect((await measureTrashBacklog(users.platform)).due.count).toBe(1);
   } finally {
     release();
     await Promise.allSettled([holder, ...runs]);
   }
   await holder;
   const results = await Promise.all(runs);
+  expect((await measureTrashBacklog(users.platform)).due.count).toBe(0);
   expect(results.map((result) => result.processed).sort()).toEqual([0, 1]);
   expect(results.flatMap((result) => result.results)).toMatchObject([
     {

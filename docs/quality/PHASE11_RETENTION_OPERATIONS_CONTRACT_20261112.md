@@ -73,6 +73,44 @@ missed-run detection or backlog dashboard; do not report these controls as
 implemented. The locally emitted run record does not measure backlog, persist
 run history, configure alerts, or establish scheduler freshness.
 
+### Local backlog measurement — 1 December 2026
+
+`npm run verify:phase11:backlog` emits a single schema-versioned aggregate
+snapshot after disposable nonce attestation, session authentication and
+current platform-role authorization. It has no tenant selector. The existing
+platform operator scope is global; school owners and other tenant actors
+receive no metrics. The measurement transaction is PostgreSQL READ ONLY
+with a three-second statement limit. It returns no user, school, case or
+source fields and writes no lifecycle state, events or outbox entries.
+
+The measurement and worker share the same state/deadline predicates. One
+database-clock snapshot includes deadlines at or before that instant.
+A case eligible in two stages counts once, using the earlier deadline for
+age. `PHASE11_BACKLOG_OVERDUE_SECONDS` sets the minimum age in whole
+seconds (0–31,536,000, default 0). A case is overdue only when its deadline
+is strictly older than that threshold. Held cases are counted separately;
+the existing hold rule blocks restoration and leaves expiry eligibility
+intact. Cases already in `PURGE_BLOCKED` are counted separately from due
+work.
+
+The indexed query reads at most 1,001 candidates per due stage and per
+other count. Each count is exact through 1,000, with a truncation flag for
+larger counts. The oldest due age remains exact in whole seconds when a
+count is truncated, and is null when nothing is due. This snapshot is a
+local diagnostic. Alert thresholds, durable storage, scheduling, operator
+identity and production delivery remain governed by the deployment contract.
+
+Verification on disposable PostgreSQL 17 from concurrency baseline
+`916c91be5ac79b050fbccc60f9287449de400481` plus this observability change:
+Prisma validation, generation, deployment, nonce preflight and synthetic
+seed passed. Migration checksums matched 90/90. The lifecycle suite passed
+17/17, including empty and mixed snapshots, exact due and overdue
+boundaries, holds, a purge-blocked case, concurrent processing, denied
+tenant actors, and unchanged case/event/outbox state. The default Node
+guards passed 221/221 and the staged-runner/browser-process guards passed
+7/7. Formatting, ESLint and TypeScript passed. No production scheduling or
+alerting was exercised.
+
 ## Restart and retry
 
 The future scheduler must treat each invocation as at-least-once. A process

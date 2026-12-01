@@ -258,24 +258,115 @@ export async function changePlatformTrash(input: unknown) {
   await platformActor(user);
   return change(parsed.data.schoolId, user, parsed.data, true);
 }
+// These predicates mirror the database transition guards. Holds stop
+// restoration, not retention evaluation or a PURGE_BLOCKED transition.
+const retentionStages = [
+  {
+    action: "EXPIRE_SCHOOL",
+    state: Prisma.sql`c."state"='SCHOOL'`,
+    deadline: Prisma.sql`c."schoolExpiresAt"`,
+  },
+  {
+    action: "EXPIRE_RECOVERY",
+    state: Prisma.sql`c."state"='RECOVERY_AVAILABLE'`,
+    deadline: Prisma.sql`c."recoveryExpiresAt"`,
+  },
+  {
+    action: "EXPIRE_PLATFORM",
+    state: Prisma.sql`c."state" IN ('PLATFORM','RECOVERY_AVAILABLE')`,
+    deadline: Prisma.sql`c."platformExpiresAt"`,
+  },
+] as const;
+
+function dueCondition(
+  stage: (typeof retentionStages)[number],
+  clock: Prisma.Sql,
+) {
+  return Prisma.sql`${stage.state} AND ${stage.deadline} <= ${clock}`;
+}
+
+const backlogCountLimit = 1000;
+type BacklogRow = {
+  due: number;
+  overdue: number;
+  oldestDueAgeSeconds: number | null;
+  held: number;
+  purgeBlocked: number;
+};
+
+// Intended for the explicit, authenticated disposable operator command.
+// Aggregates only; no tenant selectors or case/source fields leave the query.
+export async function measureTrashBacklog(
+  userId: string,
+  overdueAfterSeconds = 0,
+) {
+  requireTrashEnabled();
+  if (
+    !Number.isSafeInteger(overdueAfterSeconds) ||
+    overdueAfterSeconds < 0 ||
+    overdueAfterSeconds > 365 * 86400
+  )
+    throw new TrashError("INVALID_INPUT");
+
+  const scanLimit = backlogCountLimit + 1;
+  const eligible = Prisma.join(
+    retentionStages.map(
+      (stage) => Prisma.sql`
+      (SELECT c."id", ${stage.deadline} AS deadline
+       FROM "TrashCase" c
+       WHERE ${dueCondition(stage, Prisma.sql`(SELECT stamp FROM clock)`)}
+       ORDER BY ${stage.deadline} LIMIT ${scanLimit})
+    `,
+    ),
+    " UNION ALL ",
+  );
+  const row = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SET TRANSACTION READ ONLY`;
+    await tx.$executeRaw`SET LOCAL statement_timeout = '3s'`;
+    const [snapshot] = await tx.$queryRaw<BacklogRow[]>`
+      WITH clock AS MATERIALIZED (SELECT phase11_now() AS stamp),
+        due AS (SELECT "id", min(deadline) AS deadline FROM (${eligible}) candidates GROUP BY "id")
+      SELECT metrics.*, counts.held, counts."purgeBlocked"
+      FROM "User" operator CROSS JOIN clock
+      CROSS JOIN LATERAL (
+        SELECT count(*)::integer AS due,
+          count(*) FILTER (WHERE deadline < clock.stamp - ${overdueAfterSeconds}::int * interval '1 second')::integer AS overdue,
+          floor(extract(epoch FROM clock.stamp - min(deadline)))::double precision AS "oldestDueAgeSeconds"
+        FROM due
+      ) metrics
+      CROSS JOIN (
+        SELECT
+          (SELECT count(*)::integer FROM (SELECT 1 FROM "TrashCase" WHERE "legalHold" LIMIT ${scanLimit}) held) AS held,
+          (SELECT count(*)::integer FROM (SELECT 1 FROM "TrashCase" WHERE "state"='PURGE_BLOCKED' LIMIT ${scanLimit}) blocked) AS "purgeBlocked"
+      ) counts
+      WHERE operator."id"=${userId} AND operator."platformRole"='SUPER_ADMIN'
+    `;
+    if (!snapshot) throw new TrashError("NOT_FOUND");
+    return snapshot;
+  });
+
+  const count = (value: number) => ({
+    count: Math.min(value, backlogCountLimit),
+    truncated: value > backlogCountLimit,
+  });
+  return {
+    overdueAfterSeconds,
+    due: count(row.due),
+    overdue: count(row.overdue),
+    oldestDueAgeSeconds: row.oldestDueAgeSeconds,
+    held: count(row.held),
+    purgeBlocked: count(row.purgeBlocked),
+  };
+}
+
 // Local explicit operator invocation only. No public cron endpoint or system-user impersonation.
 export async function expireTrashBatch(userId: string) {
   requireTrashEnabled();
   await platformActor(userId);
   const results = [];
-  for (const action of [
-    "EXPIRE_SCHOOL",
-    "EXPIRE_RECOVERY",
-    "EXPIRE_PLATFORM",
-  ]) {
-    const condition =
-      action === "EXPIRE_SCHOOL"
-        ? Prisma.sql`c."state"='SCHOOL' AND c."schoolExpiresAt"<=phase11_now()`
-        : action === "EXPIRE_RECOVERY"
-          ? Prisma.sql`c."state"='RECOVERY_AVAILABLE' AND c."recoveryExpiresAt"<=phase11_now()`
-          : Prisma.sql`c."state" IN ('PLATFORM','RECOVERY_AVAILABLE') AND c."platformExpiresAt"<=phase11_now()`;
+  for (const stage of retentionStages) {
     const due = await prisma.$queryRaw<TrashRow[]>(
-      Prisma.sql`SELECT ${fields} FROM "TrashCase" c WHERE ${condition} ORDER BY c."createdAt",c."id" LIMIT 100`,
+      Prisma.sql`SELECT ${fields} FROM "TrashCase" c WHERE ${dueCondition(stage, Prisma.sql`phase11_now()`)} ORDER BY c."createdAt",c."id" LIMIT 100`,
     );
     for (const c of due)
       try {
@@ -284,7 +375,7 @@ export async function expireTrashBatch(userId: string) {
             c.schoolId,
             userId,
             {
-              action,
+              action: stage.action,
               caseId: c.id,
               expectedVersion: c.version,
               requestKey: randomUUID(),

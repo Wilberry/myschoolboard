@@ -208,6 +208,46 @@ rather than one cumulative acceptance run.
 2. Keep Phase 11 expiry processing on the documented, tested source scope. Local SIGKILL and fresh-process uncertain-outcome recovery now pass on the integration worktree; approve production scheduler cadence and named operator contract, verify durable freshness/backlog/failure monitoring and production restart recovery, and assess additional supported sources before claiming full DEL-REQ-001. The local structured run record and subprocess test do not satisfy those production gates.
 3. Keep unsupported D-064 recipients and delivery adapters disabled; never physically purge D-063 protected history.
 
+## DEL-REQ-001 local backlog evidence — 1 December 2026
+
+The local overlap checkpoint `916c91be5ac79b050fbccc60f9287449de400481`
+verified one committed transition and one immutable event/outbox pair.
+The subsequent disposable backlog candidate passed the 17-case lifecycle
+suite and all 90 migration checksums. It adds a read-only aggregate
+operator snapshot and retention-stage indexes. Production backlog
+collection, durable monitoring, alert thresholds and routing, scheduling,
+operator identity and restart acceptance are still open. DEL-REQ-001
+remains PARTIAL.
+
+## P10-08 cumulative execution plan — 1 December 2026
+
+1. Pin one integrated source SHA and record it in the source-recipient
+   matrix. Start fresh nonce-attested PostgreSQL with a private synthetic
+   evidence directory. Apply and compare all 90 migration checksums.
+   Run the local guards, full Vitest, formatting, ESLint, TypeScript,
+   production-mode local build, and the audit. Record each pass, failure,
+   and skip against the exact source. The staged runner is available for
+   diagnosis alongside these gates.
+2. Run the authenticated browser suites on that same integrated build.
+   Use the notice and class/library runners, attendance and academic
+   lesson scenarios, attendance corrections and result-sheet runners,
+   the learning runner, the family runner, teacher assignment and
+   account-security runners. Use fresh synthetic roles for each fixture.
+3. For each enabled matrix row, record exact recipient delivery or
+   explicitly label the evidence as workflow-only. Exercise current
+   authorization and revocation, foreign/wrong-role denial, deduplication,
+   read/deep-link behavior and appropriate privacy, accessibility and
+   sign-out scenarios. Prioritize report guardian acknowledgment
+   revocation and any catalog/asset or attendance/lesson scenarios where
+   the historical browser result covered access without proving delivery.
+   Add focused coverage only for approved contracts. D-064 source-only
+   envelopes remain pending with no recipient inference.
+4. Record back/forward navigation behavior with private `no-store`
+   preserved. A browser that declines persisted BFCache restoration leaves
+   that scenario unverified. Reconcile the resulting rows against P10-07,
+   P10-08, COM-REQ-001, LIB-REQ-001 and AUD-REQ-001 before any acceptance
+   status change.
+
 ## Release restrictions
 
 Phases 10 and 11 remain PARTIAL. PRs #111 and #112 remain draft.
