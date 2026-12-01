@@ -162,6 +162,26 @@ async function api(a, path, body) {
     body ? { data: body, headers: { origin: base } } : {},
   );
 }
+async function libraryInbox(actor) {
+  const response = await api(actor, "/module-notifications");
+  assert.equal(response.status(), 200);
+  assert.match(response.headers()["cache-control"] ?? "", /private.*no-store/i);
+  return (await response.json()).items.filter(
+    (item) => item.href === `/schools/${f.school}/library`,
+  );
+}
+
+async function drainLibraryDelivery(owner) {
+  for (let step = 0; step < 100; step += 1) {
+    const response = await api(owner, "/module-delivery", {});
+    assert.equal(response.status(), 200);
+    const batch = await response.json();
+    assert.equal(batch.failed, false);
+    if (!batch.processed) return;
+  }
+  assert.fail("Library delivery did not drain within 100 steps");
+}
+
 const intent = (extra = {}) => ({
   reason: "Synthetic browser isolation",
   requestKey: randomUUID(),
@@ -193,9 +213,13 @@ try {
     foreign = await actor("foreign");
   const title = "Synthetic browser digital catalog " + randomUUID();
   let entry, catalogRelease, asset, assetRelease;
+  let catalogAlertId;
+  let assetAlertId;
   await check(
     "P10-LIB-BR-01 independent catalog review, explicit typed publication and metadata-only access",
     async () => {
+      await drainLibraryDelivery(owner);
+      assert.deepEqual(await libraryInbox(student), []);
       await open(curator);
       entry = (
         await form(curator, "Propose catalog record", {
@@ -228,6 +252,10 @@ try {
           entry,
         )
       ).id;
+      await drainLibraryDelivery(owner);
+      const catalogAlerts = await libraryInbox(student);
+      assert.equal(catalogAlerts.length, 1);
+      catalogAlertId = catalogAlerts[0].id;
       await open(student);
       assert.ok(
         await student.page
@@ -352,6 +380,32 @@ try {
           "Learning asset",
         )
       ).id;
+      await drainLibraryDelivery(owner);
+      const alerts = await libraryInbox(student);
+      assert.equal(alerts.length, 2);
+      const assetAlert = alerts.find((item) => item.id !== catalogAlertId);
+      assert.ok(assetAlert);
+      assetAlertId = assetAlert.id;
+      for (const alert of alerts) {
+        assert.deepEqual(Object.keys(alert).sort(), [
+          "createdAt",
+          "href",
+          "id",
+          "read",
+          "text",
+        ]);
+        assert.equal(alert.text, "A school workflow update is available");
+      }
+      await drainLibraryDelivery(owner);
+      assert.deepEqual(await libraryInbox(student), alerts);
+      for (const excluded of [parent, foreign]) {
+        const inbox = await api(excluded, "/module-notifications");
+        assert.equal(inbox.status(), 404);
+        assert.match(
+          inbox.headers()["cache-control"] ?? "",
+          /private.*no-store/i,
+        );
+      }
     },
   );
   await check(
@@ -452,6 +506,19 @@ try {
     "P10-LIB-BR-05 explicit asset withdrawal removes downloads without removing catalog metadata",
     async () => {
       await form(owner, "Withdraw learning image", {}, asset, "Learning asset");
+      assert.deepEqual(
+        (await libraryInbox(student)).map((item) => item.id),
+        [catalogAlertId],
+      );
+      const staleState = await api(
+        student,
+        `/module-notifications/${assetAlertId}/state`,
+        {
+          action: "READ",
+          requestKey: randomUUID(),
+        },
+      );
+      assert.equal(staleState.status(), 404);
       assert.equal(
         (
           await api(
@@ -489,6 +556,7 @@ try {
     "P10-LIB-BR-06 catalog withdrawal removes metadata and denies old catalog URL",
     async () => {
       await form(owner, "Withdraw catalog release", {}, entry);
+      assert.deepEqual(await libraryInbox(student), []);
       assert.equal(
         (
           await api(student, "/library/catalog?releaseId=" + catalogRelease)
