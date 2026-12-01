@@ -488,6 +488,7 @@ try {
         true,
       );
 
+      await target.page.bringToFront();
       await target.page.goto(`${schoolRoot}/inbox`);
       const targetArticle = target.page.getByRole("article", {
         name: `Notification ${initialTargetItem.id}`,
@@ -501,7 +502,15 @@ try {
         })
         .click();
       await target.page.waitForURL(schoolRoot);
-      await target.page.getByRole("main").waitFor();
+      const schoolHeading = target.page.getByRole("heading", {
+        name: `Synthetic Assignment School ${f.tag}`,
+        exact: true,
+        level: 1,
+      });
+      await target.page
+        .getByRole("main")
+        .filter({ has: schoolHeading })
+        .waitFor();
       await target.page.goBack();
       await target.page.waitForURL(`${schoolRoot}/inbox`);
       await target.page.reload();
