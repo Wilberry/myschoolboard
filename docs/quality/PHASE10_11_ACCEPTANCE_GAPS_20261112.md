@@ -248,6 +248,29 @@ remains PARTIAL.
    P10-08, COM-REQ-001, LIB-REQ-001 and AUD-REQ-001 before any acceptance
    status change.
 
+## P10-08 pinned-source verification — 1 December 2026
+
+The clean source was `80049a1a94792c1c5030a7718af84a1fc8d6c916`.
+`node scripts/verify-phase10-11-stages.mjs` passed all 90 exact applied
+migration checksums, formatting, ESLint, TypeScript, 221 Node guards,
+full Vitest (535 passed, one skipped in 59 files), and the local
+production build. It failed at `npm audit --audit-level=high` with one
+critical, three high and one moderate package entry. The affected
+packages are cross-spawn, Prisma, @prisma/config, Effect, and Next.js.
+The independently verified Phase 12 remediation is outside this source.
+
+The checked-in Google Chrome wrappers stopped at the executable
+prerequisite. Unchanged Chromium-compatible browser suites were exercised
+with isolated headed Chromium, fresh mountless PostgreSQL 17 tmpfs fixtures
+and read-only nonce attestation, against the same pinned local production
+build. See the [current-source results](./PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md#pinned-source-results--1-december-2026)
+for passes, partial results, and unavailable suites. P10-07 and P10-08
+remain open. The remaining work is to resolve the integration audit,
+reproduce the notice and class history failures under supported Chrome,
+rerun the unavailable attendance/correction, result-sheet, and assignment
+suites, and add direct delivery/revocation coverage where the existing
+browser evidence is workflow-only.
+
 ## Release restrictions
 
 Phases 10 and 11 remain PARTIAL. PRs #111 and #112 remain draft.

@@ -108,6 +108,29 @@ The following comparisons use the cited evidence commit as the base and
   original per-run SHA/provenance is missing or dirty, treat those runs as
   supporting history, not standalone current-source browser acceptance.
 
+## Pinned-source results — 1 December 2026
+
+These are scoped to `80049a1a94792c1c5030a7718af84a1fc8d6c916` with
+headed Chromium 156 and nonce-attested disposable databases. The
+checked-in browser assertions were unchanged. These direct suite results
+supplement the historical wrapper evidence. The required system Google
+Chrome executable was unavailable for the guarded wrappers and the
+Chrome-only leaf suites.
+
+| Source or channel | Current-source result and remaining gap |
+| --- | --- |
+| `LearningAssignmentEvent`, `LearningSubmissionRevision`, `LearningSubmissionReview` | Learning 10/10 and fixture/recipient integration 3/3. Confirms current enrollment and asset-rights intersection, exact submission notice recipients, privacy and suppression. |
+| `LibraryCatalogRelease`, `LearningAssetRelease` | Library 7/7, including private download, authorized rights, and withdrawal. This is workflow and access evidence. Dedicated browser delivery evidence remains open. |
+| `LessonNoteEvent`, `LessonReleaseEvent` | Academic 3/3, including current pupil notification, source-authorized read/deep link, and withdrawal without duplicate redelivery. |
+| `ReportPublication`, `ReportGuardianAcknowledgment`, `FeeAccountRelease`, `FeeReceipt`, `PaymentEvidence`, `PaymentVerificationDecision` | Family browser assertions 4/4 and exact payment-decision integration 1/1. The first browser process failed cleanup after all assertions. The rerun's browser command and result validation passed; its scratch orchestration returned nonzero. Guardian relationship revocation after acknowledgment still lacks standalone browser evidence. |
+| Account security | Security 5/5, including current role revocation, sign-out, exact account delivery, and authenticated CLI evidence. |
+| Official school notices | 9/12 checks passed before withdrawal/history timed out. The API denial and inbox suppression assertions preceded the failed history check. Persisted BFCache, later revocation, and cross-tab sign-out remain open for this run. |
+| Class announcements | 3/6 checks passed, including class-only notification and deep link. The Back-navigation revalidation wait timed out. |
+| `AttendanceEvent`, `AttendanceCorrectionRequest`, `AttendanceCorrectionDecision`, `ResultSheetEvidence`, `ResultSheetReview`, `TeacherClassSubjectAssignmentEvent` | Full current-source Vitest passed. The relevant authenticated browser reruns remain open because the guarded scripts require installed Google Chrome. The earlier browser runs retain their original source scope. |
+
+Unsupported recipient contracts and delivery paths remain pending under
+D-064. Phase 10 remains PARTIAL.
+
 ## Shared acceptance controls
 
 | Control                              | Implementation/evidence                                                                                                                                 | Acceptance status                                                                                                                                                                                           |
