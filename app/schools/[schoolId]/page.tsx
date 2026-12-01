@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { auth } from "@/src/lib/auth";
+import { prisma } from "@/src/lib/db";
 import { requireSchoolAccess } from "@/src/modules/tenancy/school-access";
 import { authorize } from "@/src/modules/authorization/policy";
 import { hasLessonReviewWorkspace } from "@/src/modules/lesson-notes/review-navigation";
@@ -33,7 +34,41 @@ async function SchoolDetailContent({
   const access = await requireSchoolAccess(session.user.id, schoolId);
 
   if (!access) {
-    notFound();
+    if (
+      process.env.PHASE10_INAPP_ENABLED !== "true" ||
+      process.env.PHASE10_MODULE_INAPP_ENABLED !== "true" ||
+      process.env.PHASE10_PERMISSION_NOTIFICATIONS_ENABLED !== "true"
+    ) {
+      notFound();
+    }
+
+    // Assignment alerts remain relevant after revocation. Verify the current
+    // school membership without granting class- or subject-level access.
+    const school = await prisma.school.findFirst({
+      where: {
+        id: schoolId,
+        isActive: true,
+        memberships: {
+          some: { userId: session.user.id, isActive: true, role: "TEACHER" },
+        },
+      },
+      select: { name: true },
+    });
+    if (!school) notFound();
+
+    return (
+      <main className="workspace">
+        <section className="workspace-content">
+          <h1>{school.name}</h1>
+          <p>
+            <Link href={`/schools/${encodeURIComponent(schoolId)}/inbox`}>
+              In-app notifications
+            </Link>
+          </p>
+          <Link href="/">Back to workspace</Link>
+        </section>
+      </main>
+    );
   }
   const canReviewLessonNotes = await hasLessonReviewWorkspace(access.principal);
 

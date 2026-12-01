@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       ...[
+        "/schools/:schoolId",
+        "/schools/:schoolId.segments/:path*",
         "/schools/:schoolId/class-announcements",
         "/schools/:schoolId/class-announcements/:path*",
         "/schools/:schoolId/class-announcements.segments/:path*",

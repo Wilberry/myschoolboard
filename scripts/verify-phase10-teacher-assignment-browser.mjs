@@ -511,6 +511,34 @@ try {
         .getByRole("main")
         .filter({ has: schoolHeading })
         .waitFor();
+      const landing = await target.context.request.get(schoolRoot);
+      assert.equal(landing.status(), 200);
+      assert.match(
+        landing.headers()["cache-control"] ?? "",
+        /private.*no-store/i,
+      );
+      for (const excluded of [
+        foreignTeacher,
+        student,
+        parent,
+        platformSupport,
+      ]) {
+        const denied = await excluded.context.request.get(schoolRoot);
+        assert.match(
+          denied.headers()["cache-control"] ?? "",
+          /private.*no-store/i,
+        );
+        assert.ok(
+          !(await denied.text()).includes(
+            `Synthetic Assignment School ${f.tag}`,
+          ),
+        );
+      }
+      assert.equal(
+        (await target.context.request.get(apiRoot)).status(),
+        404,
+        "The landing view does not grant permission to read school details through the API",
+      );
       await target.page.goBack();
       await target.page.waitForURL(`${schoolRoot}/inbox`);
       await target.page.reload();
