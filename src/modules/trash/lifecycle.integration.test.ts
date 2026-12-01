@@ -811,7 +811,7 @@ it("checks exact database-clock 30/90-day boundaries without production clock ov
   expect((await expireTrashBatch(users.platform)).processed).toBe(0);
   await expect(expireTrashBatch(users.teacher)).rejects.toThrow();
 });
-it("runs the bounded retention batch idempotently and retains protected source and audit history", async () => {
+it("serializes overlapping bounded retention runs and retains protected source and audit history", async () => {
   actor("teacher");
   const note = await createLessonNote(school, {
     termId: term,
@@ -845,15 +845,76 @@ it("runs the bounded retention batch idempotently and retains protected source a
     where: { noteId: note.id },
   });
   const eventCount = await prisma.trashEvent.count({ where: { caseId: id } });
-  const first = await expireTrashBatch(users.platform);
-  expect(first.processed).toBe(1);
-  expect(first.results).toHaveLength(1);
-  expect(first.results[0]).toMatchObject({
-    id,
-    state: "PURGE_BLOCKED",
-    version: 3,
-    replay: false,
+  const beforeOutbox = await prisma.trashEventOutbox.count({
+    where: { caseId: id },
   });
+  expect(beforeOutbox).toBe(eventCount);
+  let release!: () => void;
+  let signalReady!: (backend: number) => void;
+  const ready = new Promise<number>((resolve) => {
+    signalReady = resolve;
+  });
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const holder = prisma.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "TrashCase" WHERE "id" = ${id}::uuid FOR UPDATE`;
+      const [{ pid }] = await tx.$queryRaw<
+        Array<{ pid: number }>
+      >`SELECT pg_backend_pid() AS pid`;
+      signalReady(pid);
+      await released;
+    },
+    { timeout: 15_000 },
+  );
+  const runs: Array<ReturnType<typeof expireTrashBatch>> = [];
+  try {
+    const backend = await Promise.race([
+      ready,
+      holder.then(() => {
+        throw new Error("Retention test row lock lost");
+      }),
+    ]);
+    runs.push(
+      expireTrashBatch(users.platform),
+      expireTrashBatch(users.platform),
+    );
+    // Attach rejection handlers before observing the lock graph.
+    void Promise.allSettled(runs);
+    let blocked = 0;
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const [row] = await prisma.$queryRaw<Array<{ count: number }>>`
+        WITH RECURSIVE waiters(pid) AS (
+          SELECT ${backend}::integer
+          UNION
+          SELECT activity.pid
+          FROM pg_stat_activity activity JOIN waiters
+            ON waiters.pid = ANY(pg_blocking_pids(activity.pid))
+          WHERE activity.datname = current_database()
+        )
+        SELECT count(*)::integer - 1 AS count FROM waiters
+      `;
+      blocked = row.count;
+      if (blocked === 2) break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    expect(blocked).toBe(2);
+  } finally {
+    release();
+    await Promise.allSettled([holder, ...runs]);
+  }
+  await holder;
+  const results = await Promise.all(runs);
+  expect(results.map((result) => result.processed).sort()).toEqual([0, 1]);
+  expect(results.flatMap((result) => result.results)).toMatchObject([
+    {
+      id,
+      state: "PURGE_BLOCKED",
+      version: 3,
+      replay: false,
+    },
+  ]);
   expect(await expireTrashBatch(users.platform)).toMatchObject({
     processed: 0,
     results: [],
@@ -874,9 +935,9 @@ it("runs the bounded retention batch idempotently and retains protected source a
     eventCount + 1,
   );
   expect(await prisma.trashEventOutbox.count({ where: { caseId: id } })).toBe(
-    eventCount + 1,
+    beforeOutbox + 1,
   );
-});
+}, 30_000);
 /**
  * Actual child-process CLI acceptance. The parent already passed the
  * disposable-database nonce preflight; the child must independently attest

@@ -89,6 +89,19 @@ with each state transition. Never mark a case complete based on a process exit
 alone if transaction outcome is unknown; inspect the authorized lifecycle
 history before deciding whether a retry is needed.
 
+### Local overlapping-run evidence — 1 December 2026
+
+A disposable PostgreSQL 17 run on integration baseline `6f3081d` with
+the updated lifecycle test held a synthetic due case row lock until
+PostgreSQL reported two waiting retention invocations. After release, the
+two invocations reported counts of 0 and 1. The case reached
+`PURGE_BLOCKED` once, with one immutable event/outbox pair. Replay
+processed zero cases, and the source lesson, revisions, and event history
+were retained. The focused test passed 1/1 and the lifecycle suite passed
+15/15 with 89/89 exact migration checksums. This exercises a bounded
+overlap in the application service. Production scheduler overlap policy,
+monitoring, identity, and restart acceptance remain open.
+
 ## Operator access and safe recovery
 
 - Use a named, authenticated, currently authorized platform operator and the
