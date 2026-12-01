@@ -271,6 +271,19 @@ rerun the unavailable attendance/correction, result-sheet, and assignment
 suites, and add direct delivery/revocation coverage where the existing
 browser evidence is workflow-only.
 
+## Pinned local stabilization evidence
+
+The 1 December 2026 run used
+`7d8b06a7086b936f981ed563392be60d5d53872a` and one production build.
+The [source-recipient matrix](PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+records the exact local gate results, browser outcomes and environment
+limits. The installed-tree audit reports zero findings after the scoped
+dependency remediation. Result-sheet mobile overflow, the teacher
+assignment deep-link landing page and the two unexecuted signed-out checks
+remain open. Guardian acknowledgment revocation, actual inbox delivery
+for workflow-only sources, persisted BFCache and the guarded shell wrapper
+run still require evidence before closing P10-07 or P10-08.
+
 ## Release restrictions
 
 Phases 10 and 11 remain PARTIAL. PRs #111 and #112 remain draft.
