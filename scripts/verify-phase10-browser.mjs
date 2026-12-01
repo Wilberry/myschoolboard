@@ -697,6 +697,9 @@ try {
           n.href.endsWith(release),
         ),
       );
+      // Another synthetic actor used the browser most recently. Restore
+      // foreground focus before testing foreground history revalidation.
+      await student.page.bringToFront();
       await student.page.goBack();
       await student.page.waitForURL(url + "/" + release);
       await student.page

@@ -289,6 +289,9 @@ try {
   await check(
     "P10-CLASS-BR-04 native focus, Back/Forward and accessible responsive recipient",
     async () => {
+      // Another synthetic actor used the browser most recently. Restore
+      // foreground focus before testing foreground history revalidation.
+      await student.page.bringToFront();
       await student.page.goBack();
       await student.page.waitForURL(url);
       await current(student.page);
