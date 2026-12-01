@@ -284,6 +284,24 @@ remain open. Guardian acknowledgment revocation, actual inbox delivery
 for workflow-only sources, persisted BFCache and the guarded shell wrapper
 run still require evidence before closing P10-07 or P10-08.
 
+## Authenticated remediation follow-up
+
+The later clean candidate `0278ad98e5365a6854692f761b3406b1ef827cb3`
+passed the local gates and focused Phase 10 Chrome suites on one production
+build. The result-sheet workspace passed the 375px and sign-out checks.
+Teacher assignment deep links now reach a minimal private page for active
+same-school teachers and leave the academic and administrator gates in
+place. Separate family runs verify report withdrawal and terminal guardian
+revocation after acknowledgment. The library suite now verifies distinct
+catalog and asset inbox deliveries, deduplication and withdrawal
+suppression. The [source-recipient matrix](PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+records verification commands, results and provenance.
+
+The guarded wrapper run and persisted BFCache acceptance remain open.
+D-064 pending recipient audiences and Phase 11 operational release gates
+are unchanged. P10-07, P10-08, Phase 10, Phase 11 and DEL-REQ-001 remain
+PARTIAL.
+
 ## Release restrictions
 
 Phases 10 and 11 remain PARTIAL. PRs #111 and #112 remain draft.

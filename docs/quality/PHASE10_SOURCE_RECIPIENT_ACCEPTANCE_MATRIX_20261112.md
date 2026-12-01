@@ -171,6 +171,78 @@ assertions and outer orchestration on the pinned candidate.
 Phase 10, Phase 11 and DEL-REQ-001 remain PARTIAL. D-064 audiences and
 unsupported delivery paths remain pending.
 
+## Phase 10 authenticated remediation — 1 December 2026
+
+The first clean candidate, `04cc4e15de3dc5fd64785a7d736b6b47d15f3eee`,
+passed the new Chrome checks for result-sheet evidence (6/6), library
+(7/7) and family (4/4 in each of two independently bootstrapped runs).
+The assignment source integration passed 1/1. Its browser run passed
+4/6, then timed out at the school overview for the former assignment
+recipient. The assignment alert points to the school overview, but
+the overview's academic authorization requires an exact class and
+subject for a teacher. The sign-out scenario was unexecuted in that run.
+
+- Result evidence now wraps long identifiers and constrains form controls
+  to the evidence panel. The existing 375px, accessibility, reviewer
+  revocation and post-sign-out assertions ran.
+- The library suite proves distinct catalog and asset delivery to the
+  eligible pupil using the authenticated notification API. It verifies
+  deduplication on another worker drain, generic payloads and private
+  no-store responses, guardian and cross-tenant denial, asset-only
+  suppression, stale interaction denial and catalog withdrawal.
+- The family suite runs the original publication withdrawal scenario by
+  default. A separate fresh run sets
+  `PHASE10_FAMILY_REPORT_END_STATE=guardian-revocation`. It verifies an
+  acknowledgment delivered to the linked pupil, denies an unauthorized
+  revoke, revokes the exact guardian link as a school admin, and checks
+  that the former guardian's existing session loses report and inbox
+  access while the pupil loses the acknowledgment notification, report and
+  ability to act on the stale delivery.
+- `0278ad98e5365a6854692f761b3406b1ef827cb3` adds a minimal teacher
+  landing view at the existing destination. It requires an active teacher
+  membership in the active school and the existing notification feature
+  flags. The view exposes the user's school name and navigation, with
+  private no-store HTML and segment responses. Academic authorization and
+  the existing school details and assignment APIs keep their current
+  checks.
+
+On clean `0278ad98e5365a6854692f761b3406b1ef827cb3`, Prisma
+validation, client generation, migration deployment and 90/90 checksums
+passed. `npm run format:check`, `npm run lint`, `npm run typecheck`,
+`npm run verify:local:guards` (221/221), `npm run build` and
+`npm audit --json` (zero findings at every severity) passed. The staged
+Vitest command `vitest run --no-file-parallelism --maxWorkers=1` passed
+535 tests with one skipped across 59 files.
+
+All following focused suites used the same local production build of that
+commit, with fresh synthetic fixtures for each suite.
+
+| Authenticated Chrome suite         | Result                                                                                                                                                                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Notices                            | 12/12. Chrome reported that private no-store prevented persisted BFCache restoration.                                                                                                                                                                              |
+| Class announcements                | 6/6. The corrected combined run also passed class 6/6 and library 7/7.                                                                                                                                                                                             |
+| Library catalog and asset delivery | 7/7.                                                                                                                                                                                                                                                               |
+| Learning assignment and submission | 10/10, plus 3/3 focused fixture/recipient integration.                                                                                                                                                                                                             |
+| Academic lesson notifications      | 3/3.                                                                                                                                                                                                                                                               |
+| Teacher assignment notifications   | 6/6, plus 1/1 notification-source integration. The teacher deep link renders the school heading, cross-tenant/ineligible actors see no protected content, the school details and assignment APIs still deny teacher access, and the final signed-out check passes. |
+| Result sheet evidence and review   | 6/6, including 375px and signed-out denial.                                                                                                                                                                                                                        |
+| Family report and finance          | 4/4 with publication withdrawal and 4/4 on a separate guardian revocation run. The exact payment-decision integration passed 1/1 in both runs.                                                                                                                     |
+| Account security                   | 5/5.                                                                                                                                                                                                                                                               |
+| Attendance and corrections         | 5/5.                                                                                                                                                                                                                                                               |
+
+The earlier cumulative invocation was interrupted because edits were
+still being committed. Its results are excluded from this pinned run.
+The first combined class/library scratch run passed class 6/6 and failed
+its library step with HTTP 404 because that scratch launcher omitted the
+module-inbox feature flag. The checked-in combined launcher includes it.
+
+Chrome ran headed on disposable PostgreSQL 17 with a checked nonce and
+90 exact applied migration checksums. The direct browser suites kept their
+browser-process checks. The learning-family shell wrapper's 5 GB workspace
+preflight remains unmet. The prior BFCache result remains unverified for
+persisted restoration, and D-064 pending audiences remain outside the
+current delivery contract. Phase 10, Phase 11 and DEL-REQ-001 remain PARTIAL.
+
 ## Shared acceptance controls
 
 | Control                              | Implementation/evidence                                                                                                                                 | Acceptance status                                                                                                                                                                                                                                                                                                              |
