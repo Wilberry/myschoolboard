@@ -4480,7 +4480,7 @@ describe("Phase 7 exact-assignment private question bank", () => {
         )
       ).status,
     ).toBe(404);
-    await guardian("browser-parent");
+    const browserGuardianLink = await guardian("browser-parent");
     expect(
       (
         await REPORT_ACKNOWLEDGE(
@@ -4596,6 +4596,7 @@ describe("Phase 7 exact-assignment private question bank", () => {
           pupilId,
           publicationId,
           pendingCompositionId,
+          browserGuardianLinkId: browserGuardianLink.id,
           users,
           members,
           cookies,

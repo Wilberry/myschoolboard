@@ -71,6 +71,13 @@ assert.match(report.schoolA, /^asm-school-a-/);
 assert.match(fee.schoolA, /^p9-account-a-/);
 assert.ok(typeof fee.obligationId === "string" && fee.obligationId.length > 0);
 assert.ok(process.env.DISPLAY);
+const revokeGuardian =
+  process.env.PHASE10_FAMILY_REPORT_END_STATE === "guardian-revocation";
+assert.ok(
+  [undefined, "guardian-revocation"].includes(
+    process.env.PHASE10_FAMILY_REPORT_END_STATE,
+  ),
+);
 const sourceSha = execFileSync("git", ["rev-parse", "HEAD"], {
   encoding: "utf8",
 }).trim();
@@ -200,6 +207,7 @@ try {
   const reportOwner = await actor("asm", report, "super"),
     guardian = await actor("asm", report, "browser-parent", true),
     pupil = await actor("asm", report, "report-student");
+  let acknowledgmentItemId;
   let publication;
   await check(
     "P10-FAMILY-BR-01 parent-first notification, explicit acknowledgment and pupil-only unlock",
@@ -264,12 +272,11 @@ try {
         .click();
       assert.equal((await ack).status(), 200);
       await drain(reportOwner, report.schoolA);
-      assert.equal(
-        (await inbox(pupil, report.schoolA)).items.filter((item) =>
-          item.href.endsWith("/reports"),
-        ).length,
-        1,
-      );
+      const acknowledgmentItems = (
+        await inbox(pupil, report.schoolA)
+      ).items.filter((item) => item.href.endsWith("/reports"));
+      assert.equal(acknowledgmentItems.length, 1);
+      acknowledgmentItemId = acknowledgmentItems[0].id;
       assert.equal(
         (await (await api(pupil, report.schoolA, "/published-reports")).json())
           .reports.length,
@@ -278,7 +285,9 @@ try {
     },
   );
   await check(
-    "P10-FAMILY-BR-02 native guardian tab/history, responsive accessibility and report withdrawal",
+    revokeGuardian
+      ? "P10-FAMILY-BR-05 native guardian tab/history, responsive accessibility and acknowledgment revocation"
+      : "P10-FAMILY-BR-02 native guardian tab/history, responsive accessibility and report withdrawal",
     async () => {
       await openInbox(guardian, report.schoolA);
       const other = await guardian.context.newPage();
@@ -318,17 +327,70 @@ try {
           ),
         );
       }
-      const withdrawn = await api(
-        reportOwner,
-        report.schoolA,
-        "/report-publications",
-        {
-          publicationId: publication,
-          reason: "Synthetic notification source withdrawal",
-        },
-        "delete",
-      );
-      assert.equal(withdrawn.status(), 201);
+      if (revokeGuardian) {
+        assert.ok(report.browserGuardianLinkId);
+        const linkPath = `/guardian-links/${report.browserGuardianLinkId}/revoke`;
+        const reason = {
+          reason: "Synthetic terminal guardian relationship revocation",
+        };
+        assert.equal(
+          (await api(guardian, report.schoolA, linkPath, reason)).status(),
+          404,
+        );
+        const schoolAdmin = await actor("asm", report, "admin");
+        const revoked = await api(
+          schoolAdmin,
+          report.schoolA,
+          linkPath,
+          reason,
+        );
+        assert.equal(revoked.status(), 201);
+        assertPrivateNoStore(revoked);
+        const formerGuardianReport = await api(
+          guardian,
+          report.schoolA,
+          "/published-reports",
+        );
+        assert.equal(formerGuardianReport.status(), 200);
+        assertPrivateNoStore(formerGuardianReport);
+        assert.deepEqual((await formerGuardianReport.json()).reports, []);
+        const formerGuardianInbox = await api(
+          guardian,
+          report.schoolA,
+          "/module-notifications",
+        );
+        assert.equal(formerGuardianInbox.status(), 404);
+        assertPrivateNoStore(formerGuardianInbox);
+        const staleState = await api(
+          pupil,
+          report.schoolA,
+          `/module-notifications/${acknowledgmentItemId}/state`,
+          { action: "READ", requestKey: randomUUID() },
+        );
+        assert.equal(staleState.status(), 404);
+        assertPrivateNoStore(staleState);
+        await guardian.page.bringToFront();
+        await guardian.page.goto(`${base}/schools/${report.schoolA}/reports`);
+        await guardian.page
+          .getByText(
+            "No reports are currently available under your school’s visibility policy.",
+            { exact: true },
+          )
+          .waitFor();
+        assert.equal(await guardian.page.getByRole("article").count(), 0);
+      } else {
+        const withdrawn = await api(
+          reportOwner,
+          report.schoolA,
+          "/report-publications",
+          {
+            publicationId: publication,
+            reason: "Synthetic notification source withdrawal",
+          },
+          "delete",
+        );
+        assert.equal(withdrawn.status(), 201);
+      }
       assert.equal(
         (await inbox(pupil, report.schoolA)).items.filter((item) =>
           item.href.endsWith("/reports"),
