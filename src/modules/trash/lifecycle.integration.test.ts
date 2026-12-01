@@ -141,24 +141,32 @@ function retentionCliEnvironment(
 }
 
 function startRetentionCli(cookie: string) {
+  // Load tsx in the same process so SIGKILL targets the CLI, not a launcher.
   const child = spawn(
-    resolve(process.cwd(), "node_modules", ".bin", "tsx"),
-    ["scripts/run-phase11-retention.ts"],
+    process.execPath,
+    ["--import", "tsx", "scripts/run-phase11-retention.ts"],
     {
       cwd: process.cwd(),
       env: retentionCliEnvironment(cookie),
       shell: false,
       stdio: "ignore",
+      timeout: 30_000,
+      killSignal: "SIGKILL",
     },
   );
   const exited = new Promise<{
     code: number | null;
     signal: NodeJS.Signals | null;
   }>((resolveExit, rejectExit) => {
-    child.once("error", rejectExit);
+    child.on("error", rejectExit);
     child.once("exit", (code, signal) => resolveExit({ code, signal }));
   });
-  return { child, exited };
+  // Observe spawn errors immediately, even while the test is querying PostgreSQL.
+  void exited.catch(() => {});
+  const closed = new Promise<void>((resolveClose) => {
+    child.once("close", () => resolveClose());
+  });
+  return { child, exited, closed };
 }
 
 function runCli(
@@ -1163,17 +1171,24 @@ it("recovers an uncertain retention transaction after its CLI process is killed"
       },
       { timeout: 15_000 },
     );
-    await Promise.race([
-      ready,
-      holder.then(() => {
-        throw Error("Expected a held synthetic crash-test lock");
-      }),
-    ]);
-
-    const { child, exited } = startRetentionCli(cookies.platform);
+    let cli: ReturnType<typeof startRetentionCli> | undefined;
     let blockedBackend = 0;
-    let processExit: Awaited<typeof exited> | null = null;
     try {
+      await Promise.race([
+        ready,
+        holder.then(() => {
+          throw new Error("Expected a held synthetic crash-test lock");
+        }),
+      ]);
+
+      cli = startRetentionCli(cookies.platform);
+      const { child, exited } = cli;
+      const prematureExit = exited.then(({ code, signal }) => {
+        throw new Error(
+          `Retention CLI exited before SIGKILL (code ${code}, signal ${signal})`,
+        );
+      });
+      void prematureExit.catch(() => {});
       for (let attempt = 0; attempt < 200; attempt++) {
         blockedBackend =
           (
@@ -1187,11 +1202,15 @@ it("recovers an uncertain retention transaction after its CLI process is killed"
           `
           )[0]?.pid ?? 0;
         if (blockedBackend) break;
-        await new Promise((resolve) => setTimeout(resolve, 25));
+        await Promise.race([
+          prematureExit,
+          new Promise((resolve) => setTimeout(resolve, 25)),
+        ]);
       }
       expect(blockedBackend).not.toBe(0);
-      child.kill("SIGKILL");
-      processExit = await exited;
+      const killSent = child.kill("SIGKILL");
+      expect(await exited).toEqual({ code: null, signal: "SIGKILL" });
+      expect(killSent).toBe(true);
       expect(
         await prisma.trashCase.findUniqueOrThrow({ where: { id } }),
       ).toMatchObject({ state: "PLATFORM", version: 2 });
@@ -1202,12 +1221,17 @@ it("recovers an uncertain retention transaction after its CLI process is killed"
         await prisma.trashEventOutbox.count({ where: { caseId: id } }),
       ).toBe(before.outbox);
     } finally {
-      if (!processExit) child.kill("SIGKILL");
-      unlock();
-      await holder;
-      if (!processExit) processExit = await exited;
+      try {
+        if (cli && !cli.child.killed && cli.child.pid !== undefined) {
+          cli.child.kill("SIGKILL");
+        }
+      } finally {
+        unlock();
+        // Drain both resources before dropping the trigger, even if either failed.
+        await Promise.allSettled([holder, cli?.closed]);
+      }
     }
-    expect(processExit).toEqual({ code: null, signal: "SIGKILL" });
+    await holder;
     let backendClosed = false;
     for (let attempt = 0; attempt < 200; attempt++) {
       const active = (
