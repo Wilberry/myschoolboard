@@ -8,9 +8,15 @@ const context = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => context.headers }));
 import { verifyPhase9DatabaseIdentity } from "@/scripts/verify-phase9-disposable.mjs";
 import {
+  changeModuleNotification,
   deliverModuleBatch,
   readModuleInbox,
 } from "@/src/modules/notifications/module-inapp";
+import {
+  drainDelivery,
+  exactDeliveries,
+  expectPrivateNotification,
+} from "@/src/modules/notifications/testing/delivery-evidence";
 import {
   createCatalogEntry,
   reviewCatalogEntry,
@@ -800,26 +806,61 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
         .status,
     ).toBe(400);
   });
+  let financialParentDeliveries: string[] = [];
   it("delivers published financial updates only through the independent current account policy", async () => {
     vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
     vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
     vi.stubEnv("PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED", "true");
-    for (let i = 0; i < 30; i++) {
-      const batch = await deliverModuleBatch(schoolA, actors.owner);
-      if (batch.failed)
-        throw Error(`Synthetic financial delivery failed for ${batch.eventId}`);
-      if (!batch.processed) break;
-      if (i === 29)
-        throw Error("Synthetic financial queue exceeded bounded drain");
-    }
+    const release = await prisma.feeAccountRelease.findFirstOrThrow({
+      where: {
+        schoolId: schoolA,
+        obligationId,
+        action: "PUBLISHED",
+        revision: 1,
+      },
+    });
+    await drainDelivery(schoolA, actors.owner);
+    await drainDelivery(schoolA, actors.owner);
+    const releases = await exactDeliveries(
+      schoolA,
+      "FeeAccountRelease",
+      release.id,
+      "PUBLISHED",
+      [members.parent, members.student],
+    );
+    const receipts = await exactDeliveries(
+      schoolA,
+      "FeeReceipt",
+      receiptId,
+      "RECORDED",
+      [members.parent, members.student],
+    );
     for (const actor of ["student", "parent"]) {
+      const releaseDelivery = releases.find(
+        (row) => row.recipientMembershipId === members[actor],
+      )!;
+      const receiptDelivery = receipts.find(
+        (row) => row.recipientMembershipId === members[actor],
+      )!;
+      expect(releaseDelivery.id).not.toBe(receiptDelivery.id);
       context.headers = new Headers({ cookie: cookies[actor] });
+      await expectPrivateNotification(schoolA, releaseDelivery.id, "my-fees");
+      await expectPrivateNotification(schoolA, receiptDelivery.id, "my-fees");
       const inbox = await readModuleInbox(schoolA);
-      expect(inbox.items.some((item) => item.href.endsWith("/my-fees"))).toBe(
-        true,
-      );
       expect(JSON.stringify(inbox)).not.toContain(pupilId);
       expect(JSON.stringify(inbox)).not.toContain(reference);
+    }
+    financialParentDeliveries = [...releases, ...receipts]
+      .filter((row) => row.recipientMembershipId === members.parent)
+      .map((row) => row.id);
+    context.headers = new Headers({ cookie: cookies.student });
+    for (const id of financialParentDeliveries) {
+      await expect(
+        changeModuleNotification(schoolA, id, {
+          action: "READ",
+          requestKey: randomUUID(),
+        }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
     }
     context.headers = new Headers({ cookie: cookies.unrelated });
     // This unrelated fixture is a guardian with no currently eligible source.
@@ -1106,6 +1147,19 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
       reason: "Synthetic financial visibility withdrawal",
     };
     await accepted(RELEASE, "owner", input, "release");
+    context.headers = new Headers({ cookie: cookies.parent });
+    expect(financialParentDeliveries).toHaveLength(2);
+    await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    for (const id of financialParentDeliveries) {
+      await expect(
+        changeModuleNotification(schoolA, id, {
+          action: "READ",
+          requestKey: randomUUID(),
+        }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    }
     expect(await accountRows("parent")).toEqual([]);
     expect((await (await call(RECEIPTS, "student")).json()).receipts).toEqual(
       [],
