@@ -302,6 +302,20 @@ D-064 pending recipient audiences and Phase 11 operational release gates
 are unchanged. P10-07, P10-08, Phase 10, Phase 11 and DEL-REQ-001 remain
 PARTIAL.
 
+## Official local gate follow-up
+
+The 2 December run at `85a0da36511b472950145736efb9261bc3647323` passed
+all cumulative stages through the production build. A new audit finding
+on the existing `minimatch` override blocked the final audit step. The
+11.0.10 candidate passed isolated installation, audit, lint and formatting.
+The official account-security and result-sheet wrappers passed. The
+learning wrapper remained blocked by workspace storage, and the official
+combined class/library wrapper reproduced a Forward-navigation failure
+before reaching library. See the
+[source-recipient matrix](PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+for commands, advisories and exact results. The previous direct browser
+passes remain recorded for their tested configuration.
+
 ## Release restrictions
 
 Phases 10 and 11 remain PARTIAL. PRs #111 and #112 remain draft.

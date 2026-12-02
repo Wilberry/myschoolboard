@@ -243,6 +243,51 @@ preflight remains unmet. The prior BFCache result remains unverified for
 persisted restoration, and D-064 pending audiences remain outside the
 current delivery contract. Phase 10, Phase 11 and DEL-REQ-001 remain PARTIAL.
 
+## Official local gate — 2 December 2026
+
+The clean checkout was `85a0da36511b472950145736efb9261bc3647323`.
+Its application, tests and dependency files match the previous tested
+candidate `0278ad98e5365a6854692f761b3406b1ef827cb3`. The remaining diff
+at the checkpoint consists of acceptance documentation.
+
+- `npm run verify:phase9:local` ran against a nonce-attested disposable
+  PostgreSQL 17 database. Clean installation, Prisma generation, fresh
+  migration deployment and 90/90 checksums, seed, formatting, lint,
+  TypeScript, 221/221 guards, Vitest (535 passed, one skipped across 59
+  files) and the production build passed. The official gate exited 1 at
+  `npm audit --audit-level=high`.
+- The existing development-tooling override resolves `minimatch` 11.0.3
+  through ESLint and the Next.js ESLint configuration. The audit reported
+  GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4 (moderate) and
+  GHSA-hqmv-qgp3-jx75 (moderate). The separate JSON audit reported 18 high
+  package entries including dependency-chain effects. All three reported
+  ranges exclude 11.0.8 and later.
+- A separate scratch copy verified the existing override updated to
+  `minimatch` 11.0.10, with `@isaacs/nonrecursive-glob-match` 1.1.0 as
+  the only other lockfile package change. Clean `npm ci`, installed-tree
+  `npm audit --json` (zero findings), lint and Prettier passed.
+  This candidate requires Node 20 or Node 22 and later, which includes
+  the repository's configured Node 22. It remains outside the integration
+  manifest and lockfile and awaits the full gate on a remediation candidate.
+- The checked-in account-security and result-sheet shell wrappers passed
+  5/5 and 6/6 respectively with genuine headed Google Chrome 158.0.8127.88.
+  The first launch lacked the workspace PostgreSQL client on PATH. The
+  passes are from the corrected environment. The wrappers each created
+  and removed their own disposable PostgreSQL 17 database and built locally.
+- `bash scripts/verify-phase10-learning-browser.sh learning` exited 2
+  at its free-space preflight before creating a database. The workspace
+  was below the 5,000,000 KiB requirement. The directly verified suites in
+  the earlier checkpoint remain separate evidence.
+- The checked-in combined class/library wrapper exited 1 on two
+  independent runs after 3/6 class checks. Back revalidation passed,
+  then Forward displayed “This page couldn’t load” and the current
+  record assertion timed out. The library step was unexecuted. The
+  earlier direct class/library pass remains separate evidence. The
+  cause of the Forward error is still open.
+
+Persisted BFCache remains unverified. D-064 still controls pending
+audiences. P10-07, P10-08, Phase 10, Phase 11 and DEL-REQ-001 remain PARTIAL.
+
 ## Shared acceptance controls
 
 | Control                              | Implementation/evidence                                                                                                                                 | Acceptance status                                                                                                                                                                                                                                                                                                              |
