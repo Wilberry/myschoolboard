@@ -432,6 +432,60 @@ lesson review outcomes, and event-specific fee attribution when closing the
 remaining browser gaps. D-064 source-only audiences remain outside this
 recipient reconciliation. No audience approval was made.
 
+## Wilson exact recipient and cumulative acceptance
+
+The pinned source was `af486cae9d3537e180c03bcd184b8b4f18c421b5`.
+The official cumulative runner built and recorded Next.js build
+`OcLnPDoUvRtOK4-yghduz` with artifact SHA-256
+`0afe1c67b2289fd2e6b704207285ef05e50bc1608b2fb363228947f587f3bddf`.
+The guarded browser slices independently confirmed the same source, build
+ID and digest. Fixtures ran serially against separate nonce-attested
+loopback PostgreSQL 17 databases with isolated runtime caches.
+
+| Verification                                  | Result                                                                                                                                                                                                                 |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Official cumulative gate                      | Clean install, Prisma validation and generation, 90/90 migration checksums, synthetic seed, format, ESLint, TypeScript, 222 guards including build identity, production build, and zero installed-tree audit findings. |
+| Full Vitest                                   | 536 passed and one skipped. The official teacher-assignment wrapper ran the intentionally skipped nonce-attested browser fixture.                                                                                      |
+| Focused delivery and lifecycle                | Attendance 11/11, lesson review 11/11, fees 14/14, and Phase 11 lifecycle 17/17. Lifecycle checks include overlapping retention, exact backlog measurements and process-kill recovery.                                 |
+| Class and library                             | 6/6 and 7/7. Class Forward passed.                                                                                                                                                                                     |
+| Security and result sheet                     | 5/5 and 6/6.                                                                                                                                                                                                           |
+| Attendance corrections and teacher assignment | 5/5 and 6/6.                                                                                                                                                                                                           |
+| Academic and learning                         | 3/3 and 10/10.                                                                                                                                                                                                         |
+| Family and terminal guardian revocation       | 4/4 in each independent run.                                                                                                                                                                                           |
+| Notices                                       | 12/12. History reauthorization passed. Chrome declined persisted restoration under private `no-store`.                                                                                                                 |
+
+Desktop Commander stopped responding during the first browser batch.
+The existing log confirmed learning finished 10/10. The resumed batch
+reused the same recorded artifact for family, guardian revocation and
+notices. Retain browser history reauthorization separately from persisted
+BFCache evidence. The earlier Cloud class Forward failure did not reproduce
+at this candidate. No navigation change was made.
+
+| Approved source   | New delivery and authorization evidence                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AttendanceEvent   | The exact SUBMITTED source delivers to the verified reviewer. APPROVED and RETURNED deliver to the exact submitting teacher. The co-Form Teacher is excluded from the submitting-teacher alert. Repeat drains preserve the exact recipient set. The stale reviewer alert is absent and interaction is denied after review. Membership revocation denies the submitter's inbox and interaction access. Foreign, anonymous and unrelated access are checked separately. |
+| LessonNoteEvent   | RETURNED at revision 1 and APPROVED at revision 2 are separately matched to actual inbox delivery for the intended teacher. Repeat drains preserve the exact recipient set. Another teacher cannot read or interact with either delivery, and the foreign reviewer is denied. Revision supersession and term closure deny stale interactions.                                                                                                                         |
+| FeeAccountRelease | The PUBLISHED release is matched to its own source event and distinct delivery IDs for the eligible student and guardian.                                                                                                                                                                                                                                                                                                                                             |
+| FeeReceipt        | The RECORDED receipt event independently resolves to its recipient delivery IDs. Repeat drains preserve both source recipient sets. The student cannot interact with guardian deliveries, and withdrawal prevents the guardian from reading or interacting with either stale fee alert. Unrelated and foreign accounts are denied.                                                                                                                                    |
+
+These authenticated PostgreSQL/API assertions tie each source ID and action
+to one source event, its exact delivery membership set, and the matching
+opaque inbox ID. The expected generic projection excludes notes, marks,
+review reasons and financial details. The family browser uses a shared
+fee link, while the exact attribution is established by integration
+evidence. Workflow access, suppressed delivery and current authorization
+remain separate evidence across the approved rows above. Application
+permissions, audience definitions, migrations, and browser assertions
+were unchanged.
+
+P10-07 and P10-08 remain **PARTIAL**. Review the remaining approved pathways
+individually, including owner acknowledgment delivery and pre-release
+learning recipients where existing evidence is scoped. Persisted BFCache
+remains open. D-064 source-only audiences require separate approval.
+Phase 10, Phase 11 and DEL-REQ-001 remain **PARTIAL**. Phase 11 operational
+ownership, cadence, scheduler identity, durable monitoring, alerting and
+restart exercises remain open. No production scheduling is authorized.
+
 ## Shared acceptance controls
 
 | Control                              | Implementation/evidence                                                                                                                                 | Acceptance status                                                                                                                                                                                                                                                                                                              |

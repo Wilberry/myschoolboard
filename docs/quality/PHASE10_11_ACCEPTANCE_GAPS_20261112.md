@@ -345,6 +345,17 @@ teacher lesson outcomes and separate attribution of each fee notification.
 D-064 pending audiences and Phase 11 operational release gates remain open.
 Phase 10, Phase 11, P10-07, P10-08 and DEL-REQ-001 remain PARTIAL.
 
+## Wilson exact-delivery checkpoint
+
+The official cumulative gate and all targeted guarded browser slices
+passed on one production build of `af486cae9d3537e180c03bcd184b8b4f18c421b5`.
+The [source-recipient matrix](PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+records build identity and exact attendance, teacher-review and fee
+notification evidence. History reauthorization passed. Persisted BFCache
+remains unexercised. D-064 audiences and the Phase 11 operational release
+gates remain open, and the Phase 10, Phase 11, P10-07, P10-08 and
+DEL-REQ-001 statuses remain PARTIAL.
+
 ## Release restrictions
 
 Phases 10 and 11 remain PARTIAL. PRs #111 and #112 remain draft.
