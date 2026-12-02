@@ -486,6 +486,28 @@ Phase 10, Phase 11 and DEL-REQ-001 remain **PARTIAL**. Phase 11 operational
 ownership, cadence, scheduler identity, durable monitoring, alerting and
 restart exercises remain open. No production scheduling is authorized.
 
+## Wilson report-owner and pre-release learning delivery
+
+On `30fcd88b9373e91cfeb1a39eebb715f558b614a3`, focused Vitest passed
+45/45 against fresh, nonce-attested loopback PostgreSQL 17 with all 90
+migration checksums verified. The assessment/report file passed 20/20
+and the learning-assignment file passed 25/25. Prisma generation, focused
+ESLint, TypeScript and formatting passed. The disposable container was
+removed. This run added authenticated inbox and source-attribution
+assertions. The separately recorded official cumulative and same-build
+browser results remain at their original tested SHA.
+
+| Approved source              | Verified scoped delivery                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ReportGuardianAcknowledgment | Repeated acknowledgment and worker drains leave one source event and distinct delivery IDs for the current school owner and exact pupil. The owner receives a generic alert linking to report publication. A same-school administrator cannot see or interact with the owner's delivery, and the owner cannot read another school's inbox. Terminal guardian revocation suppresses the pupil delivery and denies stale interaction while the current owner's acknowledgment remains visible. |
+| LearningAssignmentEvent      | SUBMIT and resubmission go to the exact authorized reviewer. RETURN and APPROVE go to the exact author. Each transition is bound to its source event and authenticated inbox ID, with a generic projection and unchanged recipient set after repeat drains. Other tested same-school actors cannot see or interact with the delivery and a foreign account cannot read the inbox. Review, revision and release suppress the superseded alerts and deny stale interaction.                    |
+
+No recipient predicates or workflow rules changed. Keep browser evidence
+scoped to the scenarios exercised at its recorded build. Persisted BFCache
+was not exercised in this focused verification. D-064 source-only audiences,
+operational ownership, scheduler, alerts and restart approvals remain
+pending. Phase 10, Phase 11, P10-07, P10-08 and DEL-REQ-001 remain **PARTIAL**.
+
 ## Shared acceptance controls
 
 | Control                              | Implementation/evidence                                                                                                                                 | Acceptance status                                                                                                                                                                                                                                                                                                              |
