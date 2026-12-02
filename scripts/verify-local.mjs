@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
@@ -97,14 +97,37 @@ export function runLocalVerification(environment = process.env) {
   assertLocalVerificationTarget(environment);
   const executable = process.platform === "win32" ? "npm.cmd" : "npm";
   const projectRoot = fileURLToPath(new URL("../", import.meta.url));
+  const manifest = environment.PHASE10_BROWSER_BUILD_MANIFEST;
+  if (manifest && environment.PHASE10_BROWSER_BUILD_MODE !== "record") {
+    throw new Error(
+      "Cumulative verification only records a newly built artifact",
+    );
+  }
+  const source = manifest
+    ? execFileSync("git", ["rev-parse", "HEAD"], {
+        cwd: projectRoot,
+        encoding: "utf8",
+      }).trim()
+    : undefined;
   for (const args of localVerificationCommands) {
     console.info(`Running: npm ${args.join(" ")}`);
-    const result = spawnSync(executable, args, {
-      cwd: projectRoot,
-      stdio: "inherit",
-      env: environment,
-      shell: false,
-    });
+    const recordBuild = manifest && args.join(" ") === "run build";
+    const result = spawnSync(
+      recordBuild ? process.execPath : executable,
+      recordBuild
+        ? [
+            "scripts/phase10-browser-build.mjs",
+            source,
+            resolve(manifest, "../cumulative-build-identity.json"),
+          ]
+        : args,
+      {
+        cwd: projectRoot,
+        stdio: "inherit",
+        env: environment,
+        shell: false,
+      },
+    );
     if (result.error) throw result.error;
     if (result.signal) {
       throw new Error(`Local CI interrupted during npm ${args.join(" ")}`);
