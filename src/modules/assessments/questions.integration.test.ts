@@ -1,3 +1,7 @@
+import {
+  exactDeliveries,
+  expectPrivateNotification,
+} from "@/src/modules/notifications/testing/delivery-evidence";
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
@@ -4374,6 +4378,44 @@ describe("Phase 7 exact-assignment private question bank", () => {
       include: { event: true },
     });
     expect(disclosure.event.sourceType).toBe("ReportGuardianAcknowledgment");
+    const acknowledgment =
+      await prisma.reportGuardianAcknowledgment.findFirstOrThrow({
+        where: { schoolId: schoolA, publicationId, studentId: pupilId },
+      });
+    await deliverReports();
+    const deliveries = await exactDeliveries(
+      schoolA,
+      "ReportGuardianAcknowledgment",
+      acknowledgment.id,
+      "RECORDED",
+      [members.super, members["report-student"]],
+    );
+    const ownerDelivery = deliveries.find(
+      (item) => item.recipientMembershipId === members.super,
+    )!;
+    expect(ownerDelivery.id).not.toBe(unlocked[0].id);
+    req("super", schoolA, "GET");
+    await expectPrivateNotification(
+      schoolA,
+      ownerDelivery.id,
+      "report-publication",
+    );
+    req("admin", schoolA, "GET");
+    expect(
+      (await readModuleInbox(schoolA)).items.some(
+        (item) => item.id === ownerDelivery.id,
+      ),
+    ).toBe(false);
+    await expect(
+      changeModuleNotification(schoolA, ownerDelivery.id, {
+        action: "READ",
+        requestKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    req("super", schoolB, "GET");
+    await expect(readModuleInbox(schoolB)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
     for (const target of [
       "school",
       "guardian",
@@ -4466,6 +4508,24 @@ describe("Phase 7 exact-assignment private question bank", () => {
     await revokeGuardianStudentLink(schoolA, linked.id, {
       reason: "Synthetic terminal guardian relationship revocation",
     });
+    req("report-student", schoolA, "GET");
+    expect(
+      (await readModuleInbox(schoolA)).items.some(
+        (item) => item.id === unlocked[0].id,
+      ),
+    ).toBe(false);
+    await expect(
+      changeModuleNotification(schoolA, unlocked[0].id, {
+        action: "READ",
+        requestKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    req("super", schoolA, "GET");
+    await expectPrivateNotification(
+      schoolA,
+      ownerDelivery.id,
+      "report-publication",
+    );
     expect((await (await read("report-parent")).json()).reports).toHaveLength(
       0,
     );
