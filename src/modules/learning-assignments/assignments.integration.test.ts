@@ -12,6 +12,10 @@ import {
   replayModuleDelivery,
 } from "@/src/modules/notifications/module-inapp";
 import {
+  exactDeliveries,
+  expectPrivateNotification,
+} from "@/src/modules/notifications/testing/delivery-evidence";
+import {
   createCatalogEntry,
   reviewCatalogEntry,
   releaseCatalogEntry,
@@ -410,55 +414,152 @@ it("requires explicit owner policy and defaults submission/Form permissions off"
   }
 });
 it("requires independent section review and original author release of the unchanged revision", async () => {
-  actor("teacher");
-  await action(school, task, intent({ action: "SUBMIT", expectedRevision: 1 }));
-  await expect(
-    action(school, task, intent({ action: "APPROVE", expectedRevision: 1 })),
-  ).rejects.toMatchObject({ code: "NOT_FOUND" });
-  actor("owner");
-  await expect(
-    action(school, task, intent({ action: "APPROVE", expectedRevision: 1 })),
-  ).rejects.toMatchObject({ code: "NOT_FOUND" });
-  actor("reviewer");
-  await action(school, task, intent({ action: "RETURN", expectedRevision: 1 }));
-  actor("teacher");
-  await revise(
-    school,
-    task,
-    intent({
-      ...content(),
-      expectedRevision: 1,
-      title: "Revised synthetic task",
-    }),
-  );
-  await action(school, task, intent({ action: "SUBMIT", expectedRevision: 2 }));
-  actor("reviewer");
-  await action(
-    school,
-    task,
-    intent({ action: "APPROVE", expectedRevision: 2 }),
-  );
-  actor("teacher");
-  releaseId = (
-    await action(
+  const flags = ["PHASE10_INAPP_ENABLED", "PHASE10_MODULE_INAPP_ENABLED"];
+  const previous = flags.map((flag) => process.env[flag]);
+  for (const flag of flags) vi.stubEnv(flag, "true");
+
+  async function verifyDelivery(
+    sourceId: string,
+    transition: "SUBMIT" | "RETURN" | "APPROVE",
+    recipient: "reviewer" | "teacher",
+  ) {
+    await drainModules();
+    await drainModules();
+    const [delivery] = await exactDeliveries(
+      school,
+      "LearningAssignmentEvent",
+      sourceId,
+      transition,
+      [members[recipient]],
+    );
+    actor(recipient);
+    await expectPrivateNotification(
+      school,
+      delivery.id,
+      "learning-assignments",
+    );
+    for (const excluded of [
+      "owner",
+      "student",
+      "form",
+      recipient === "teacher" ? "reviewer" : "teacher",
+    ]) {
+      actor(excluded);
+      expect(
+        (await readModuleInbox(school)).items.some(
+          (item) => item.id === delivery.id,
+        ),
+      ).toBe(false);
+      await expect(
+        changeModuleNotification(school, delivery.id, {
+          action: "READ",
+          requestKey: randomUUID(),
+        }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    }
+    actor("foreign");
+    await expect(readModuleInbox(school)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    return delivery.id;
+  }
+
+  async function expectStale(recipient: string, id: string) {
+    actor(recipient);
+    expect(
+      (await readModuleInbox(school)).items.some((item) => item.id === id),
+    ).toBe(false);
+    await expect(
+      changeModuleNotification(school, id, {
+        action: "READ",
+        requestKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  }
+
+  try {
+    actor("teacher");
+    const submitted = await action(
       school,
       task,
-      intent({ action: "RELEASE", expectedRevision: 2 }),
-    )
-  ).id;
-  actor("student");
-  expect((await feed(school, releaseId)).tasks[0]).toMatchObject({
-    title: "Revised synthetic task",
-    submissionsEnabled: false,
-    timeZone: "UTC",
-  });
-  await expect(
-    submit(school, releaseId, {
-      expectedSubmissionRevision: 0,
-      text: "Denied by explicit default",
-      requestKey: randomUUID(),
-    }),
-  ).rejects.toMatchObject({ code: "NOT_FOUND" });
+      intent({ action: "SUBMIT", expectedRevision: 1 }),
+    );
+    const pending = await verifyDelivery(submitted.id, "SUBMIT", "reviewer");
+    actor("teacher");
+    await expect(
+      action(school, task, intent({ action: "APPROVE", expectedRevision: 1 })),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    actor("owner");
+    await expect(
+      action(school, task, intent({ action: "APPROVE", expectedRevision: 1 })),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    actor("reviewer");
+    const returned = await action(
+      school,
+      task,
+      intent({ action: "RETURN", expectedRevision: 1 }),
+    );
+    const returnAlert = await verifyDelivery(returned.id, "RETURN", "teacher");
+    await expectStale("reviewer", pending);
+    actor("teacher");
+    await revise(
+      school,
+      task,
+      intent({
+        ...content(),
+        expectedRevision: 1,
+        title: "Revised synthetic task",
+      }),
+    );
+    await expectStale("teacher", returnAlert);
+    const resubmitted = await action(
+      school,
+      task,
+      intent({ action: "SUBMIT", expectedRevision: 2 }),
+    );
+    const revisedPending = await verifyDelivery(
+      resubmitted.id,
+      "SUBMIT",
+      "reviewer",
+    );
+    actor("reviewer");
+    const approved = await action(
+      school,
+      task,
+      intent({ action: "APPROVE", expectedRevision: 2 }),
+    );
+    const approvedAlert = await verifyDelivery(
+      approved.id,
+      "APPROVE",
+      "teacher",
+    );
+    await expectStale("reviewer", revisedPending);
+    actor("teacher");
+    releaseId = (
+      await action(
+        school,
+        task,
+        intent({ action: "RELEASE", expectedRevision: 2 }),
+      )
+    ).id;
+    actor("student");
+    expect((await feed(school, releaseId)).tasks[0]).toMatchObject({
+      title: "Revised synthetic task",
+      submissionsEnabled: false,
+      timeZone: "UTC",
+    });
+    await expect(
+      submit(school, releaseId, {
+        expectedSubmissionRevision: 0,
+        text: "Denied by explicit default",
+        requestKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expectStale("teacher", approvedAlert);
+  } finally {
+    for (const [index, flag] of flags.entries())
+      vi.stubEnv(flag, previous[index]);
+  }
 });
 it("denies verified guardians, foreign actors and forged submission identity", async () => {
   for (const who of ["parent", "foreign"]) {
