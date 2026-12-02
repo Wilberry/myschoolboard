@@ -333,6 +333,18 @@ criterion and source-specific evidence reconciliation remain open.
 D-064 pending recipients and Phase 11 operational approvals are unchanged.
 P10-07, P10-08, Phase 10, Phase 11 and DEL-REQ-001 remain PARTIAL.
 
+## Wilson shared-build follow-up
+
+The ten guarded browser runs passed against one verified Next.js build of
+`3a972402affd0ebe63c34d579a2547cbf4944fbf`. The
+[source-recipient matrix](PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+records the build fingerprint, outcome by slice and the recipient evidence
+limitations for each approved source. Persisted BFCache was unexercised.
+Prioritize the exact attendance reviewer and submitting-teacher paths,
+teacher lesson outcomes and separate attribution of each fee notification.
+D-064 pending audiences and Phase 11 operational release gates remain open.
+Phase 10, Phase 11, P10-07, P10-08 and DEL-REQ-001 remain PARTIAL.
+
 ## Release restrictions
 
 Phases 10 and 11 remain PARTIAL. PRs #111 and #112 remain draft.

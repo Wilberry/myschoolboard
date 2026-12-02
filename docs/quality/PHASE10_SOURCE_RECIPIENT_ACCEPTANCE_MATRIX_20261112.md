@@ -349,6 +349,89 @@ published synthetic recovery evidence and open production backup ownership,
 retention, RPO/RTO, and restore exercise requirements. Phase 10, Phase 11,
 P10-07, P10-08 and DEL-REQ-001 remain **PARTIAL**.
 
+## Wilson shared-build browser verification
+
+The tested source was `3a972402affd0ebe63c34d579a2547cbf4944fbf`.
+The Next.js build ID was `zC3UkcYHPDPKnLCeglfKm` and the artifact SHA-256
+was `f4bdb55df73d2467167ebeff6e2c4adaf0874ee3106a8a7f3e847458d2e1de4c`.
+The guarded class/library wrapper recorded the build. Every following slice
+checked the recorded source, checkout, build ID and digest before startup.
+Each fixture had its own nonce-attested loopback PostgreSQL database. Tests
+ran serially and generated Next.js cache directories were moved to private
+reports before the next fixture. Artifact bytes and symlink targets were
+fingerprinted. External dependencies remained installed in the same checkout.
+
+The first reuse attempt correctly failed closed because Next.js had written
+runtime files in `.next/server/route-cache`. The retest used the corrected
+cache isolation. The new Node regression passed and checks source drift,
+build ID drift and changed artifact content. The earlier full cumulative
+gate applies to `beefcc413eaec957338fb7fefd11c63bd17c59c6`. This checkpoint
+changes test harness and documentation only. The full cumulative suite
+was not rerun on the harness commit.
+
+| Shared-build authenticated slice              | Wilson result                                                                                                        |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Class and library                             | 6/6 and 7/7                                                                                                          |
+| Security and result-sheet                     | 5/5 and 6/6                                                                                                          |
+| Attendance corrections and teacher assignment | 5/5 and 6/6                                                                                                          |
+| Academic lesson and learning                  | 3/3 and 10/10                                                                                                        |
+| Family and guardian revocation                | 4/4 each                                                                                                             |
+| Notices                                       | 12/12. History reauthorization passed. Chrome cited private `no-store` when declining persisted BFCache restoration. |
+
+To repeat, use a private directory outside the checkout and a clean pinned
+integration worktree. Set `PHASE10_BROWSER_BUILD_MANIFEST` to its
+`build.json` path. Run the first official wrapper with
+`PHASE10_BROWSER_BUILD_MODE=record`, then run the remaining wrappers
+serially with `PHASE10_BROWSER_BUILD_MODE=reuse`. The wrappers retain
+their existing guards and fixture setup, and fresh builds remain the
+default. Use `NO_COLOR=1 FORCE_COLOR=0` for the learning wrapper's fixture
+totals. For the standalone notice harness, run
+`node scripts/phase10-browser-build.mjs "$(git rev-parse HEAD)" "$report/build-identity.json"`
+with the same reuse variables after nonce verification and before
+starting the server.
+
+P10-07 and P10-08 remain **PARTIAL**. This closes the technical same-build
+browser evidence gap for the targeted slices. Persisted BFCache and the
+recipient-specific gaps in the reconciliation below remain open.
+
+## Wilson approved-recipient reconciliation
+
+Each row below points to an authenticated check, or identifies where the
+check covers a destination or eligible delivery path without establishing
+the entire approved recipient contract. The established contract rows above
+remain authoritative. A slice can include several distinct source events.
+
+| Approved source or channel         | Wilson check and scope                                                                                                                                                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AttendanceEvent                    | ATTENDANCE-BR-01–04 verifies Form Teacher inbox delivery, privacy, support and cross-school denial, read state and deep link. Exact submitting-teacher and pending section-reviewer inbox delivery are not isolated by these browser assertions. |
+| AttendanceCorrectionRequest        | ATTENDANCE-BR-05 verifies current reviewer notification during the pending state.                                                                                                                                                                |
+| AttendanceCorrectionDecision       | ATTENDANCE-BR-05 verifies delivery to the exact requester.                                                                                                                                                                                       |
+| LessonNoteEvent                    | ACADEMIC-BR-01 verifies pending review inbox delivery. The teacher creates and submits the note. An exact teacher review-outcome inbox item is not independently asserted in this slice.                                                         |
+| LessonReleaseEvent                 | ACADEMIC-BR-01–03 verifies pupil inbox delivery, private content, authorized deep link, withdrawal and no duplicate redelivery.                                                                                                                  |
+| ResultSheetEvidence                | RESULT-BR-01, 02 and 04 verify the reviewer inbox, scope, privacy, read action, deep link and reviewer revocation.                                                                                                                               |
+| ResultSheetReview                  | RESULT-BR-03 and 05 verify exact teacher delivery and assignment revocation.                                                                                                                                                                     |
+| LearningAssignmentEvent            | TASK-BR-01 verifies exact pupil delivery on release and the teacher/reviewer workflow. Keep pre-release notification evidence scoped to the assertions for each recipient.                                                                       |
+| LearningSubmissionRevision         | TASK-BR-10 verifies exact current teacher delivery, privacy and review suppression.                                                                                                                                                              |
+| LearningSubmissionReview           | TASK-BR-09 verifies exact pupil delivery, read, deep link, privacy and revocation.                                                                                                                                                               |
+| LibraryCatalogRelease              | LIB-BR-01, 02, 05 and 06 verify catalog notice and suppression, distinct from the asset notice.                                                                                                                                                  |
+| LearningAssetRelease               | LIB-BR-02, 03 and 05 verify a separate eligible asset notice, byte denial and suppression without removing the catalog notice.                                                                                                                   |
+| ReportPublication                  | FAMILY-BR-01 and 02 verify parent-first delivery, student concealment before acknowledgment and withdrawal.                                                                                                                                      |
+| ReportGuardianAcknowledgment       | FAMILY-BR-01 and 05 verify exact pupil unlock and inbox delivery, terminal guardian revocation and suppression. Keep the owner-recipient path separately scoped.                                                                                 |
+| FeeAccountRelease                  | FAMILY-BR-03 verifies two guardian fee alerts after releasing the account and issuing the receipt. The shared link and aggregate count do not independently identify each source event.                                                          |
+| FeeReceipt                         | FAMILY-BR-03 verifies guardian fee alerts and the exact receipt destination, plus ineligible-child and unrelated-account denial. See the aggregate-count limitation above.                                                                       |
+| PaymentEvidence                    | FAMILY-BR-03 verifies the pending-evidence notification and independent review workflow.                                                                                                                                                         |
+| PaymentVerificationDecision        | FAMILY-BR-04 verifies exact submitter notification, suppression, privacy, history and sign-out. The wrapper also runs its focused recipient integration.                                                                                         |
+| TeacherClassSubjectAssignmentEvent | ASSIGNMENT-BR-01–06 verifies source capture, exact target and owner delivery, idempotency, non-target and tenant denial, replacement, read state and deep links.                                                                                 |
+| Official school notice             | NOTICE-BR-01–12 verifies publication scope, explicit read state, history reauthorization, revocation, retry and privacy.                                                                                                                         |
+| Class announcement                 | CLASS-BR-01–06 verifies class-only delivery and read, scope denial, Back/Forward reauthorization and withdrawal.                                                                                                                                 |
+| Account credential/security event  | SECURITY-BR-01–05 verifies subject and platform-scoped access, authenticated delivery, revocation, print privacy, history and sign-out.                                                                                                          |
+
+The existing focused tests remain evidence for their own source predicates.
+Prioritize exact submitting-teacher and reviewer attendance delivery, teacher
+lesson review outcomes, and event-specific fee attribution when closing the
+remaining browser gaps. D-064 source-only audiences remain outside this
+recipient reconciliation. No audience approval was made.
+
 ## Shared acceptance controls
 
 | Control                              | Implementation/evidence                                                                                                                                 | Acceptance status                                                                                                                                                                                                                                                                                                              |
