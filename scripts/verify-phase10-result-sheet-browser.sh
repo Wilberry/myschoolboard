@@ -217,10 +217,14 @@ console.log("PASS: private synthetic pending and independently reviewed source s
 NODE
 
 printf '\n=== Build local production app ===\n'
-npm run build > "$reports/build.log" 2>&1 || {
-  echo "FAIL: production build (private log: $reports/build.log)"
-  exit 1
-}
+if [ -n "${PHASE10_BROWSER_BUILD_MODE:-}" ] || [ -n "${PHASE10_BROWSER_BUILD_MANIFEST:-}" ]; then
+  node scripts/phase10-browser-build.mjs "$source_sha" "$reports/build-identity.json"
+else
+  npm run build > "$reports/build.log" 2>&1 || {
+    echo "FAIL: production build (private log: $reports/build.log)"
+    exit 1
+  }
+fi
 
 printf '\n=== Start production app with academic notifications only ===\n'
 PHASE10_INAPP_ENABLED=true \
