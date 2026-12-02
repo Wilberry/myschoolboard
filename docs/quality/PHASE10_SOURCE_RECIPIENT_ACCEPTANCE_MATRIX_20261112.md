@@ -288,6 +288,67 @@ at the checkpoint consists of acceptance documentation.
 Persisted BFCache remains unverified. D-064 still controls pending
 audiences. P10-07, P10-08, Phase 10, Phase 11 and DEL-REQ-001 remain PARTIAL.
 
+## Wilson official verification — 2 December 2026
+
+The clean published source was `beefcc413eaec957338fb7fefd11c63bd17c59c6`.
+Wilson used Ubuntu 24.04.5 LTS, Node 22.23.2, npm 11.19.1, Docker Engine
+29.10.1, Compose 5.8.1, PostgreSQL 17 with psql 17.12, and headed Chrome
+158.0.8127.107 under Xvfb. The checkout retained more than 120 million KiB
+available, above the 5,000,000 KiB guard.
+
+`npm run verify:phase9:local` passed after Prisma validation, fresh deployment,
+and nonce attestation. The Compose PostgreSQL 17 service was confirmed to
+belong to the test project, use tmpfs with no persistent data volume, and
+publish only `127.0.0.1:5434`. The official run passed all 90 migration
+checksums, clean install, Prisma generation, synthetic seed, formatting, lint,
+TypeScript, 221 regression guards, 535 Vitest tests, and the production build.
+The installed-tree audit reported zero findings. One Vitest fixture was
+intentionally skipped. The official teacher-assignment wrapper separately
+ran that nonce-attested fixture and its browser checks. An earlier bootstrap
+stopped with Prisma P3005 after the marker was inserted before migration.
+The passing run migrated a new, empty container before inserting its marker.
+
+| Official authenticated browser slice | Result on Wilson                                                                                                                 |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Class and library                    | 6/6 and 7/7 on both the initial and diagnostic wrapper runs.                                                                     |
+| Learning and academic lessons        | 10/10 and 3/3.                                                                                                                   |
+| Family and guardian revocation       | 4/4 in each independent run.                                                                                                     |
+| Attendance and corrections           | 5/5.                                                                                                                             |
+| Teacher assignment                   | 6/6, with the separate fixture and focused source integration passing.                                                           |
+| Result sheet                         | 6/6.                                                                                                                             |
+| Account security                     | 5/5.                                                                                                                             |
+| Notices                              | 12/12. History reauthorization passed. Chrome reported private no-store as a reason for declining persisted BFCache restoration. |
+
+Each official wrapper rebuilt the same source and used fresh synthetic fixtures.
+ANSI-colored Vitest totals initially caused some learning-wrapper slices to
+stop before the browser even though their fixture assertions passed. Their
+plain-output reruns retained the same guards. Account-security first stopped
+for missing `pdftotext`. The passing rerun used the Ubuntu Poppler package
+in a user-owned directory on Wilson. The first notices process ended after
+seven passing checks and the owned disposable database was removed after
+verifying its labels. A standalone retry passed nine checks before stopping
+at the PDF check because its PATH lacked Poppler.
+
+The class Forward failure previously observed in Codex Cloud did not reproduce
+on Wilson. The instrumented repeat recorded 142 browser events, no uncaught
+page errors, successful class document and Flight responses with `no-store`,
+and recipient API responses that enforced current authorization. Three
+aborted requests and three resource 404s were also observed. Both wrappers
+passed Forward revalidation. There is no confirmed explanation for the
+earlier failure and no code correction was made. The class trace contained
+no persisted `pageshow`. Raw logs remain private on Wilson.
+
+P10-07 still requires source-by-source closure of the approved recipient,
+revocation, privacy and isolation contracts. P10-08 still requires final
+evidence reconciliation, including the same-build criterion and persisted
+BFCache disposition. D-064 source-only audiences remain pending an approved
+contract. Phase 11 and DEL-REQ-001 still need operational ownership, an
+approved scheduler and identity model, durable metrics and alerts, and
+restart and recovery exercises. Phase 12 remains independent, with the
+published synthetic recovery evidence and open production backup ownership,
+retention, RPO/RTO, and restore exercise requirements. Phase 10, Phase 11,
+P10-07, P10-08 and DEL-REQ-001 remain **PARTIAL**.
+
 ## Shared acceptance controls
 
 | Control                              | Implementation/evidence                                                                                                                                 | Acceptance status                                                                                                                                                                                                                                                                                                              |

@@ -316,6 +316,23 @@ before reaching library. See the
 for commands, advisories and exact results. The previous direct browser
 passes remain recorded for their tested configuration.
 
+## Wilson official verification follow-up
+
+The official cumulative gate and all targeted authenticated Phase 10 browser
+slices passed on published source
+`beefcc413eaec957338fb7fefd11c63bd17c59c6` using fresh, nonce-attested
+disposable PostgreSQL 17. The integration dependency candidate passed the
+installed-tree audit with zero findings. The official class/library wrapper
+passed twice, including Forward, with no application change. Notice history
+reauthorization passed and Chrome did not exercise persisted BFCache.
+See the [source-recipient matrix](PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+for passing and interrupted runs and the exact scope of each result.
+
+The browser wrappers rebuilt the same SHA separately. The same-build
+criterion and source-specific evidence reconciliation remain open.
+D-064 pending recipients and Phase 11 operational approvals are unchanged.
+P10-07, P10-08, Phase 10, Phase 11 and DEL-REQ-001 remain PARTIAL.
+
 ## Release restrictions
 
 Phases 10 and 11 remain PARTIAL. PRs #111 and #112 remain draft.
