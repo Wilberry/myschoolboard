@@ -1,10 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  existsSync,
   lstatSync,
   readFileSync,
   readdirSync,
   readlinkSync,
+  renameSync,
   realpathSync,
   writeFileSync,
 } from "node:fs";
@@ -32,10 +34,7 @@ export function buildIdentity(root, source) {
     }
   }
 
-  // Next.js may populate its runtime cache after starting the server.
-  for (const name of readdirSync(build).sort()) {
-    if (name !== "cache") visit(name);
-  }
+  for (const name of readdirSync(build).sort()) visit(name);
   return { root, source, buildId, sha256: hash.digest("hex") };
 }
 
@@ -86,6 +85,15 @@ function main() {
     (stamp.mode & 0o077) !== 0
   ) {
     throw new Error("Shared browser manifest must be a private regular file");
+  }
+  // Preserve the generated caches privately and give each fixture an empty
+  // runtime cache. Next writes app-page cache files under server/route-cache.
+  for (const [relative, label] of [
+    ["cache", "next-cache"],
+    ["server/route-cache", "next-route-cache"],
+  ]) {
+    const path = join(root, ".next", relative);
+    if (existsSync(path)) renameSync(path, join(dirname(evidencePath), label));
   }
   const identity = buildIdentity(root, source);
   if (mode === "record") {
