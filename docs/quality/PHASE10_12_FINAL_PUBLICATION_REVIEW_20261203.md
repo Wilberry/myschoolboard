@@ -1,7 +1,9 @@
 # Phase 10–12 final local publication review — 3 December 2026
 
-**Decision:** stop at the local publication-review gate. This is not publication,
-merge, deployment, production-readiness, business approval or operational approval.
+**Status as of 4 December 2026:** integration PR #114 was merged to `main` at
+`33e391014c9bc7b6600501267fcb753c10285247`. This does not constitute a deployment,
+production-readiness, business approval or operational approval. The historical
+local acceptance evidence below remains tied to its recorded source/build.
 
 ## Candidate and repository checkpoint
 
@@ -279,3 +281,30 @@ Phase 11, P10-07, P10-08 and DEL-REQ-001 remain **PARTIAL**.
 - **Documentation files updated:** documentation index, roadmap, UAT plan and this report.
 - **Remaining tasks:** configure authorized GitHub authentication on Wilson; publish and verify all local commits; open/review one combined PR and satisfy normal branch protections; configure an isolated non-production UAT environment and accounts; execute and record the role plan; resolve applicable MVP scope/acceptance gaps.
 - **Exit-gate result:** BLOCKED for publication and shared UAT; PASS only for the local documentation plan/checkpoint.
+
+
+## Publication and merge outcome — 4 December 2026
+
+- **Published integration branch:** `integration/phase10-11-d064` at `b05644a2db441568de8fbb833e927846c388352d`. The 15-commit stack from the earlier review was published by normal fast-forward push; no force-push or history rewrite occurred. This includes the original 14 accumulated integration commits and the MVP UAT documentation commit. A final no-content CI-trigger commit is also on the published branch.
+- **Combined PR:** PR #114 (`integration/phase10-11-d064` to `main`) merged on 4 December 2026. GitHub merge commit and final `main` SHA: `33e391014c9bc7b6600501267fcb753c10285247`. The published candidate is an ancestor of `main`; after fetch, the local Wilson worktree was clean and the evidence-draft stash remained intact.
+- PR #111 and #112 are now reported by GitHub as **MERGED** because their commit heads are included in PR #114's merged ancestry; they were not separately merged as overlapping stacks. PR #113 remains **OPEN, DRAFT** on the separate Phase 12 preservation branch.
+- **CI status: NOT RUN.** Repository Actions were enabled at the user's request. The `pull_request` workflow run `47230685201` was created for head `b05644a2db441568de8fbb833e927846c388352d`, but GitHub did not start its runner because the account is locked due to a billing issue. This is neither a test failure nor a pass. At merge time, the repository had no `main` branch protection and no rulesets configured. The merge used the normal PR merge command; no admin, force, or protection-bypass option was used. The user explicitly authorized proceeding despite unavailable Actions. Historical Wilson cumulative/browser evidence remains tied to runtime candidate `f6955ba168a052b441e3083fbb5abb96fcf5127f`; it is not GitHub CI evidence.
+- **MVP UAT remains NOT READY for shared users.** No staging host/domain, isolated UAT database, UAT accounts, or deployment exists. The plan in `MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md` is proposed and unexecuted. Do not equate publication/merge with CI success, deployment, product acceptance, or production readiness.
+- Phase 10, Phase 11, P10-07, P10-08 and DEL-REQ-001 remain **PARTIAL**. Production backup/recovery, operational scheduling/monitoring/restart approvals, Phase 12 branch integration, persisted BFCache, and unapproved D-064 audiences remain deferred, not passed.
+
+### Publication completion checkpoint
+
+- **Phase and milestone:** Phase 10–12 integration publication; MVP UAT readiness reconciliation.
+- **Requirement IDs addressed:** no new application requirement was implemented or marked complete. Existing implementation evidence remains pinned to its recorded candidate; Phase 10/11 and DEL-REQ-001 statuses remain partial.
+- **Files/modules changed:** documentation status reconciliation only: `docs/README.md`, `docs/roadmap/IMPLEMENTATION_ROADMAP.md`, `docs/quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md`, and this report.
+- **Database migrations:** none. No application/schema changes.
+- **Authorization implications:** no role, permission, tenant isolation, audience, or feature flag changed.
+- **Tests added:** none. No runtime tests were repeated.
+- **Tests executed and actual results:** publication refs and PR states were verified with `gh` and `git` on Wilson. GitHub CI did not start; run 47230685201 was blocked by the account billing lock. Documentation-only `git diff --check` and local link validation are to be recorded after this follow-up change.
+- **Build/lint/type-check:** not rerun; historical runtime evidence remains at `f6955ba...` and does not imply CI success at the merge commit.
+- **Security and tenant-isolation considerations:** no production/shared database, live deployment, production scheduler, or secrets were accessed. `main` had no configured protection/rulesets at merge; no bypass option was used. User authorization to proceed despite unavailable Actions was followed.
+- **Known limitations:** GitHub runner unavailable due account billing lock; no staging/UAT environment; no shared-user UAT executed.
+- **Deviations from documentation:** this addendum supersedes earlier as-of-3-December statements that publication was blocked and the candidate remained unpublished. The historical records above retain their original contemporaneous meaning.
+- **Documentation updated:** README, implementation roadmap, UAT plan and this report.
+- **Remaining tasks:** resolve GitHub Actions billing/runner availability if CI evidence is needed; provision an isolated non-production UAT environment and accounts; execute the role-based plan; complete outstanding product, business and operational acceptance.
+- **Exit-gate result:** PASS for authorized publication and PR merge; BLOCKED for GitHub CI evidence, shared MVP UAT, and production readiness.

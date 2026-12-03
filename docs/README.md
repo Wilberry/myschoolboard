@@ -2,7 +2,7 @@
 
 Phase 10: [engineering analysis, architecture and next work packages](quality/PHASE10_ENGINEERING_ANALYSIS_20261106.md) — analysis only, not implementation acceptance.
 
-Current integration candidate and evidence: [Phase 10–12 final local publication review](quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md). The candidate is unpublished; Phases 10–11 remain partial and Phase 12 is not production-ready.
+Published integration candidate and evidence: [Phase 10–12 publication review](quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md). PR #114 merged the candidate to main at `33e391014c9bc7b6600501267fcb753c10285247`; its GitHub Actions job did not start because of an account billing lock. Phases 10–11 remain partial and Phase 12 is not production-ready.
 
 MVP UAT readiness and role-based plan: [MVP UAT plan](quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md). This is proposed and not executed; no shared staging environment is configured.
 

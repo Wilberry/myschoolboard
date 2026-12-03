@@ -121,9 +121,11 @@ The Project Owner's [Standing Development Mandate](../project/STANDING_DEVELOPME
   readiness remains NOT VERIFIED; owner, retention, encryption/key custody,
   RPO/RTO and authorized recovery-exercise approvals remain open. See the
   [final local publication review](../quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md).
+  The integration candidate was published and merged by PR #114 at
+  `33e391014c9bc7b6600501267fcb753c10285247`. Its GitHub Actions check did not
+  start because of an account billing lock; this is not passing CI evidence.
   MVP UAT is separately **not ready for shared users**: no staging host or
-  environment is configured, and the integration candidate remains unpublished.
-  The [role-based UAT plan](../quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md)
+  environment is configured. The [role-based UAT plan](../quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md)
   is proposed and unexecuted; local exploratory testing is not production readiness.
 
 ## Roadmap rules
