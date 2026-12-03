@@ -10,6 +10,7 @@ import { env } from "@/src/lib/env";
 import { deliverSecurityBatchForActor } from "@/src/modules/notifications/security-inapp";
 import { POST as authPOST } from "@/app/api/auth/[...all]/route";
 import { GET as ownGET } from "@/app/api/account/security-evidence/route";
+import { GET as ownNotificationsGET } from "@/app/api/account/security-notifications/route";
 import { GET as platformGET } from "@/app/api/platform/security-evidence/route";
 const tag = randomUUID(),
   password = "Synthetic-security-" + randomUUID(),
@@ -147,6 +148,71 @@ it("captures real successful sessions, unknown failures and exactly one HTTP fai
         where: { eventId: row.id, state: "PENDING" },
       }),
     ).toBe(1);
+});
+it("delivers credential-set evidence only to the authenticated subject inbox", async () => {
+  const evidence = await prisma.authSecurityEvidence.findFirstOrThrow({
+    where: { subjectUserId: users.owner, kind: "CREDENTIAL_SET" },
+    orderBy: { recordedAt: "asc" },
+  });
+  vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+  vi.stubEnv("PHASE10_SECURITY_INAPP_ENABLED", "true");
+  try {
+    await expect(
+      deliverSecurityBatchForActor(users.operator, evidence.id),
+    ).resolves.toMatchObject({ delivered: 1 });
+    const deliveries = await prisma.securityDelivery.findMany({
+      where: { eventId: evidence.id },
+      select: { id: true, recipientUserId: true },
+    });
+    expect(deliveries.map((delivery) => delivery.recipientUserId)).toEqual([
+      users.owner,
+    ]);
+    await expect(
+      deliverSecurityBatchForActor(users.operator, evidence.id),
+    ).resolves.toMatchObject({ delivered: 0 });
+    expect(
+      await prisma.securityDelivery.count({ where: { eventId: evidence.id } }),
+    ).toBe(1);
+
+    ctx.headers = new Headers({ cookie: cookies.owner });
+    const response = await ownNotificationsGET(
+      new Request(env.BETTER_AUTH_URL + "/api/account/security-notifications"),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    const inbox = (await response.json()) as {
+      items: Array<{ id: string; text: string; href: string }>;
+    };
+    expect(inbox.items).toContainEqual(
+      expect.objectContaining({
+        id: deliveries[0].id,
+        text: "A security update is available",
+        href: "/account/security",
+      }),
+    );
+    expect(JSON.stringify(inbox)).not.toContain(evidence.id);
+    for (const secret of [password, ...Object.values(emails), cookies.owner])
+      expect(JSON.stringify(inbox)).not.toContain(secret);
+
+    for (const who of ["other", "operator"]) {
+      ctx.headers = new Headers({ cookie: cookies[who] });
+      const denied = await ownNotificationsGET(
+        new Request(
+          env.BETTER_AUTH_URL + "/api/account/security-notifications",
+        ),
+      );
+      expect(denied.status).toBe(200);
+      const deniedInbox = (await denied.json()) as {
+        items: Array<{ id: string }>;
+      };
+      expect(
+        deniedInbox.items.some((item) => item.id === deliveries[0].id),
+      ).toBe(false);
+    }
+  } finally {
+    vi.stubEnv("PHASE10_SECURITY_INAPP_ENABLED", "false");
+    vi.stubEnv("PHASE10_INAPP_ENABLED", "false");
+  }
 });
 it("confines self evidence to the account and requires current platform authority for global metadata", async () => {
   const request = new Request(
