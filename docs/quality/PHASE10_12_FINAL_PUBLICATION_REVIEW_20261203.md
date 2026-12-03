@@ -252,3 +252,30 @@ Phase 11, P10-07, P10-08 and DEL-REQ-001 remain **PARTIAL**.
 - **Exit-gate result:** PASS for the verified local integration candidate;
   BLOCKED for publication and production readiness pending the approvals and
   acceptance limitations above.
+
+
+## Publication attempt and MVP readiness update — 3 December 2026
+
+- **Publication result: BLOCKED by missing authorized GitHub write authentication on Wilson.** A non-interactive HTTPS push failed because no credential helper could provide a username; SSH host verification also failed because Wilson has no verified GitHub host key. No credentials were requested in chat, no host-check bypass was used, and no Git remote configuration was changed. The previously observed remote integration baseline and `main` SHA remained unchanged. No push, PR creation/update, merge, CI/Actions run or deployment occurred.
+- The original 14 local integration commits remain preserved and unchanged. The new MVP UAT/readiness documentation is an additional local-only change and is not part of the `f6955ba...` tested runtime artifact. The evidence-draft stash and development branches remain preserved. Before this follow-on documentation commit, the integration branch was 14 commits ahead of its unchanged remote baseline; this doc-only commit will add one commit without changing the tested runtime candidate.
+- PRs #111, #112 and #113 remain draft. #111/#112 heads are ancestors of the integrated candidate and overlap its combined work; do not merge them as separate stale stacks. #113 is the separate Phase 12 preservation branch and remains deferred. No combined integration PR exists. Once authorized authentication is configured on Wilson, publish the combined integration branch by normal fast-forward only, verify SHA/ancestry, create one reviewed PR to `main`, and allow normal required checks and approvals. Do not force-push, merge locally/directly to protected `main`, or bypass a required check.
+- **MVP readiness: NOT READY for shared-user UAT.** No staging host/domain or UAT service/database is configured, and the candidate is unpublished. The [role-based MVP UAT plan](MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md) records synthetic-only personas/data, explicit scope blockers, expected results, stop conditions, and environment configuration. It is proposed and unexecuted; it does not mark product requirements passed.
+- The local verified runtime candidate and its build/artifact evidence remain unchanged. Documentation-only readiness work does not invalidate or expand the prior runtime evidence. No new runtime or browser verification was run.
+- **Deferred, not passed:** production backup/recovery configuration, retention and key custody, RPO/RTO, authorized recovery exercises, production scheduling/monitoring/restart approvals, Phase 12 preservation branch integration, persisted BFCache, and unapproved D-064 audiences. Phase 10, Phase 11, P10-07, P10-08 and DEL-REQ-001 remain **PARTIAL**.
+
+### MVP UAT preparation checkpoint
+
+- **Phase and milestone:** MVP UAT planning; Phase 10–12 status reconciliation only.
+- **Requirement IDs addressed:** no implementation or requirement closure. Planning traces to TEN-REQ-001, USR-REQ-001, SEC-REQ-001, PLAT-REQ-001, SUB-REQ-001, SCH-REQ-001, ADM-REQ-001, TCH-REQ-001, ATT-REQ-001, LES-REQ-001, ASM-REQ-001, RES-REQ-001, FEE-REQ-001, COM-REQ-001, LIB-REQ-001, AUD-REQ-001, DEL-REQ-001 and OPS-REQ-001; their acceptance criteria remain authoritative.
+- **Files/modules changed:** `docs/quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md`, `docs/README.md`, `docs/roadmap/IMPLEMENTATION_ROADMAP.md`, and this publication review.
+- **Database migrations:** none. No database or application files changed.
+- **Authorization implications:** no role, permission, tenant boundary, feature flag or audience changed. Proposed UAT identities are non-routable aliases only, not provisioned accounts.
+- **Tests added:** none; this is a plan, not an executed UAT.
+- **Tests executed and actual results:** staged documentation `git diff --cached --check` passed; the local Markdown-link audit checked 114 links across changed documents and found 0 broken links. The branch was 14 commits ahead before this doc-only commit. No build, project test suite, CI, browser run or deployment was repeated.
+- **Build/lint/type-check:** not applicable to documentation-only changes; prior candidate build evidence remains pinned to `f6955ba...`.
+- **Security and tenant-isolation considerations:** proposed synthetic-only, segregated PostgreSQL 17 UAT; no shared/production data, real external provider, production scheduler, or fixture reset. Fail-closed role/tenant checks and private `no-store` remain unchanged.
+- **Known limitations:** missing GitHub write authentication blocks publication/PR work; no staging/UAT environment or accounts exist; end-to-end account lifecycle and earlier phase-level acceptance require scope-specific verification.
+- **Deviations from documentation:** none. Existing partial/unverified statuses were preserved.
+- **Documentation files updated:** documentation index, roadmap, UAT plan and this report.
+- **Remaining tasks:** configure authorized GitHub authentication on Wilson; publish and verify all local commits; open/review one combined PR and satisfy normal branch protections; configure an isolated non-production UAT environment and accounts; execute and record the role plan; resolve applicable MVP scope/acceptance gaps.
+- **Exit-gate result:** BLOCKED for publication and shared UAT; PASS only for the local documentation plan/checkpoint.

@@ -2,7 +2,9 @@
 
 Phase 10: [engineering analysis, architecture and next work packages](quality/PHASE10_ENGINEERING_ANALYSIS_20261106.md) — analysis only, not implementation acceptance.
 
-Current Phase 9 implementation and local results: [cloud acceptance](quality/PHASE9_CLOUD_ACCEPTANCE_20261106.md).
+Current integration candidate and evidence: [Phase 10–12 final local publication review](quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md). The candidate is unpublished; Phases 10–11 remain partial and Phase 12 is not production-ready.
+
+MVP UAT readiness and role-based plan: [MVP UAT plan](quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md). This is proposed and not executed; no shared staging environment is configured.
 
 This folder is the canonical documentation set for the MySchoolBoard project.
 
@@ -25,6 +27,7 @@ This folder is the canonical documentation set for the MySchoolBoard project.
 - [quality/PHASE2_ACCEPTANCE_MATRIX.md](quality/PHASE2_ACCEPTANCE_MATRIX.md) — Phase 2 tenant, identity, and session security acceptance gates and evidence plan
 - [quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md](quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md) — Phase 10 source-event recipient contracts, verification controls, browser evidence and D-064 pending audiences
 - [quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md](quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md) — final local candidate, verification, source-recipient audit, and remaining business/operational approvals
+- [quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md](quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md) — non-production MVP readiness gates, synthetic accounts, role-based UAT scenarios, and deferred requirements; proposed, not executed
 - [quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md](quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md) — Phase 11 retention deployment, monitoring, restart and safe-operator requirements; no production schedule approved
 - [quality/PHASE11_RETENTION_TELEMETRY_CANDIDATE_20261113.md](quality/PHASE11_RETENTION_TELEMETRY_CANDIDATE_20261113.md) — verified local-only structured retention run outcomes; not production monitoring or a scheduler
 - [quality/PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md](quality/PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md) — authenticated local disposable-database operator CLI acceptance; production scheduling and operations remain unverified
