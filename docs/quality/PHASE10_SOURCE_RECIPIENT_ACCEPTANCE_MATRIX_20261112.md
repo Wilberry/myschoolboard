@@ -541,3 +541,80 @@ LearningSubmissionRevision slice passed at `6c8a6e4bfaa486c6382b232e442f431bb5b1
 for remaining browser/requirements reconciliation and persisted BFCache
 limitations. The evidence above must not be read as approval to expand
 recipients or as whole-phase acceptance.
+
+
+## Wilson final same-build source-recipient reconciliation — 3 December 2026
+
+The final tested runtime candidate is `0803db324866ebda15325384d802258f8da8076d`, build ID `Ze2XI98KYYeAnenyNF1m7`, artifact SHA-256 `530fcc511ea3bf51761e36047ad3ca2439a3df84b848309f1d182883ba5fde6c`. Each of the ten guarded browser runs verified this same source, build ID and artifact digest. The focused source tests below are scoped to their named recipient contracts; they are not claims of whole-phase acceptance.
+
+**Classification key:** Fully verified means the documented source/event, recipient and tested lifecycle path has direct authenticated inbox or focused source/delivery evidence at the cited tested SHA. Partially verified means a named part of the contract remains untested. Missing engineering evidence means no direct evidence exists for an approved contract. Awaiting business approval and awaiting operational approval are not engineering failures. Blocked by an environmental or browser limitation records an unmet criterion without weakening security controls.
+
+| Approved source/event | Classification and exact evidence |
+| --- | --- |
+| `AttendanceEvent` | Fully verified for submitted, approved and returned transitions. `src/modules/attendance/routes.integration.test.ts` passed 11/11 at `af486cae9d3537e180c03bcd184b8b4f18c421b5`; `ATTENDANCE-BR-01–04` passed within the 5/5 authenticated correction browser at `0803db324866ebda15325384d802258f8da8076d`. Evidence distinguishes current reviewer from exact submitter, excludes the co-Form Teacher, and checks stale-alert suppression, membership revocation and foreign/anonymous access. |
+| `AttendanceCorrectionRequest` | Fully verified for current reviewer delivery while pending; same 11/11 focused suite at `af486...` and `ATTENDANCE-BR-05` in the 5/5 authenticated browser at `0803...`. |
+| `AttendanceCorrectionDecision` | Fully verified for exact requester delivery and current Form Teacher/session authorization; same 11/11 focused suite and `ATTENDANCE-BR-05` at the SHAs above. |
+| `LessonNoteEvent` | Fully verified for exact teacher review-outcome delivery, including RETURNED revision 1 and APPROVED revision 2, repeat-drain deduplication and stale revision/term denial. `src/modules/lesson-notes/review.integration.test.ts` passed 11/11 at `af486...`; authenticated academic browser passed 3/3 at `0803...`. |
+| `LessonReleaseEvent` | Fully verified for current enrolled pupil delivery, privacy, authorized link and withdrawal/no-duplicate behavior; same focused lesson suite and 3/3 academic browser at `af486...` and `0803...`, respectively. |
+| `ResultSheetEvidence` | Fully verified for current reviewer delivery, scope, privacy, read/deep link and reviewer revocation in `RESULT-BR-01, 02, 04`; result-sheet browser passed 6/6 at `0803...`. |
+| `ResultSheetReview` | Fully verified for exact active preparer delivery and assignment revocation in `RESULT-BR-03, 05`; same 6/6 result-sheet browser at `0803...`. |
+| `LearningAssignmentEvent` | Fully verified for exact reviewer on SUBMIT/resubmit and exact author on RETURN/APPROVE, including source-event attribution, generic projection, repeat-drain idempotency and stale/superseded suppression. `src/modules/learning-assignments/assignments.integration.test.ts` passed 25/25 at `30fcd88b9373e91cfeb1a39eebb715f558b614a3`; learning browser passed 10/10 at `0803...`. |
+| `LearningSubmissionRevision` | Fully verified for the exact current teacher, privacy, latest-submission and review-suppression predicates in the same 25/25 learning integration suite at `30fcd...` and 10/10 learning browser at `0803...`. |
+| `LearningSubmissionReview` | Fully verified for exact linked pupil delivery, read/deep link, privacy and revocation in `TASK-BR-09`; same 25/25 focused learning suite and 10/10 browser at `30fcd...` and `0803...`. |
+| `LibraryCatalogRelease` | Fully verified for distinct catalog delivery, current scope and withdrawal suppression; `LIB-BR-01, 02, 05, 06` in the 7/7 class/library browser at `0803...`. |
+| `LearningAssetRelease` | Fully verified as a separate eligible asset notice with byte denial and asset-only suppression; `LIB-BR-02, 03, 05` in the same 7/7 browser at `0803...`. |
+| `ReportPublication` | Fully verified for parent-first delivery, student concealment before acknowledgment and withdrawal in the authenticated family browser (4/4) at `0803...`. |
+| `ReportGuardianAcknowledgment` | Fully verified for distinct current-owner and exact-pupil deliveries, generic owner alert, unauthorized same-school and foreign-inbox denial, and terminal guardian-revocation suppression. `src/modules/assessments/questions.integration.test.ts` passed 20/20 at `30fcd...`; family and separate guardian-revocation browsers each passed 4/4 at `0803...`. |
+| `FeeAccountRelease` | Fully verified for the PUBLISHED event's own source ID and distinct eligible student/guardian delivery IDs; `src/modules/fees/financial-accounts.integration.test.ts` passed 14/14 at `af486...`; authenticated family browser passed 4/4 at `0803...`. |
+| `FeeReceipt` | Fully verified for the independent RECORDED event and recipient delivery IDs, repeat-drain stability, withdrawal and unauthorized/foreign account denial; same 14/14 fee integration and 4/4 family browser at `af486...` and `0803...`. |
+| `PaymentEvidence` | Fully verified for pending-only reviewer notification, exclusion of submitter/guardian and privacy; 14/14 fee integration at `af486...` and 4/4 family browser at `0803...`. |
+| `PaymentVerificationDecision` | Fully verified for exact active submitting-admin delivery, suppression, generic content, history and sign-out; same 14/14 fee integration and 4/4 family browser at `af486...` and `0803...`. |
+| `TeacherClassSubjectAssignmentEvent` | Fully verified for owner/exact active target only, idempotency, replacement isolation, generic history, read/deep link and sign-out. The focused source integration passed 1/1 and `ASSIGNMENT-BR-01–06` passed 6/6 at `0803...`. |
+| Official school notice | Fully verified for authorized delivery, read state, withdrawal, retry, history reauthorization and privacy; `NOTICE-BR-01–12` passed 12/12 at `0803...`. Persisted BFCache restoration is separately blocked/unverified below. |
+| Class announcement | Fully verified for class-only delivery, read, scope denial, history reauthorization and withdrawal; `CLASS-BR-01–06` passed 6/6 at `0803...`. |
+| Account credential/security event | Fully verified for authenticated subject-only delivery, current-role revocation, sign-out, print privacy and history; `SECURITY-BR-01–05` passed 5/5 at `0803...`. |
+
+### Explicit non-delivery and remaining acceptance boundaries
+
+- **Awaiting business approval (D-064):** Membership/`ScopeGrant` permission changes, school/subscription operational lifecycle, and Phase 11 `TrashEventOutbox` events remain captured source evidence only. No resolver or audience is approved. Keep these outboxes pending; do not infer recipients from actor, subject, school owner or role. Unsupported source types under D-P10-005 also remain pending.
+- **Blocked by browser/security limitation:** Notice history reauthorization passed; persisted BFCache restoration was not exercised because Chromium declined to restore the private `no-store` response. Keep history reauthorization and persisted BFCache as separate acceptance rows. Do not weaken cache/security headers.
+- **Awaiting operational approval:** Production scheduler, named operator identity/ownership, durable backlog/run monitoring, alert routing, retention execution and authorized restart exercises are not established by the authenticated local tests.
+- No remaining engineering gap was identified among the enabled, explicitly approved recipient contracts in this audit. This scoped result does not close P10-07/P10-08 or any whole-phase requirement; their documented statuses remain **PARTIAL** pending the remaining phase-level criteria and approvals.
+
+
+## Final same-build candidate reconciliation — 3 December 2026
+
+This entry supersedes the earlier `0803db3` final snapshot above. The pinned
+runtime candidate is `f6955ba168a052b441e3083fbb5abb96fcf5127f`; its verified
+Next.js build ID is `TefNVaQuscS4Q2tTckzKZ` and artifact SHA-256 is
+`05c19eaf3b7dced2e6b317488dc936c378aebd47ec7e48e531e21d662acdf923`.
+The final candidate's same-build evidence and full publication inventory are in
+[the final local publication review](PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md).
+
+### Approved recipient contracts and exact evidence
+
+| Contract/source | Focused evidence | Classification |
+| --- | --- | --- |
+| Attendance correction reviewer/submitter | `src/modules/attendance/routes.integration.test.ts`, 11/11 at `6cec40077daff9f0ccab188e555d0670b63c2f2b`; authenticated attendance browser 5/5 at `f6955ba168a052b441e3083fbb5abb96fcf5127f` | Fully verified for the approved transitions. |
+| Teacher lesson outcomes | `src/modules/lesson-notes/review.integration.test.ts`, 11/11 at `04f430023550b6fd401c602c37baad2375fe22be`; academic browser 3/3 at `f6955ba168a052b441e3083fbb5abb96fcf5127f` | Fully verified for the approved source events. |
+| Fee-account release and receipt | `src/modules/fees/financial-accounts.integration.test.ts`, 14/14 at `8418e3b96001176b0c80012d308121eef4f28881`; family/report/finance browser 4/4 at `f6955ba168a052b441e3083fbb5abb96fcf5127f` | Fully verified with separate source attribution and exact recipient assertions. |
+| Report-owner acknowledgment | `src/modules/assessments/questions.integration.test.ts`, 20/20 at `f93db7ab92acdc4716124a69c07395d81ef5d6d1`; family/report/finance browser 4/4 at `f6955ba168a052b441e3083fbb5abb96fcf5127f` | Fully verified for the approved owner acknowledgment. |
+| Pre-release learning transitions | `src/modules/learning-assignments/assignments.integration.test.ts`, 25/25 at `30fcd88b9373e91cfeb1a39eebb715f558b614a3`; learning browser 10/10 at `f6955ba168a052b441e3083fbb5abb96fcf5127f` | Fully verified for the approved transitions and current authorization. |
+| Enabled `CREDENTIAL_SET` account-security source | `src/modules/audit/auth-security.integration.test.ts`, 10/10 at `f6955ba168a052b441e3083fbb5abb96fcf5127f`; security browser 5/5 at the same candidate | Fully verified only for the currently enabled credential-set path. Exact subject-only inbox delivery, generic private/no-store projection, repeat-drain deduplication and exclusion of other accounts/operators passed. This does not claim coverage of every authentication provider or workflow. |
+| Other approved source slices | Class/library 6/6 and 7/7; result sheet 6/6; teacher assignment 6/6; notices 12/12; terminal guardian revocation 4/4; all at the same candidate/build/artifact | Fully verified for the assertions and transitions listed in the cited browser reports; not a claim that every phase-level criterion is satisfied. |
+
+### Classification of remaining acceptance
+
+- **Fully verified:** the enabled, explicitly approved source-recipient contracts in this matrix have direct focused delivery evidence and the applicable authenticated browser coverage above. Workflow authorization is not counted as delivery evidence.
+- **Partially verified:** Phase 10, P10-07, P10-08, Phase 11 and DEL-REQ-001 remain partial at whole-phase level; engineering evidence does not establish production or release readiness.
+- **Missing engineering evidence:** none currently identified among the approved, enabled recipient contracts in this matrix after the `CREDENTIAL_SET` test. Do not generalize this statement to unapproved or unsupported sources.
+- **Awaiting business approval:** D-064 membership/`ScopeGrant`, school/subscription lifecycle and Phase 11 `TrashEventOutbox` audiences remain unresolved; unsupported D-P10-005 sources remain pending. No recipient is inferred or enabled.
+- **Awaiting operational approval:** Phase 11 production scheduler, operator/ownership, monitoring, alerts, retention execution and authorized restart/recovery approvals remain open. Phase 12 production backup/recovery approvals are also outstanding.
+- **Blocked by an environmental/browser limitation:** history-return reauthorization passed; persisted BFCache restoration did not. Chromium reported `response-cache-control-no-store`; private `no-store` remains unchanged and is not weakened to force restoration.
+
+The full cumulative gate passed at the pinned candidate, and all ten authenticated
+browser executions used its verified build identity. Every browser fixture used
+a fresh nonce-attested disposable PostgreSQL 17 database, loopback-only binding,
+project ownership checks, fail-closed guards and isolated runtime caches. Preserve
+the distinction between these verified local contracts and outstanding business,
+operational, browser and whole-phase acceptance.

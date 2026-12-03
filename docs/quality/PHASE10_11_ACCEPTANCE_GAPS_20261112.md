@@ -361,3 +361,65 @@ DEL-REQ-001 statuses remain PARTIAL.
 Phases 10 and 11 remain PARTIAL. PRs #111 and #112 remain draft.
 Do not infer notification audiences, authorize protected-history purging,
 trigger GitHub Actions, or merge into main based on this reconciliation.
+
+
+## Wilson final local acceptance reconciliation — 3 December 2026
+
+The final tested runtime candidate is `0803db324866ebda15325384d802258f8da8076d`. Its verified Next.js build ID is `Ze2XI98KYYeAnenyNF1m7` and artifact SHA-256 is `530fcc511ea3bf51761e36047ad3ca2439a3df84b848309f1d182883ba5fde6c`. The official cumulative gate passed: 90/90 exact migration checksums, Prisma validation and generation, synthetic seed, 222 Node guards, 536 Vitest tests passed with one intentional skip, dedicated skipped fixture passed in the guarded teacher-assignment run, installed-tree audit with zero findings, formatting, ESLint, TypeScript and production build. All ten guarded authenticated browser runs verified the same source/build/artifact and passed: class/library 6/6 and 7/7; security 5/5; result sheet 6/6; attendance corrections 5/5; teacher assignment 6/6; academic 3/3; learning 10/10; family 4/4; terminal guardian revocation 4/4; notices 12/12. Each used its own fresh nonce-attested disposable PostgreSQL 17 fixture, loopback-only binding and isolated runtime cache. Exact manifests and private logs remain on Wilson outside Git.
+
+The source-recipient matrix now records the direct source-attribution and recipient evidence at `af486...` and `30fcd...`, plus the authenticated browser evidence at `0803...`. The exact attendance reviewer/submitter transitions (11/11), teacher lesson outcomes (11/11), separate fee-release/receipt deliveries (14/14), report-owner acknowledgment (20/20) and pre-release learning transitions (25/25) are verified at their cited focused commits. No currently approved recipient contract remains without direct engineering evidence. Do not treat D-064 sources as approved or infer new audiences. Phase 10, P10-07 and P10-08 remain **PARTIAL**; notice history reauthorization passed but persisted BFCache restoration remains unverified under private `no-store`.
+
+### Phase 11 engineering versus operational readiness
+
+Local lifecycle, concurrency, bounded backlog measurement and transactional recovery remain verified engineering evidence. The pinned candidate's focused lifecycle suite passed 17/17; the current full Vitest run passed 536/1. The dedicated process-kill case passed 1/1, with its lifecycle suite 15/15 at the separately recorded worktree based on `02ac6f5`; it verifies local uncertain-transaction recovery, not a production scheduler restart. Local backlog measurement is read-only and bounded; local telemetry/stdout is not durable production monitoring.
+
+Before any production scheduling, obtain and document approval for: (1) scheduler/service and least-privilege application entry point; (2) cadence and bounded execution budget; (3) named operational owner, escalation, maintenance and holiday coverage; (4) fresh authenticated platform-operator identity without impersonation or shared credentials; (5) timeout, overlap policy and safe stop/disable control; (6) durable run-freshness, backlog-age, failure/retry and concurrency monitoring; (7) alert thresholds, routing and on-call response; (8) retention execution ownership and audited rollout/rollback; and (9) an authorized restart/recovery exercise. No scheduler was activated and no operational configuration was changed. Phase 11 and DEL-REQ-001 remain **PARTIAL**.
+
+### Phase 12 readiness and preservation branch
+
+The isolated `quality/phase12-production-readiness` branch records a passing local synthetic encrypted-restore verifier at `5097b6e4babebcffdeabaea7645f23efab0693f8`: fresh disposable PostgreSQL 17 tmpfs source/target, 58/58 checksums, wrong-key/tamper rejection, source fingerprint preservation, and PostgreSQL-aware verification of 84 tables, 65 rows, 453 constraints and function/index hashes. The separate transaction-recovery probe at `1b3a76bef300390a7e7b32cabda205848851a665` passed on a new nonce-attested, loopback-only, tmpfs PostgreSQL 17 container; rollback, fresh transaction, idempotent replay and explicit probe-schema cleanup passed, and the task-owned container was removed. These checks verify local tools on disposable resources only, not a production backup or recovery service.
+
+The Phase 12 branch remains isolated and is not integrated. It spans finance request-body hardening, dependency changes, restore verification tooling and readiness documentation, and does not contain Phase 10/11 integration. The current local full-tree audit on that branch found 14 high-severity tooling entries (ESLint/TypeScript-ESLint/Next ESLint/minimatch); `npm audit --omit=dev` reported zero. This is separate from the final integration candidate's zero-finding audit and requires dependency/lockfile reconciliation before any branch integration. The main Phase 10–11 worktree was not modified by the probe.
+
+Outstanding Phase 12 approvals: named backup owner and custodian; retention/expiry policy; encryption design and key custody/rotation; approved RPO and RTO; and a separately authorized recovery exercise against an approved non-production recovery source/target. Do not access shared/production databases. Production recovery readiness remains **NOT VERIFIED**.
+
+Phase 10, Phase 11, P10-07, P10-08 and DEL-REQ-001 remain **PARTIAL**. The detailed source classifications, commit/test references, publication inventory and recommendation are in [the final local publication review](./PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md).
+
+
+## Superseding final candidate update — 3 December 2026
+
+The earlier `0803db3` snapshot and its listed browser gaps are historical. The
+final tested runtime candidate is `f6955ba168a052b441e3083fbb5abb96fcf5127f`
+(build `TefNVaQuscS4Q2tTckzKZ`, artifact SHA-256
+`05c19eaf3b7dced2e6b317488dc936c378aebd47ec7e48e531e21d662acdf923`). The
+official cumulative gate passed: 90 exact migration checksums, Prisma validation and
+generation, seed, 222 Node guards, 58 Vitest files (537 passed, 1 skipped),
+formatting, ESLint, TypeScript, production build and complete installed-tree
+dependency audit with zero findings.
+
+All ten guarded authenticated browser executions passed against that same
+verified source/build/artifact: class/library 6/6 and 7/7; security 5/5; result
+sheet 6/6; attendance corrections 5/5; teacher assignment 6/6; academic 3/3;
+learning 10/10; family/report/finance 4/4; terminal guardian revocation 4/4;
+notices 12/12. The result-sheet 375px layout and signed-out denial, and the
+teacher-assignment authorized deep-link landing and signed-out denial, are now
+covered. Notices history reauthorization passed; persisted BFCache restoration
+remains unverified because private `no-store` responses were not restored.
+
+The `CREDENTIAL_SET` source was the remaining approved enabled recipient gap.
+Its focused authenticated inbox integration passed 10/10 at `f6955ba`, proving
+exact subject-only delivery, generic private/no-store projection, deduplication
+and exclusion of other accounts/operators for the enabled credential-set path.
+No broader authentication-provider or workflow coverage is claimed. The full
+source-by-source evidence and classifications are in the
+[source-recipient acceptance matrix](PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
+
+No known engineering-evidence gap remains among the approved, enabled
+recipient contracts audited in that matrix. D-064 and D-P10-005 remain business
+approval items; they are not engineering work to infer recipients for. Phase 10,
+P10-07 and P10-08 remain **PARTIAL**. Phase 11 lifecycle, concurrency, backlog
+observability and process-kill recovery have local engineering evidence, but
+production scheduling and operations remain unapproved; DEL-REQ-001 remains
+**PARTIAL**. Phase 12 synthetic recovery tools are not production recovery
+readiness. Required business, operational and recovery approvals/checklists are
+recorded in the [final local publication review](PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md).
