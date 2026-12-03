@@ -1,4 +1,14 @@
 import "dotenv/config";
+import { verifyPhase9DatabaseIdentity } from "@/scripts/verify-phase9-disposable.mjs";
+import {
+  changeModuleNotification,
+  readModuleInbox,
+} from "@/src/modules/notifications/module-inapp";
+import {
+  drainDelivery,
+  exactDeliveries,
+  expectPrivateNotification,
+} from "@/src/modules/notifications/testing/delivery-evidence";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -54,6 +64,8 @@ const secondaryAssignment = `review-assign-secondary-${suffix}`;
 const unknownAssignment = `review-assign-unknown-${suffix}`;
 const password = "synthetic-review-password-2026";
 const emails = {
+  owner: `review-owner-${suffix}@example.test`,
+  otherTeacher: `review-other-teacher-${suffix}@example.test`,
   teacher: `review-teacher-${suffix}@example.test`,
   head: `review-head-${suffix}@example.test`,
   principal: `review-principal-${suffix}@example.test`,
@@ -70,6 +82,50 @@ let primaryNoteId = "";
 let secondaryNoteId = "";
 let unknownNoteId = "";
 let headScopeId = "";
+let approvedDelivery = "";
+const deliverLessons = () => drainDelivery(schoolA, users.owner);
+
+async function expectTeacherOutcome(
+  eventType: "RETURNED" | "APPROVED",
+  revisionNumber: number,
+) {
+  const event = await prisma.lessonNoteEvent.findFirstOrThrow({
+    where: {
+      schoolId: schoolA,
+      noteId: primaryNoteId,
+      eventType,
+      revisionNumber,
+    },
+  });
+  await deliverLessons();
+  await deliverLessons();
+  const [delivery] = await exactDeliveries(
+    schoolA,
+    "LessonNoteEvent",
+    event.id,
+    eventType,
+    [teacherMember],
+  );
+  request("teacher", "GET", "/synthetic-inbox");
+  await expectPrivateNotification(schoolA, delivery.id, "lesson-notes");
+  request("otherTeacher", "GET", "/synthetic-inbox");
+  expect(
+    (await readModuleInbox(schoolA)).items.some(
+      (item) => item.id === delivery.id,
+    ),
+  ).toBe(false);
+  await expect(
+    changeModuleNotification(schoolA, delivery.id, {
+      action: "READ",
+      requestKey: randomUUID(),
+    }),
+  ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  request("foreign", "GET", "/synthetic-inbox");
+  await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
+    code: "NOT_FOUND",
+  });
+  return delivery.id;
+}
 
 async function login(email: string) {
   const session = await auth.api.signInEmail({
@@ -168,6 +224,13 @@ async function decide(
 
 describe("section-scoped lesson note review and return", () => {
   beforeAll(async () => {
+    verifyPhase9DatabaseIdentity(process.env);
+    for (const flag of [
+      "PHASE10_INAPP_ENABLED",
+      "PHASE10_MODULE_INAPP_ENABLED",
+      "PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED",
+    ])
+      vi.stubEnv(flag, "true");
     for (const [key, email] of Object.entries(emails)) {
       const user = await auth.api.signUpEmail({
         body: { email, name: `Synthetic ${key}`, password },
@@ -182,6 +245,8 @@ describe("section-scoped lesson note review and return", () => {
     });
     await prisma.membership.createMany({
       data: [
+        { userId: users.owner, schoolId: schoolA, role: "SCHOOL_SUPER_ADMIN" },
+        { userId: users.otherTeacher, schoolId: schoolA, role: "TEACHER" },
         {
           id: teacherMember,
           userId: users.teacher,
@@ -418,6 +483,7 @@ describe("section-scoped lesson note review and return", () => {
   }, 45_000);
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma.school.deleteMany({
       where: { id: { in: [schoolA, schoolB] } },
     });
@@ -471,6 +537,19 @@ describe("section-scoped lesson note review and return", () => {
       unknownAssignment,
       "Unclassified Fractions",
     );
+    await deliverLessons();
+    request("head", "GET", "/synthetic-inbox");
+    expect(
+      (await readModuleInbox(schoolA)).items.filter((item) =>
+        item.href.endsWith("/lesson-note-reviews"),
+      ),
+    ).toHaveLength(1);
+    request("principal", "GET", "/synthetic-inbox");
+    expect(
+      (await readModuleInbox(schoolA)).items.filter((item) =>
+        item.href.endsWith("/lesson-note-reviews"),
+      ),
+    ).toHaveLength(1);
 
     const head = await queue("head");
     expect(head.status).toBe(200);
@@ -507,6 +586,7 @@ describe("section-scoped lesson note review and return", () => {
     const returned = await decide("head", primaryNoteId, "RETURN");
     expect(returned.status).toBe(200);
     expect((await returned.json()).note.status).toBe("RETURNED");
+    const returnedDelivery = await expectTeacherOutcome("RETURNED", 1);
     expect((await decide("head", primaryNoteId, "RETURN")).status).toBe(409);
     expect((await detail("head", primaryNoteId)).status).toBe(404);
     const returnedOwn = await detailOwn(primaryNoteId);
@@ -541,6 +621,18 @@ describe("section-scoped lesson note review and return", () => {
       currentRevision: 2,
       submittedAt: null,
     });
+    request("teacher", "GET", "/synthetic-inbox");
+    expect(
+      (await readModuleInbox(schoolA)).items.some(
+        (item) => item.id === returnedDelivery,
+      ),
+    ).toBe(false);
+    await expect(
+      changeModuleNotification(schoolA, returnedDelivery, {
+        action: "READ",
+        requestKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
     expect(
       (
         await author("teacher", "submit", primaryNoteId, {
@@ -554,6 +646,7 @@ describe("section-scoped lesson note review and return", () => {
       status: "APPROVED",
       currentRevision: 2,
     });
+    approvedDelivery = await expectTeacherOutcome("APPROVED", 2);
     const events = await prisma.lessonNoteEvent.findMany({
       where: { schoolId: schoolA, noteId: primaryNoteId },
     });
@@ -754,6 +847,13 @@ describe("section-scoped lesson note review and return", () => {
       },
     );
     expect(released.status).toBe(201);
+    await deliverLessons();
+    request("pupilSecondary", "GET", "/synthetic-inbox");
+    const alerts = await readModuleInbox(schoolA);
+    expect(
+      alerts.items.filter((item) => item.href.endsWith("/my-lessons")),
+    ).toHaveLength(1);
+    expect(JSON.stringify(alerts)).not.toContain("Synthetic class-specific");
     const list = await pupilList("pupilSecondary");
     expect(list.status).toBe(200);
     expect(list.headers.get("cache-control")).toBe("private, no-store");
@@ -783,6 +883,12 @@ describe("section-scoped lesson note review and return", () => {
       { params: Promise.resolve({ schoolId: schoolA, linkId }) },
     );
     expect(revoke.status).toBe(201);
+    request("pupilSecondary", "GET", "/synthetic-inbox");
+    expect(
+      (await readModuleInbox(schoolA)).items.filter((item) =>
+        item.href.endsWith("/my-lessons"),
+      ),
+    ).toHaveLength(0);
     expect((await pupilList("pupilSecondary")).status).toBe(404);
     expect((await pupilDetail("pupilSecondary", secondaryNoteId)).status).toBe(
       404,
@@ -871,7 +977,7 @@ describe("section-scoped lesson note review and return", () => {
       weekStart: 2,
       weekEnd: 5,
     });
-  });
+  }, 30_000);
 
   it("enforces immediate student membership revocation and denies forged identity binding", async () => {
     await expect(
@@ -979,6 +1085,18 @@ describe("section-scoped lesson note review and return", () => {
     });
     expect((await (await queue("head")).json()).notes).toEqual([]);
     expect((await (await queue("principal")).json()).notes).toEqual([]);
+    request("teacher", "GET", "/synthetic-inbox");
+    expect(
+      (await readModuleInbox(schoolA)).items.some(
+        (item) => item.id === approvedDelivery,
+      ),
+    ).toBe(false);
+    await expect(
+      changeModuleNotification(schoolA, approvedDelivery, {
+        action: "READ",
+        requestKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
     const deniedAfterClosingTerm = await pupilLessonsRoute(
       request("pupilPrimary", "GET", `/api/schools/${schoolA}/student-lessons`),
       { params: Promise.resolve({ schoolId: schoolA }) },

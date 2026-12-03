@@ -1,0 +1,278 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 077
+
+root="$HOME/Desktop/project/myschoolboard-phase10-11-integration"
+cd "$root"
+
+branch="$(git branch --show-current)"
+[ "$branch" = 'integration/phase10-11-d064' ] || {
+  echo 'STOP: unexpected Git branch'
+  exit 2
+}
+[ -z "$(git status --porcelain)" ] || {
+  echo 'STOP: worktree must be clean before the guarded browser run'
+  exit 2
+}
+source_sha="$(git rev-parse HEAD)"
+
+for dep in docker openssl node npm curl setsid; do
+  command -v "$dep" >/dev/null 2>&1 || {
+    echo "STOP: missing local tool: $dep"
+    exit 2
+  }
+done
+chrome="$(command -v google-chrome || true)"
+[ -n "$chrome" ] || {
+  echo 'STOP: installed Google Chrome is required'
+  exit 2
+}
+playwright="$HOME/.cache/myschoolboard-browser-tools/node_modules/playwright-core"
+[ -f "$playwright/package.json" ] || {
+  echo 'STOP: isolated playwright-core installation is unavailable'
+  exit 2
+}
+axe="$(node -p 'require.resolve("axe-core/axe.min.js")')"
+[ -f "$axe" ] || {
+  echo 'STOP: local axe-core is unavailable'
+  exit 2
+}
+node -e 'require(process.argv[1]).chromium || process.exit(1)' "$playwright" || {
+  echo 'STOP: isolated Playwright module is unavailable'
+  exit 2
+}
+
+docker_endpoint="${DOCKER_HOST:-$(docker context inspect "$(docker context show)" --format '{{ (index .Endpoints "docker").Host }}')}"
+case "$docker_endpoint" in
+  unix:///*) ;;
+  *)
+    echo 'STOP: Docker endpoint is not a local Unix socket'
+    exit 2
+    ;;
+esac
+for port in 5434 3001; do
+  if (echo >/dev/tcp/127.0.0.1/"$port") 2>/dev/null; then
+    echo "STOP: port $port is already in use; no container was created"
+    exit 2
+  fi
+done
+docker image inspect postgres:17-alpine >/dev/null 2>&1 || {
+  echo 'STOP: postgres:17-alpine is not available locally'
+  exit 2
+}
+
+reports="$(mktemp -d /tmp/msb-phase10-result-sheet-browser-XXXXXX)"
+chmod 700 "$reports"
+fixture="/tmp/phase10-result-sheet-$(openssl rand -hex 12).json"
+nonce="$(openssl rand -hex 24)"
+password="$(openssl rand -hex 24)"
+container_name="msb-p10-result-sheet-$(openssl rand -hex 8)"
+container_id=''
+server_pid=''
+
+cleanup() {
+  local exit_code=$?
+  trap - EXIT
+  set +e
+  if [ -n "$server_pid" ]; then
+    if [ "$(ps -o pgid= -p "$server_pid" 2>/dev/null | tr -d ' ')" = "$server_pid" ]; then
+      kill -TERM -- "-$server_pid" >/dev/null 2>&1 || true
+    else
+      kill -TERM "$server_pid" >/dev/null 2>&1 || true
+    fi
+    wait "$server_pid" 2>/dev/null || true
+  fi
+  if [ -n "$container_id" ]; then
+    local ownership
+    ownership="$(docker inspect "$container_id" --format '{{index .Config.Labels "msb.task"}}' 2>/dev/null)"
+    if [ "$ownership" = phase10-result-sheet-browser-disposable ]; then
+      docker rm -f "$container_id" >/dev/null 2>&1 || exit_code=1
+    else
+      echo 'FAIL: disposable container ownership label changed; container retained'
+      exit_code=1
+    fi
+  fi
+  rm -f -- "$fixture" "$reports/postgres.env"
+  for port in 5434 3001; do
+    if (echo >/dev/tcp/127.0.0.1/"$port") 2>/dev/null; then
+      echo "FAIL: port $port remains in use after cleanup"
+      exit_code=1
+    fi
+  done
+  echo "Private run reports: $reports"
+  exit "$exit_code"
+}
+trap cleanup EXIT
+
+printf 'POSTGRES_PASSWORD=%s\nPOSTGRES_USER=myschoolboard\nPOSTGRES_DB=myschoolboard_test\n' \
+  "$password" > "$reports/postgres.env"
+container_id="$(docker run -d --name "$container_name" \
+  --label msb.task=phase10-result-sheet-browser-disposable \
+  --tmpfs /var/lib/postgresql/data:rw,noexec,nosuid,size=512m \
+  --publish 127.0.0.1:5434:5432 \
+  --env-file "$reports/postgres.env" \
+  postgres:17-alpine)"
+export MSB_VERIFY_CONTAINER="$container_id"
+node --input-type=module <<'NODE'
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+const id = process.env.MSB_VERIFY_CONTAINER;
+const container = JSON.parse(execFileSync("docker", ["inspect", id], { encoding: "utf8" }))[0];
+assert.equal(container.Config.Labels["msb.task"], "phase10-result-sheet-browser-disposable");
+assert.equal(container.Config.Image, "postgres:17-alpine");
+assert.equal(container.State.Running, true);
+assert.ok(Object.hasOwn(container.HostConfig.Tmpfs, "/var/lib/postgresql/data"));
+assert.deepEqual(container.Mounts, []);
+assert.deepEqual(container.HostConfig.PortBindings["5432/tcp"], [{ HostIp: "127.0.0.1", HostPort: "5434" }]);
+console.log("PASS: fresh PostgreSQL 17, mountless tmpfs, loopback-only disposable database");
+NODE
+
+ready=0
+for _ in $(seq 1 120); do
+  if docker exec "$container_id" pg_isready -U myschoolboard -d myschoolboard_test >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+[ "$ready" = 1 ] || {
+  echo 'FAIL: disposable PostgreSQL did not become ready'
+  exit 1
+}
+
+export NODE_ENV=test TEST_DATABASE_DISPOSABLE=1 ALLOW_DEMO_SEED=1
+export DATABASE_URL="postgresql://myschoolboard:${password}@127.0.0.1:5434/myschoolboard_test?schema=public"
+export TEST_DATABASE_URL="$DATABASE_URL"
+export BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+export BETTER_AUTH_URL=http://localhost:3001
+export DEV_ADMIN_EMAIL=browser-admin@myschoolboard.test
+export DEV_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+export PHASE9_TEST_DATABASE_NONCE="$nonce"
+export PHASE9_EVIDENCE_STORAGE_DIR="$reports/evidence"
+mkdir -m 700 "$reports/evidence"
+export PHASE10_RESULT_SHEET_BROWSER_FIXTURE_FILE="$fixture"
+export PHASE10_RESULT_SHEET_BROWSER_RESULT_FILE="$reports/browser-results.json"
+export PHASE10_RESULT_SHEET_BROWSER_SOURCE_SHA="$source_sha"
+export PLAYWRIGHT_MODULE="$playwright"
+export CHROME_EXECUTABLE="$chrome"
+export AXE_SCRIPT="$axe"
+export PHASE10_RESULT_SHEET_BROWSER_LOCAL_ATTESTED=1
+while IFS='=' read -r key _; do
+  if [[ "$key" =~ ^PHASE(9|10|11)_[A-Z0-9_]*_ENABLED$ ]]; then
+    unset "$key"
+  fi
+done < <(env)
+unset PGHOST PGPORT PGDATABASE PGUSER PGPASSWORD PGSERVICE PGOPTIONS PGSSLMODE
+
+printf '\n=== Read-only local verification target preflight ===\n'
+node scripts/verify-local.mjs --preflight
+printf '\n=== Generate Prisma client and apply fresh migrations ===\n'
+npm run db:generate > "$reports/generate.log" 2>&1 || {
+  echo "FAIL: Prisma client generation (private log: $reports/generate.log)"
+  exit 1
+}
+npm run db:deploy > "$reports/migrations.log" 2>&1 || {
+  echo "FAIL: migration bootstrap (private log: $reports/migrations.log)"
+  exit 1
+}
+printf '%s\n' \
+  "CREATE TABLE public.myschoolboard_disposable_verification_marker(id text PRIMARY KEY,nonce text NOT NULL CHECK (nonce ~ '^[a-f0-9]{32,128}$')); INSERT INTO public.myschoolboard_disposable_verification_marker VALUES ('phase9-local','$nonce');" |
+  docker exec -i "$container_id" psql -X -q -v ON_ERROR_STOP=1 -U myschoolboard -d myschoolboard_test
+node scripts/verify-phase9-disposable.mjs --preflight
+npm run verify:migration-checksums > "$reports/checksums.log" 2>&1 || {
+  echo "FAIL: exact migration checksum verification (private log: $reports/checksums.log)"
+  exit 1
+}
+echo 'PASS: fresh migrations and exact repository checksums'
+
+printf '\n=== Stage two independent authenticated result-sheet source states ===\n'
+[ ! -e "$fixture" ] || {
+  echo 'STOP: unexpected pre-existing fixture path'
+  exit 1
+}
+npx vitest run src/modules/assessments/questions.integration.test.ts \
+  -t 'prepares and delivers DB-frozen result-sheet review notifications with current audience suppression' \
+  > "$reports/fixture.log" 2>&1 || {
+    echo "FAIL: focused synthetic result-sheet fixture test (private log: $reports/fixture.log)"
+    exit 1
+  }
+[ -s "$fixture" ] || {
+  echo 'FAIL: result-sheet browser fixture was not created'
+  exit 1
+}
+[ "$(stat -c %a "$fixture")" = 600 ] || {
+  echo 'FAIL: result-sheet fixture permissions are not 0600'
+  exit 1
+}
+node --input-type=module <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const fixture = JSON.parse(readFileSync(process.env.PHASE10_RESULT_SHEET_BROWSER_FIXTURE_FILE, "utf8"));
+assert.match(fixture.school, /^asm-school-a-/);
+assert.match(fixture.foreign, /^asm-school-b-/);
+assert.ok(fixture.pending.evidenceId && fixture.pending.sourceEventId && fixture.pending.deliveryId);
+assert.ok(fixture.reviewed.evidenceId && fixture.reviewed.sourceEventId && fixture.reviewed.teacherDeliveryId);
+assert.ok(fixture.password && fixture.operatorUserId);
+console.log("PASS: private synthetic pending and independently reviewed source states staged");
+NODE
+
+printf '\n=== Build local production app ===\n'
+if [ -n "${PHASE10_BROWSER_BUILD_MODE:-}" ] || [ -n "${PHASE10_BROWSER_BUILD_MANIFEST:-}" ]; then
+  node scripts/phase10-browser-build.mjs "$source_sha" "$reports/build-identity.json"
+else
+  npm run build > "$reports/build.log" 2>&1 || {
+    echo "FAIL: production build (private log: $reports/build.log)"
+    exit 1
+  }
+fi
+
+printf '\n=== Start production app with academic notifications only ===\n'
+PHASE10_INAPP_ENABLED=true \
+  PHASE10_MODULE_INAPP_ENABLED=true \
+  PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED=true \
+  setsid npm run start -- --hostname 127.0.0.1 --port 3001 \
+  > "$reports/app.log" 2>&1 &
+server_pid=$!
+app_ready=0
+for _ in $(seq 1 90); do
+  if curl -fsS --max-time 3 http://127.0.0.1:3001/api/health/live >/dev/null 2>&1; then
+    app_ready=1
+    break
+  fi
+  if ! kill -0 "$server_pid" 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
+[ "$app_ready" = 1 ] || {
+  echo "FAIL: production app did not become ready (private log: $reports/app.log)"
+  exit 1
+}
+
+printf '\n=== Run authenticated result-sheet browser acceptance ===\n'
+node scripts/verify-phase10-result-sheet-browser.mjs \
+  > "$reports/browser.log" 2>&1 || {
+    echo "FAIL: authenticated result-sheet browser acceptance (private log: $reports/browser.log)"
+    if [ -s "$reports/browser-results.json" ]; then
+      node --input-type=module -e '
+        import {readFileSync} from "node:fs";
+        const report=JSON.parse(readFileSync(process.env.PHASE10_RESULT_SHEET_BROWSER_RESULT_FILE,"utf8"));
+        for(const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
+      '
+    fi
+    exit 1
+  }
+node --input-type=module <<'NODE'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const report = JSON.parse(readFileSync(process.env.PHASE10_RESULT_SHEET_BROWSER_RESULT_FILE, "utf8"));
+assert.equal(report.outcome, "PASS");
+assert.equal(report.sourceSha, process.env.PHASE10_RESULT_SHEET_BROWSER_SOURCE_SHA);
+assert.equal(report.checks.length, 6);
+assert.ok(report.checks.every((check) => check.outcome === "PASS"));
+for (const check of report.checks) console.log(`${check.name}: ${check.outcome}`);
+console.log(`PASS: Chrome browser version ${report.browser}`);
+console.log(`PASS: all six result-sheet scenarios on source ${report.sourceSha}`);
+NODE
+
+echo 'PASS: focused result-sheet browser acceptance; this is not whole-phase acceptance'

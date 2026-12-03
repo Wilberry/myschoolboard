@@ -71,7 +71,10 @@ export function ResultSheetEvidenceWorkspace({
     }
   }
   return (
-    <section className="school-card" aria-labelledby="evidence-title">
+    <section
+      className="school-card result-evidence-workspace"
+      aria-labelledby="evidence-title"
+    >
       <h2 id="evidence-title">Freeze result-sheet evidence</h2>
       <p>
         Requires an explicitly adopted school grading profile and complete

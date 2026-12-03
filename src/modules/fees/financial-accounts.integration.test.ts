@@ -1,10 +1,28 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
-import { writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 const context = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => context.headers }));
 import { verifyPhase9DatabaseIdentity } from "@/scripts/verify-phase9-disposable.mjs";
+import {
+  changeModuleNotification,
+  deliverModuleBatch,
+  readModuleInbox,
+} from "@/src/modules/notifications/module-inapp";
+import {
+  drainDelivery,
+  exactDeliveries,
+  expectPrivateNotification,
+} from "@/src/modules/notifications/testing/delivery-evidence";
+import {
+  createCatalogEntry,
+  reviewCatalogEntry,
+  releaseCatalogEntry,
+  readLibraryCatalog,
+} from "@/src/modules/learning-resources/catalog";
 import { prisma } from "@/src/lib/db";
 import { auth } from "@/src/lib/auth";
 import { env } from "@/src/lib/env";
@@ -49,6 +67,7 @@ const actors: Record<string, string> = {},
   members: Record<string, string> = {},
   cookies: Record<string, string> = {};
 const password = "Synthetic-financial-fixture-42";
+let temporaryEvidenceStorage: string | undefined;
 const flags = [
   "PHASE9_FEE_WRITE_ENABLED",
   "PHASE9_PAYMENT_EVIDENCE_ENABLED",
@@ -277,6 +296,12 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
   beforeAll(async () => {
     verifyPhase9DatabaseIdentity(process.env);
     for (const flag of flags) vi.stubEnv(flag, "true");
+    if (!process.env.PHASE9_EVIDENCE_STORAGE_DIR) {
+      temporaryEvidenceStorage = await mkdtemp(
+        join(tmpdir(), "myschoolboard-financial-evidence-"),
+      );
+      vi.stubEnv("PHASE9_EVIDENCE_STORAGE_DIR", temporaryEvidenceStorage);
+    }
     await prisma.school.createMany({
       data: [
         {
@@ -406,6 +431,8 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
         where: { id: { in: Object.values(actors) } },
       });
     }
+    if (temporaryEvidenceStorage)
+      await rm(temporaryEvidenceStorage, { recursive: true, force: true });
     await prisma.$disconnect();
     vi.unstubAllEnvs();
   });
@@ -779,6 +806,252 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
         .status,
     ).toBe(400);
   });
+  let financialParentDeliveries: string[] = [];
+  it("delivers published financial updates only through the independent current account policy", async () => {
+    vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED", "true");
+    const release = await prisma.feeAccountRelease.findFirstOrThrow({
+      where: {
+        schoolId: schoolA,
+        obligationId,
+        action: "PUBLISHED",
+        revision: 1,
+      },
+    });
+    await drainDelivery(schoolA, actors.owner);
+    await drainDelivery(schoolA, actors.owner);
+    const releases = await exactDeliveries(
+      schoolA,
+      "FeeAccountRelease",
+      release.id,
+      "PUBLISHED",
+      [members.parent, members.student],
+    );
+    const receipts = await exactDeliveries(
+      schoolA,
+      "FeeReceipt",
+      receiptId,
+      "RECORDED",
+      [members.parent, members.student],
+    );
+    for (const actor of ["student", "parent"]) {
+      const releaseDelivery = releases.find(
+        (row) => row.recipientMembershipId === members[actor],
+      )!;
+      const receiptDelivery = receipts.find(
+        (row) => row.recipientMembershipId === members[actor],
+      )!;
+      expect(releaseDelivery.id).not.toBe(receiptDelivery.id);
+      context.headers = new Headers({ cookie: cookies[actor] });
+      await expectPrivateNotification(schoolA, releaseDelivery.id, "my-fees");
+      await expectPrivateNotification(schoolA, receiptDelivery.id, "my-fees");
+      const inbox = await readModuleInbox(schoolA);
+      expect(JSON.stringify(inbox)).not.toContain(pupilId);
+      expect(JSON.stringify(inbox)).not.toContain(reference);
+    }
+    financialParentDeliveries = [...releases, ...receipts]
+      .filter((row) => row.recipientMembershipId === members.parent)
+      .map((row) => row.id);
+    context.headers = new Headers({ cookie: cookies.student });
+    for (const id of financialParentDeliveries) {
+      await expect(
+        changeModuleNotification(schoolA, id, {
+          action: "READ",
+          requestKey: randomUUID(),
+        }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    }
+    context.headers = new Headers({ cookie: cookies.unrelated });
+    // This unrelated fixture is a guardian with no currently eligible source.
+    await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    context.headers = new Headers({ cookie: cookies.foreign });
+    await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    vi.stubEnv("PHASE10_LIBRARY_ENABLED", "true");
+    context.headers = new Headers({ cookie: cookies.teacher });
+    const book = await createCatalogEntry(schoolA, {
+      kind: "PHYSICAL_BOOK",
+      title: "Synthetic permission intersection book",
+      author: "Synthetic author",
+      publisher: "Synthetic publisher",
+      isbn: null,
+      description: "Original fictional catalog metadata",
+      provenance: "Synthetic metadata solely for authorization verification",
+      requestKey: randomUUID(),
+      reason: "Synthetic separate catalog authority",
+    });
+    context.headers = new Headers({ cookie: cookies.owner });
+    await reviewCatalogEntry(schoolA, book.id, {
+      expectedRevision: 1,
+      action: "APPROVE",
+      requestKey: randomUUID(),
+      reason: "Synthetic independent catalog review",
+    });
+    const released = await releaseCatalogEntry(schoolA, book.id, {
+      expectedRevision: 1,
+      scope: "SCHOOL",
+      requestKey: randomUUID(),
+      reason: "Synthetic school catalog release",
+    });
+    context.headers = new Headers({ cookie: cookies.parent });
+    await expect(
+      readLibraryCatalog(schoolA, released.id),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    const source = await prisma.schoolSourceEvent.findFirstOrThrow({
+      where: {
+        schoolId: schoolA,
+        sourceType: "LibraryCatalogRelease",
+        sourceId: released.id,
+      },
+    });
+    expect(
+      (
+        await prisma.$queryRaw<
+          Array<{ allowed: boolean }>
+        >`SELECT can_read_module_notification(${schoolA},${source.id}::uuid,${actors.parent}) AS allowed`
+      )[0].allowed,
+    ).toBe(false);
+  }, 20000);
+  it("delivers payment decisions only to the exact active submitter and suppresses pending evidence after review", async () => {
+    vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_FINANCIAL_NOTIFICATIONS_ENABLED", "true");
+    vi.stubEnv("PHASE9_FEE_WRITE_ENABLED", "true");
+    vi.stubEnv("PHASE9_PAYMENT_REVIEW_ENABLED", "true");
+    await register("otheradmin", "SCHOOL_ADMIN");
+    for (let i = 0; i < 100; i++) {
+      const batch = await deliverModuleBatch(schoolA, actors.owner);
+      if (batch.failed)
+        throw Error(
+          `Synthetic prior financial delivery failed for ${batch.eventId}`,
+        );
+      if (!batch.processed) break;
+      if (i === 99)
+        throw Error("Synthetic financial queue exceeded bounded drain");
+    }
+    const evidence = await bankClaim(
+      "2500",
+      `P10-DECISION-${suffix.replaceAll("-", "").toUpperCase()}`,
+      obligationId,
+    );
+    const pendingSource = await prisma.schoolSourceEvent.findFirstOrThrow({
+      where: {
+        schoolId: schoolA,
+        sourceType: "PaymentEvidence",
+        sourceId: evidence.id,
+      },
+    });
+    const pendingBatch = await deliverModuleBatch(schoolA, actors.owner);
+    expect(pendingBatch).toMatchObject({ processed: true, failed: false });
+    const pendingRows = await prisma.$queryRaw<
+      Array<{ id: string; recipientMembershipId: string }>
+    >`SELECT d."id",d."recipientMembershipId" FROM "ModuleDelivery" d WHERE d."schoolId"=${schoolA} AND d."eventId"=${pendingSource.id}::uuid`;
+    expect(pendingRows).toHaveLength(1);
+    expect(pendingRows[0].recipientMembershipId).toBe(members.owner);
+    context.headers = new Headers({ cookie: cookies.owner });
+    const pendingInbox = await readModuleInbox(schoolA);
+    const pendingAlert = pendingInbox.items.find(
+      (item) => item.id === pendingRows[0].id,
+    );
+    expect(pendingAlert).toMatchObject({
+      text: "A school workflow update is available",
+      href: `/schools/${schoolA}/finance`,
+      read: false,
+    });
+    context.headers = new Headers({ cookie: cookies.admin });
+    expect(
+      (await readModuleInbox(schoolA)).items.some(
+        (item) => item.id === pendingRows[0].id,
+      ),
+    ).toBe(false);
+    const decision = await accepted(
+      VERIFY,
+      "owner",
+      {
+        evidenceId: evidence.id,
+        action: "REJECTED",
+        reason: "Synthetic independent rejection; no settlement occurred",
+      },
+      "decision",
+    );
+    const decisionSource = await prisma.schoolSourceEvent.findFirstOrThrow({
+      where: {
+        schoolId: schoolA,
+        sourceType: "PaymentVerificationDecision",
+        sourceId: decision.id,
+      },
+    });
+    const concurrent = await Promise.all([
+      deliverModuleBatch(schoolA, actors.owner),
+      deliverModuleBatch(schoolA, actors.owner),
+    ]);
+    expect(concurrent.some((batch) => batch.failed)).toBe(false);
+    for (let i = 0; i < 100; i++) {
+      const batch = await deliverModuleBatch(schoolA, actors.owner);
+      if (batch.failed)
+        throw Error(`Synthetic decision delivery failed for ${batch.eventId}`);
+      if (!batch.processed) break;
+      if (i === 99)
+        throw Error("Synthetic financial queue exceeded bounded drain");
+    }
+    const decisionRows = await prisma.$queryRaw<
+      Array<{ id: string; recipientMembershipId: string }>
+    >`SELECT d."id",d."recipientMembershipId" FROM "ModuleDelivery" d WHERE d."schoolId"=${schoolA} AND d."eventId"=${decisionSource.id}::uuid`;
+    expect(decisionRows).toHaveLength(1);
+    expect(decisionRows[0].recipientMembershipId).toBe(members.admin);
+    context.headers = new Headers({ cookie: cookies.admin });
+    const adminInbox = await readModuleInbox(schoolA);
+    const decisionAlert = adminInbox.items.find(
+      (item) => item.id === decisionRows[0].id,
+    );
+    expect(decisionAlert).toMatchObject({
+      text: "A school workflow update is available",
+      href: `/schools/${schoolA}/finance`,
+      read: false,
+    });
+    expect(JSON.stringify(decisionAlert)).not.toContain(evidence.id);
+    expect(JSON.stringify(decisionAlert)).not.toContain("P10-DECISION-");
+    expect(JSON.stringify(decisionAlert)).not.toContain(
+      "Synthetic independent rejection",
+    );
+    context.headers = new Headers({ cookie: cookies.owner });
+    expect(
+      (await readModuleInbox(schoolA)).items.some(
+        (item) => item.id === pendingRows[0].id,
+      ),
+    ).toBe(false);
+    expect(
+      await prisma.$queryRaw<
+        Array<{ count: number }>
+      >`SELECT count(*)::int AS count FROM "ModuleDeliverySuppression" WHERE "schoolId"=${schoolA} AND "deliveryId"=${pendingRows[0].id}::uuid`,
+    ).toEqual([{ count: 1 }]);
+    for (const name of ["otheradmin", "student"]) {
+      context.headers = new Headers({ cookie: cookies[name] });
+      const inbox = await readModuleInbox(schoolA);
+      expect(inbox.items.some((item) => item.id === decisionRows[0].id)).toBe(
+        false,
+      );
+    }
+    context.headers = new Headers({ cookie: cookies.foreign });
+    await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect(
+      await prisma.moduleDelivery.count({
+        where: { schoolId: schoolA, eventId: decisionSource.id },
+      }),
+    ).toBe(1);
+    expect(
+      await prisma.membership.findUnique({
+        where: { id: members.admin },
+        select: { isActive: true, role: true },
+      }),
+    ).toEqual({ isActive: true, role: "SCHOOL_ADMIN" });
+  }, 30000);
   it("applies approved waivers explicitly and reports exact amounts without currency mixing", async () => {
     const decisionId = await waiver("2000");
     await accepted(
@@ -874,6 +1147,19 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
       reason: "Synthetic financial visibility withdrawal",
     };
     await accepted(RELEASE, "owner", input, "release");
+    context.headers = new Headers({ cookie: cookies.parent });
+    expect(financialParentDeliveries).toHaveLength(2);
+    await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    for (const id of financialParentDeliveries) {
+      await expect(
+        changeModuleNotification(schoolA, id, {
+          action: "READ",
+          requestKey: randomUUID(),
+        }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    }
     expect(await accountRows("parent")).toEqual([]);
     expect((await (await call(RECEIPTS, "student")).json()).receipts).toEqual(
       [],
@@ -1005,6 +1291,7 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
       const path = process.env.PHASE9_BROWSER_FIXTURE_FILE;
       if (!/^\/tmp\/phase9-[A-Za-z0-9_-]+\.json$/.test(path))
         throw Error("Private fixture path required");
+      await register("otheradmin", "SCHOOL_ADMIN");
       await register("browserstudent", "STUDENT");
       await register("browserparent", "PARENT");
       const fresh = await pupil("Browser");
@@ -1034,6 +1321,7 @@ describe("Phase 9 released financial accounts and school-issued receipts", () =>
           password,
           categoryId,
           revisionId,
+          obligationId,
           sessionId,
           termId,
           classId,

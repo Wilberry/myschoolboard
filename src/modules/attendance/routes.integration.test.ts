@@ -11,6 +11,16 @@ import { auth } from "@/src/lib/auth";
 import { prisma } from "@/src/lib/db";
 import { env } from "@/src/lib/env";
 
+import {
+  changeModuleNotification,
+  readModuleInbox,
+} from "@/src/modules/notifications/module-inapp";
+import {
+  drainDelivery,
+  exactDeliveries,
+  expectPrivateNotification,
+} from "@/src/modules/notifications/testing/delivery-evidence";
+
 const tag = randomUUID();
 const a = `att-school-a-${tag}`;
 const b = `att-school-b-${tag}`;
@@ -46,6 +56,7 @@ const formData = (classId: string, enrollmentId: string) => ({
   marks: [{ enrollmentId, mark: "PRESENT" }],
 });
 let primaryRegister = "";
+let pendingDelivery = "";
 let secondaryRegister = "";
 
 function request(key: string, path: string, body: unknown) {
@@ -81,6 +92,7 @@ describe("Phase 6 tenant-scoped attendance submission and review", () => {
   beforeAll(async () => {
     for (const key of [
       "form",
+      "owner",
       "head",
       "principal",
       "foreign",
@@ -115,6 +127,7 @@ describe("Phase 6 tenant-scoped attendance submission and review", () => {
     });
     for (const [key, role, schoolId] of [
       ["form", "FORM_TEACHER", a],
+      ["owner", "SCHOOL_SUPER_ADMIN", a],
       ["head", "HEAD_OF_SECTION", a],
       ["principal", "PRINCIPAL", a],
       ["foreign", "HEAD_OF_SECTION", b],
@@ -289,6 +302,7 @@ describe("Phase 6 tenant-scoped attendance submission and review", () => {
   }, 45_000);
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma.school.deleteMany({ where: { id: { in: [a, b] } } });
     await prisma.session.deleteMany({
       where: { userId: { in: Object.values(users) } },
@@ -420,6 +434,75 @@ describe("Phase 6 tenant-scoped attendance submission and review", () => {
     );
   });
 
+  it("delivers the exact submitted event only to the current verified reviewer", async () => {
+    vi.stubEnv("PHASE10_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_MODULE_INAPP_ENABLED", "true");
+    vi.stubEnv("PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED", "true");
+    const submitted = await prisma.attendanceEvent.findFirstOrThrow({
+      where: {
+        schoolId: a,
+        registerId: primaryRegister,
+        eventType: "SUBMITTED",
+      },
+    });
+    await drainDelivery(a, users.owner);
+    await drainDelivery(a, users.owner);
+    const [row] = await exactDeliveries(
+      a,
+      "AttendanceEvent",
+      submitted.id,
+      "SUBMITTED",
+      [members.head],
+    );
+    pendingDelivery = row.id;
+    request("head", "/synthetic-inbox", {});
+    await expectPrivateNotification(a, row.id, "attendance-reviews");
+    for (const actor of ["form", "principal", "support", "admin"]) {
+      request(actor, "/synthetic-inbox", {});
+      expect(
+        (await readModuleInbox(a)).items.some((item) => item.id === row.id),
+      ).toBe(false);
+    }
+    for (const [actor, code] of [
+      ["foreign", "NOT_FOUND"],
+      ["", "UNAUTHENTICATED"],
+    ]) {
+      request(actor, "/synthetic-inbox", {});
+      await expect(readModuleInbox(a)).rejects.toMatchObject({ code });
+    }
+  });
+
+  async function assertSubmitterOutcome(
+    registerId: string,
+    eventType: "APPROVED" | "RETURNED",
+  ) {
+    const event = await prisma.attendanceEvent.findFirstOrThrow({
+      where: { schoolId: a, registerId, eventType },
+    });
+    await drainDelivery(a, users.owner);
+    await drainDelivery(a, users.owner);
+    const [row] = await exactDeliveries(
+      a,
+      "AttendanceEvent",
+      event.id,
+      eventType,
+      [members.form],
+    );
+    request("form", "/synthetic-inbox", {});
+    await expectPrivateNotification(a, row.id, "attendance");
+    request("support", "/synthetic-inbox", {});
+    expect(
+      (await readModuleInbox(a)).items.some((item) => item.id === row.id),
+    ).toBe(false);
+    await expect(
+      changeModuleNotification(a, row.id, {
+        action: "READ",
+        requestKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    return row.id;
+  }
+
   it("denies unverified grants, wrong stage and foreign reviewers", async () => {
     expect((await review("principal", primaryRegister, "APPROVE")).status).toBe(
       404,
@@ -449,6 +532,19 @@ describe("Phase 6 tenant-scoped attendance submission and review", () => {
     const response = await review("head", primaryRegister, "APPROVE");
     expect(response.status).toBe(200);
     expect((await response.json()).register.status).toBe("APPROVED");
+    await assertSubmitterOutcome(primaryRegister, "APPROVED");
+    request("head", "/synthetic-inbox", {});
+    expect(
+      (await readModuleInbox(a)).items.some(
+        (item) => item.id === pendingDelivery,
+      ),
+    ).toBe(false);
+    await expect(
+      changeModuleNotification(a, pendingDelivery, {
+        action: "READ",
+        requestKey: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
     expect((await review("head", primaryRegister, "RETURN")).status).toBe(409);
     const history = await prisma.attendanceEvent.findMany({
       where: { registerId: primaryRegister },
@@ -516,6 +612,31 @@ describe("Phase 6 tenant-scoped attendance submission and review", () => {
     const approved = await review("principal", secondaryRegister, "RETURN");
     expect(approved.status).toBe(200);
     expect((await approved.json()).register.status).toBe("RETURNED");
+    const delivery = await assertSubmitterOutcome(
+      secondaryRegister,
+      "RETURNED",
+    );
+    await prisma.membership.update({
+      where: { id: members.form },
+      data: { isActive: false },
+    });
+    try {
+      request("form", "/synthetic-inbox", {});
+      await expect(readModuleInbox(a)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
+      await expect(
+        changeModuleNotification(a, delivery, {
+          action: "READ",
+          requestKey: randomUUID(),
+        }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    } finally {
+      await prisma.membership.update({
+        where: { id: members.form },
+        data: { isActive: true },
+      });
+    }
   });
 
   it("refuses a partial class roster rather than defaulting a missing pupil to absent", async () => {

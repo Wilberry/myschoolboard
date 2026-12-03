@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { auth } from "@/src/lib/auth";
+import { prisma } from "@/src/lib/db";
 import { requireSchoolAccess } from "@/src/modules/tenancy/school-access";
 import { authorize } from "@/src/modules/authorization/policy";
 import { hasLessonReviewWorkspace } from "@/src/modules/lesson-notes/review-navigation";
@@ -33,7 +34,41 @@ async function SchoolDetailContent({
   const access = await requireSchoolAccess(session.user.id, schoolId);
 
   if (!access) {
-    notFound();
+    if (
+      process.env.PHASE10_INAPP_ENABLED !== "true" ||
+      process.env.PHASE10_MODULE_INAPP_ENABLED !== "true" ||
+      process.env.PHASE10_PERMISSION_NOTIFICATIONS_ENABLED !== "true"
+    ) {
+      notFound();
+    }
+
+    // Assignment alerts remain relevant after revocation. Verify the current
+    // school membership without granting class- or subject-level access.
+    const school = await prisma.school.findFirst({
+      where: {
+        id: schoolId,
+        isActive: true,
+        memberships: {
+          some: { userId: session.user.id, isActive: true, role: "TEACHER" },
+        },
+      },
+      select: { name: true },
+    });
+    if (!school) notFound();
+
+    return (
+      <main className="workspace">
+        <section className="workspace-content">
+          <h1>{school.name}</h1>
+          <p>
+            <Link href={`/schools/${encodeURIComponent(schoolId)}/inbox`}>
+              In-app notifications
+            </Link>
+          </p>
+          <Link href="/">Back to workspace</Link>
+        </section>
+      </main>
+    );
   }
   const canReviewLessonNotes = await hasLessonReviewWorkspace(access.principal);
 
@@ -189,6 +224,79 @@ async function SchoolDetailContent({
             </Link>
           </p>
         )}
+        <p className="setup-navigation">
+          <Link
+            href={`/schools/${schoolId}/notices`}
+            className="secondary-link"
+          >
+            Official school notices and in-app alerts
+          </Link>
+        </p>
+        {[
+          "TEACHER",
+          "FORM_TEACHER",
+          "HEAD_OF_SECTION",
+          "PRINCIPAL",
+          "STUDENT",
+          "SCHOOL_SUPER_ADMIN",
+        ].includes(access.principal.membership?.role ?? "") && (
+          <p className="setup-navigation">
+            <Link
+              href={`/schools/${schoolId}/class-announcements`}
+              className="secondary-link"
+            >
+              Class announcements
+            </Link>
+          </p>
+        )}
+        {access.principal.membership?.role !== "PARENT" && (
+          <p className="setup-navigation">
+            <Link
+              href={`/schools/${schoolId}/library`}
+              className="secondary-link"
+            >
+              Approved library catalog
+            </Link>
+          </p>
+        )}
+        {[
+          "TEACHER",
+          "FORM_TEACHER",
+          "HEAD_OF_SECTION",
+          "PRINCIPAL",
+          "STUDENT",
+          "SCHOOL_SUPER_ADMIN",
+        ].includes(access.principal.membership?.role ?? "") && (
+          <p className="setup-navigation">
+            <Link
+              href={`/schools/${schoolId}/learning-assignments`}
+              className="secondary-link"
+            >
+              Learning assignments and feedback
+            </Link>
+          </p>
+        )}
+        {process.env.PHASE10_INAPP_ENABLED === "true" && (
+          <p className="setup-navigation">
+            <Link
+              href={`/schools/${schoolId}/inbox`}
+              className="secondary-link"
+            >
+              In-app notifications
+            </Link>
+          </p>
+        )}
+        {access.principal.membership?.role === "SCHOOL_SUPER_ADMIN" &&
+          process.env.PHASE10_AUDIT_ENABLED === "true" && (
+            <p className="setup-navigation">
+              <Link
+                href={`/schools/${schoolId}/audit`}
+                className="secondary-link"
+              >
+                School audit evidence
+              </Link>
+            </p>
+          )}
         {access.principal.membership?.role === "STUDENT" && (
           <p className="setup-navigation">
             <Link

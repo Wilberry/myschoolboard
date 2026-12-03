@@ -1,5 +1,575 @@
 # Project Status
 
+## Phase 11 CLI process-termination recovery — 16 November 2026
+
+- **Phase and milestone:** Phase 11, local retention CLI termination and
+  at-least-once recovery; worktree based on `02ac6f5` with an uncommitted
+  test-only change.
+- **Requirement IDs addressed:** DEL-REQ-001 local process-termination
+  recovery evidence only; whole-phase requirement remains partial.
+- **Files and modules changed:** `src/modules/trash/lifecycle.integration.test.ts`
+  adds an allowlisted asynchronous CLI process helper and one authenticated
+  integration case. No application runtime changed.
+- **Database migrations:** None. A new local PostgreSQL 17 Compose test
+  container used tmpfs, no mounts and loopback port 5434. Prisma applied all
+  89 migrations, exact checksums passed 89/89, and only synthetic seed data
+  was used.
+- **Authorization implications:** The killed child and recovery invocation
+  independently attest the disposable database; the retry uses the current
+  authenticated platform operator path. No authorization bypass or audience
+  was added.
+- **Tests added:** Kill the CLI with SIGKILL while its due-case transaction is
+  blocked, verify no partial state/event/outbox is visible, then accept only a
+  complete commit or rollback and verify a fresh authenticated invocation
+  converges to one transition. Protected lesson and revision remain present.
+- **Tests executed and actual results:** Focused case 1/1; lifecycle file
+  15/15; Prisma generation/deployment, nonce preflight, 89/89 migration
+  checksums and synthetic seed passed.
+- **Build, lint and type-check:** Prettier, ESLint, TypeScript and
+  `git diff --check` passed. Full Vitest, Node guards, production build,
+  dependency audit and the official local wrapper were not run.
+- **Security and tenant-isolation considerations:** Only unique synthetic
+  records in the nonce-attested tmpfs database were mutated. D-063 protected
+  history remained retained; D-064 recipients remained pending.
+- **Known limitations:** This is local CLI transaction-outcome and fresh
+  process recovery evidence, not production scheduler, durable monitoring,
+  operational ownership, production identity or deployment restart acceptance.
+- **Deviations from documentation:** The initial marker-before-migration
+  attempt correctly failed Prisma's non-empty-schema guard; only the
+  test-created marker was removed, migrations were applied, then the marker
+  was recreated and re-attested before seeding.
+- **Documentation files updated:** Current status, traceability, operations
+  contract, acceptance gaps, milestone checklist and roadmap.
+- **Remaining tasks:** Verify approved production scheduling, identity,
+  monitoring, backlog/alerting and operational recovery; Phase 11 and
+  DEL-REQ-001 remain partial.
+- **Exit-gate result:** **PASS** for this local disposable recovery slice;
+  **BLOCKED** for whole DEL-REQ-001 acceptance.
+
+## Phase 11 retention CLI failure/retry acceptance — 14 November 2026
+
+- **Phase and milestone:** Phase 11, transactional retention failure and
+  fresh-process retry; source commit
+  `dd81156ba921aff4e5580520fdaa66099a8f7873`.
+- **Requirement IDs addressed:** DEL-REQ-001 local transaction/recovery
+  evidence only; whole-phase requirement remains partial.
+- **Files and modules changed:** `src/modules/trash/lifecycle.integration.test.ts`
+  now shares the existing allowlisted CLI process helper and adds a synthetic
+  outbox-failure/retry test. No application runtime was modified.
+- **Database migrations:** None. Fresh disposable PostgreSQL 17 passed all
+  89 exact migration checksums.
+- **Authorization implications:** The failing, retry and replay invocations
+  each use the actual current authenticated platform operator path and
+  independent disposable-database attestation. No authorization bypass or
+  recipient audience was added.
+- **Tests added:** One integration case verifies rollback after an outbox
+  trigger failure, fresh-process retry, protected-source retention and
+  idempotent replay.
+- **Tests executed and actual results:** Focused retry 1/1; lifecycle file
+  14/14; Node guards 221/221; full Vitest 532 passed, 1 skipped. Prisma
+  generation/deployment, 89/89 checksums, synthetic seed and nonce attestation
+  passed.
+- **Build, lint and type-check:** Prettier, ESLint, TypeScript, production
+  build and dependency audit passed; audit reported 0 vulnerabilities.
+- **Security and tenant-isolation considerations:** The trigger was unique to
+  this test's synthetic case, installed only in the nonce-attested disposable
+  DB and removed in `finally`. Failed execution left lifecycle state/event/
+  outbox unchanged; successful retry retained the lesson and revisions and
+  appended a single immutable event/outbox pair. D-063 and D-064 remain in
+  force.
+- **Known limitations:** This is controlled transaction rollback plus a new
+  process retry, not SIGKILL/process-crash or production scheduler restart
+  acceptance. Durable metrics, alerting, backlog monitoring, production
+  identity/cadence and runbook remain outstanding.
+- **Deviations from documentation:** `npm ci`, the `verify:local` wrapper and
+  GitHub Actions were not run; sequential equivalent local gates passed.
+- **Documentation files updated:** Failure/retry candidate, cumulative
+  verification, operations contract, requirements traceability, roadmap and
+  documentation index.
+- **Remaining tasks:** Verify approved production retention scheduling,
+  monitoring and operational recovery; DEL-REQ-001 and Phase 11 remain partial.
+- **Exit-gate result:** **PASS** for this local disposable failure/retry slice
+  and cumulative local gates; **BLOCKED** for whole DEL-REQ-001 acceptance.
+
+## Phase 11 authenticated retention CLI acceptance — 13 November 2026
+
+- **Phase and milestone:** Phase 11, authenticated local operator-command
+  acceptance at source `98507e69e448ceb0905acfb88d3be96f60787973`.
+- **Requirement IDs addressed:** DEL-REQ-001 local operational-evidence
+  subset only; whole-phase acceptance remains partial.
+- **Files and modules changed:** `src/modules/trash/lifecycle.integration.test.ts`
+  adds a separate child-process test of the existing retention CLI.
+- **Database migrations:** None added or modified. A fresh PostgreSQL 17
+  mountless-tmpfs disposable database passed all 89 exact migration checksums.
+- **Authorization implications:** The child independently attests before
+  authentication and enables the retention flag only after a current platform
+  operator session. Missing/mismatched attestation, missing authentication and
+  a teacher session fail closed. No audience, endpoint or production identity
+  was added.
+- **Tests added:** One authenticated subprocess case covers rejected and
+  authorized invocations, safe output, immutable evidence retention and replay.
+- **Tests executed and actual results:** Focused case 1/1; lifecycle file
+  13/13; Node regression guards 221/221; full Vitest 531 passed, 1 skipped.
+  Prisma generation/deployment, synthetic local seed, exact 89/89 checksums
+  and disposable nonce attestation passed.
+- **Build, lint and type-check:** Prettier, ESLint, TypeScript, production
+  build and dependency audit passed; audit reported 0 vulnerabilities.
+- **Security and tenant-isolation considerations:** Only synthetic data in the
+  nonce-attested disposable DB was mutated. The expiry fixture changed only
+  its synthetic case timestamp; protected source content, revisions, immutable
+  lifecycle event and outbox remained. D-063 protected history is not purged;
+  D-064 unsupported notification audiences remain pending.
+- **Known limitations:** This does not verify a production scheduler,
+  service identity, cadence, durable telemetry, backlog/freshness monitoring,
+  alerts, crash/restart exercise or production recovery procedure. No browser
+  was required or run. DEL-REQ-001 remains partial.
+- **Deviations from documentation:** The `verify:local` wrapper and `npm ci`
+  were not run; the wrapper begins with the CI-only `npm run ci` command.
+  Equivalent local gates ran sequentially. No GitHub Actions were used.
+- **Documentation files updated:** CLI acceptance record, operations
+  contract, cumulative verification, requirements traceability, roadmap and
+  documentation index.
+- **Remaining tasks:** Define and verify approved production scheduling,
+  identity, monitoring and restart/recovery operations; reconcile remaining
+  supported lifecycle sources and Phase 10 acceptance.
+- **Exit-gate result:** **PASS** for local authenticated CLI acceptance and
+  cumulative local gates; **BLOCKED** for DEL-REQ-001 whole-phase acceptance
+  and production readiness.
+
+## Phase 11 local retention telemetry checkpoint — 13 November 2026
+
+- **Phase and milestone:** Phase 11, local retention-run observability,
+  implemented at `e2925ee2f9b810fa2a3652e19451f7cb726faa98`.
+- **Requirement IDs addressed:** DEL-REQ-001 operational evidence subset only;
+  requirement and phase remain partial.
+- **Files and modules changed:** `scripts/run-phase11-retention.ts`,
+  `scripts/phase11-retention-operator.mjs`,
+  `scripts/phase11-retention-telemetry.mjs`,
+  `scripts/phase11-retention-telemetry.test.mjs`, `package.json`, and the
+  telemetry, operations, cumulative, traceability, acceptance-gap, and roadmap
+  documents.
+- **Database migrations:** None added or modified. Fresh PostgreSQL 17.11
+  applied and verified the existing 89 migrations.
+- **Authorization implications:** The local command still attests the
+  disposable DB before reading the current platform-operator session and only
+  enables Phase 11 after authentication. The actual operator command was not
+  invoked. No API route or audience was added.
+- **Tests added:** 14 dependency-free Node tests for record validation,
+  sensitive-field omission, attestation/auth ordering, bounded results,
+  cleanup and failure outcomes.
+- **Tests executed and actual results:** Focused telemetry tests 14/14;
+  Node guards 221/221; lifecycle integration 12/12; `npm test` 530 passed,
+  1 skipped across 58 passed and 1 skipped files. Migration checksums 89/89;
+  Prisma generation, deployment, disposable preflight and synthetic seed
+  passed.
+- **Build, lint and type-check:** Prettier, ESLint, TypeScript, production
+  build with synthetic local configuration and dependency audit passed; audit
+  reported 0 vulnerabilities.
+- **Security and tenant-isolation considerations:** The report is allowlisted,
+  emits no raw exception, user/school/case ID, SQL, cookie or content, and
+  reports `physicalDeletes: 0`. D-063 protected history remains non-purgeable;
+  D-064 unsupported notification audiences remain pending.
+- **Known limitations:** Local stdout/stderr is not durable operational
+  telemetry. Backlog measurement and alerting remain false/unconfigured.
+  Production scheduler, named ownership, alerting, restart/recovery and
+  authenticated operator-run evidence remain outstanding. One Vitest test was
+  skipped and is not reported as passing.
+- **Deviations from documentation:** The initial fresh DB attempt stopped
+  before migration at Prisma P3005 because the nonce marker was created too
+  early. Only that test-created marker was removed from the disposable DB;
+  migration deployment and exact checksums then passed. No source migration
+  changed. `npm ci` and the official wrapper were not run because dependency
+  manifests were unchanged; local gates ran sequentially.
+- **Documentation files updated:** Telemetry candidate, retention operations
+  contract, cumulative verification, acceptance gaps, traceability,
+  functional requirement status, documentation index, roadmap and this status.
+- **Remaining tasks:** Approve and validate production scheduling/identity,
+  durable freshness/backlog/failure monitoring and restart/recovery; assess
+  remaining supported lifecycle sources.
+- **Exit-gate result:** **PASS** for local telemetry and cumulative local
+  gates; **BLOCKED** for DEL-REQ-001 whole-phase acceptance and production
+  readiness.
+
+## Phase 10 submission-revision notification acceptance — 13 November 2026
+
+At source `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`, the guarded authenticated
+learning browser passed **10/10**; the three selected source integration and
+fixture tests passed **3/3** (22 unrelated tests filtered). The fresh,
+nonce-attested PostgreSQL 17 mountless-tmpfs database was loopback-only, all
+**89/89 migration checksums** passed, Prisma generation and production build
+passed, and the complete runner exited 0 after application, database,
+synthetic fixture and Chrome-profile cleanup. Node regression guards passed
+**207/207**, Prettier, ESLint and TypeScript passed, and the dependency audit
+reported **0 vulnerabilities**.
+
+The new scenario verified actual pending `LearningSubmissionRevision`
+delivery only to the exact task-author teacher, generic/private content,
+read state, authorized deep link, idempotent sequential worker replay,
+unauthorized-recipient exclusion, axe/overflow at 375/768/1280px, and
+suppression after independent teacher review. No runtime authorization,
+schema, migration, recipient contract or dependency changed. Full Vitest and
+the official `verify:local` wrapper were not rerun. Phase 10/11 remain partial;
+see the [candidate evidence](../quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md).
+
+## Teacher-assignment notification acceptance — 13 November 2026
+
+At source `29f9b8dd9fda46b549b6e03dac8ac935961927b4`, the guarded authenticated
+teacher-assignment browser passed **6/6** Chrome scenarios. The focused source
+integration test and fixture staging each passed **1/1**; a fresh
+nonce-attested, loopback-only PostgreSQL 17 tmpfs database verified all
+**89/89 migration checksums**, Prisma generation and the production build.
+The runner exited 0 after cleaning up its database, application, fixture files
+and private Chrome profile. It verified actual authorized assignment
+creation/revocation/replacement, delivery only to the current School Super
+Admin and exact active target teacher, idempotency, replacement isolation,
+generic history, owner-only audit, persisted read state, deep links,
+responsive axe checks and sign-out.
+
+The former target remained an active teacher and retained generic notifications
+for events addressed to that account; the browser verified that the account
+did not receive the replacement teacher's event. This does not claim
+assignment revocation disables the teacher's membership or deletes immutable
+history. No membership/ScopeGrant, operational lifecycle or Phase 11 trash
+recipient was enabled. At the same source, Node guards passed **207/207**,
+Prettier, ESLint and TypeScript passed, and `npm audit --audit-level=high`
+reported **0 vulnerabilities**. At that checkpoint, the full Vitest suite and
+official `npm run verify:phase9:local` wrapper had not been rerun. The full
+current-source local gates subsequently passed at
+`64eb68ea662b4f096328f3205b2db65000b68e25`; the official wrapper remains
+unrun. At this teacher-assignment checkpoint, the next browser gaps were
+`LearningSubmissionReview` delivery and the post-decision
+`PaymentVerificationDecision` action; both were subsequently verified.
+Permission-audit audiences remain pending under D-064, and persisted BFCache
+remains unverified under private `no-store`. Phase 10 and Phase 11 remain
+**PARTIAL**. See the
+[cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md),
+[source/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md),
+and [acceptance gaps](../quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md).
+
+## Latest acceptance update — 13 November 2026
+
+At source `001657098ff086f5fc9406f6f8c296804668889f`, the guarded authenticated
+family/report/finance browser passed **3/3** on a fresh nonce-attested,
+mountless PostgreSQL 17 tmpfs database bound only to loopback. Prisma
+generation, fresh migrations, **89/89 exact checksums**, report fixture chain
+5/5, finance fixture test 1/1 and the production build passed. The scenarios
+covered parent-first report notification/read/deep link/acknowledgment and
+pupil unlock; hidden-tab/history, report withdrawal, axe at 375/768/1280px;
+and pending financial evidence, independent review, guardian-only account and
+receipt access, unrelated/student denial, deep link and withdrawal. The runner
+exited 0 after owned DB, app, fixture and Chrome-profile cleanup; ports 5434
+and 3001 were free. A first fixture attempt failed before browser startup due
+to missing in-file report source prerequisites; the runner was corrected to
+execute the ordered prerequisite chain. This earlier 3/3 run did not itself
+cover a dedicated browser guardian-revocation mutation, sign-out,
+notification-body privacy or persisted-BFCache restoration. The later family
+browser passed 4/4 at
+`86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, including exact active-submitter
+PaymentVerificationDecision delivery, generic financial content, replay,
+read/deep-link privacy, revocation and sign-out. Phase 10 and Phase 11 remain
+PARTIAL. See the [cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md)
+and [source/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md).
+
+At source `a831f455946d53dd7382e283f60fe614b392d538`, the guarded
+attendance-correction browser passed **5/5** authenticated scenarios after
+the source integration file passed **13/13**, all **89/89 migration
+checksums** were verified, and the production build passed. It confirmed
+pending correction delivery to the exact section reviewer and approved
+decision delivery to the exact active requester; stale, wrong-section,
+support and foreign-school accounts were denied, and private payloads omitted
+pupil IDs, marks and correction reasons. Both correction read/deep links,
+responsive axe checks and signed-out denial passed. The full runner exited 0
+after database, fixture, application and browser cleanup; ports 5434 and 3001
+were free. This does not complete ATT-REQ-001 or cumulative P10-08. See the
+[cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md)
+and [acceptance gaps](../quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md).
+
+At integration source `e599b2d512dbd805e01ae6df73d6348bffa7360e`, the fresh
+nonce-attested class/library browser runner passed **13/13** authenticated
+scenarios (class 6/6, library 7/7). It bootstrapped PostgreSQL 17 on loopback
+with mountless tmpfs, applied and checksum-verified all 89 migrations, staged
+synthetic-only fixtures, generated Prisma Client, built the production app,
+and completed Chrome/axe checks. The first attempts exposed a duplicate
+synthetic Form Teacher fixture and a runner that had not enabled raster
+inspection; both were fixed without relaxing assertions. The final complete
+runner exited 0, removed its owned database/browser resources, left ports 5434
+and 3001 free, and the integration worktree was clean. This evidence covers
+the current class and catalog browser slices only, not full P10-07/P10-08.
+See the [source-event/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+and [retention operations contract](../quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md).
+
+At academic-browser source `1c31189da76fead5261dfaa394e9d7f16a841588`, the
+guarded lesson-notification workflow passed **3/3** on a fresh nonce-attested
+PostgreSQL 17 tmpfs database with **89/89 exact migration checksums**,
+synthetic teacher/reviewer/student/parent/foreign accounts, and a production
+build. The workflows confirmed exact teacher submission, independent reviewer
+authorization, current pupil notification and release, parent/foreign-school
+denial, inbox read/deep link, and withdrawal suppression without duplicate
+redelivery. The runner exited 0, removed its owned database, browser profile,
+fixture and asset storage, and left ports 5434 and 3001 free. This does not
+cover attendance corrections or full P10-07/P10-08; Phase 10 and Phase 11
+remain PARTIAL. See the
+[cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
+At security-browser source `f4b9e5d0af2cff842f09cbc623edf9f4a800a449`, the
+guarded authenticated account-security workflow passed **5/5** on a fresh
+nonce-attested PostgreSQL 17 tmpfs database with all **89/89 exact migration
+checksums** and a successful production build. It verified private self-evidence,
+account/platform notification read state and deep links, worker authorization,
+role revocation, responsive/accessibility/privacy controls, cross-tab sign-out
+and old-cookie replay denial. The run performed a real credential change and
+verified its current-subject in-app delivery and idempotent replay. The runner
+exited 0, removed its database and synthetic/browser temporary resources, and
+left ports 5434 and 3001 free. Permission-audit notification recipients remain
+pending under D-064; full P10-07/P10-08 and both phase statuses remain PARTIAL.
+See the
+[cumulative verification](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
+The sequential CI-equivalent local gates also passed at that same code source:
+PostgreSQL 17 fresh bootstrap and all **89/89 exact migration checksums**,
+**207/207 Node guards**, **527/527 Vitest tests across 58/58 files**,
+formatting, ESLint, TypeScript, production build and `npm audit
+--audit-level=high` (**0 vulnerabilities**). Node v22.23.2 and npm 10.9.8
+were used; the disposable database was removed and port 5434 was free. These
+results precede this documentation-only evidence update and do not close
+unverified source-specific browser or policy gates.
+
+The clean learning-browser rerun passed **8/8** at source
+`47808369b17a9b9f1fda1f49a80b58198ea6a5b8`. It used a fresh nonce-attested
+mountless PostgreSQL 17 tmpfs database, verified all 89 migration checksums,
+passed the focused synthetic fixture test and production build, and exited 0
+after Chrome/profile, fixture and owned-container cleanup. This supersedes the
+earlier blocked learning rerun recorded below; it does not close cumulative
+P10-08 acceptance. `P10-TASK-BR-07` and `P10-TASK-BR-08` now have clean
+authenticated evidence for approved asset-rights intersection and actual
+enrollment revocation, including their positive authorization baselines.
+
+The Phase 11 review confirmed exact 30/90-day expiry boundary behavior,
+bounded (100 per stage) operator processing, transactional event/outbox
+capture, conflict deferral, idempotent rerun, failure rollback/retry and
+protected-history retention in the focused 12/12 lifecycle suite. Production
+scheduler cadence/restart operations, backlog/failure monitoring and an
+operational runbook remain unverified. Keep D-063 history non-purgeable and
+D-064 trash notifications pending. Phase 10 and Phase 11 remain **PARTIAL**;
+the remaining P10-07/P10-08 and DEL-REQ-001 gates are listed in the
+[acceptance gaps matrix](../quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md).
+
+## Controlled Phase 10–11 integration — 11 November 2026
+
+The isolated branch `integration/phase10-11-d064` reconciles the separate
+Phase 10 and Phase 11 development histories without merging either to `main`.
+The combined migration inventory is 89 (87 Phase 10 plus the two additive
+Phase 11 migrations); published migration files remain unchanged. Phase 11
+lesson-draft trash, immutable `TrashEvent` and `TrashEventOutbox` are present
+beside Phase 10's typed source-event/delivery architecture. Under D-064 no
+audience resolver is registered for trash events, so the lifecycle outbox
+remains capture-only and undisclosed; no actor/subject recipient is inferred.
+The branch is not accepted until full Phase 10/11 requirements and release
+gates pass. PRs #111 and #112 remain draft.
+
+The focused lifecycle suite now passes 12/12 on a fresh nonce-attested 89
+migration database; the 87-to-89 forward upgrade preserved synthetic identity
+and membership counts. Integrated formatting, ESLint and TypeScript also pass.
+A current fresh integrated run at `839744e55df1c381de9821e7302eb16ab5cd8ed1`
+passed all 89 exact migration checksums, lifecycle integration 12/12,
+production build and authenticated Phase 11 browser 7/7, including retention
+boundaries, legal holds, restoration, revocation and accessibility. This is
+the supported lesson-draft lifecycle slice, not whole DEL-REQ-001 acceptance.
+The earlier 527-test, 207-guard and dependency-audit results remain tied to
+their recorded source checkpoint, not a current-HEAD cumulative rerun. See the
+[controlled integration checkpoint](../quality/PHASE10_11_CONTROLLED_INTEGRATION_20261111.md).
+
+Focused authenticated Phase 10 browser evidence includes notices/inbox (12/12),
+attendance notifications (4/4), result-sheet notifications (6/6), and learning
+assignments (8/8, including terminal identity revocation, audited enrollment
+withdrawal and approved asset-rights intersection). The fresh notice run at
+`87b7c9df2d2a74a124bd74ac40dd5e9b5f38c4ce` also passed the 15-test notice
+integration file, all 89 migration checksums, the production build and axe
+checks. On history return after withdrawal, the page reauthorized and denied the
+notice; genuine BFCache persistence was not exercised because Chromium excluded
+the private `no-store` response.
+
+The latest learning run at
+`64c7333376c0960a50f1a66c73f9d443a7227f86` regenerated Prisma Client, verified
+all 89 migration checksums, built the production app and used Chrome
+148.0.7778.96 with axe-core. These are source-specific slices, not cumulative
+P10-08 acceptance; Phase 10/11 remain PARTIAL. See the
+[12 November cumulative verification checkpoint](../quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md).
+
+At `20d82ffd290d3232b1bb2ea9d2464bd61781c72d`, all seven Phase 10 browser
+harnesses share bounded Chrome process-group shutdown and private-profile
+cleanup. The focused cleanup test passed 2/2, and local Chrome startup/shutdown
+smoke passed. This does not add authenticated application-browser evidence;
+the disposable database preflight stopped before connecting because the
+required test-database attestation was not configured.
+
+At `39e07c670f6f03c081cdc7efe5e8716c452edbec`, the auth/security integration
+suite passed 9/9 on a fresh nonce-attested PostgreSQL database with all 89
+checksums verified. It exercised synthetic credential set/change/removal,
+current-subject delivery, authentication/session/logout evidence, and access
+revocation. P10-07 remains partial because supported-source coverage is not a
+fresh cumulative acceptance run and D-064 audiences stay pending.
+
+At `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`, a fresh mountless PostgreSQL 17
+tmpfs database passed nonce attestation and all 89 exact migration checksums;
+the Phase 11 lifecycle integration suite passed 12/12. The service was removed
+afterward. The overall shell wrapper returned 1 only in a final summary grep;
+the Vitest command itself passed. This did not rerun the browser, production
+build or cumulative suite. DEL-REQ-001 remains partial because protected
+history is `PURGE_BLOCKED`, no production scheduler or generic source adapter
+is present, and D-064 keeps trash notifications pending.
+
+The learning-browser run at `2221091cad22fdebdb9950c2308d1b95102636e4`
+recorded 8/8 scenario assertions, including a positive same-session
+pre-withdrawal assignment/submission read, but its process exited nonzero
+during teardown because the cleanup helper was not imported. The helper import
+is fixed at `eb09316d59d4c6f3b9d3181966bfd67929fb17d8`; report writing now
+propagates teardown failures at `1ea346287cd98bd0d26ef7e15a324f683f0bf5d8`.
+A guarded rerun stopped before DB creation because an unrelated local SSH
+listener occupied required port 3001. Current-source learning browser
+acceptance remains blocked; no shared listener was terminated.
+
+## Phase 10 permission-change evidence — 9 November 2026
+
+P10-07 now has an additive immutable Membership/ScopeGrant audit adapter,
+source/outbox atomicity and an owner-only metadata projection. Actor remains
+unrecorded where no trusted mutation actor exists; unsupported permission
+notifications remain pending under owner-approved D-064. Credential-change
+evidence has a passing focused integration test. Actual local evidence: 207
+guards, 23/23 assignment tests,
+515/515 cumulative Vitest tests (57 files), TypeScript, Prisma generation,
+87 exact checksums and fresh bootstrap, formatting, lint, production build and
+zero-vulnerability dependency audit. At that checkpoint, the repository-native
+Chromium/axe harness was unavailable; subsequent local Chrome/axe browser runs
+are recorded above. Remaining operational source contracts and full P10-08
+browser/privacy acceptance remain open.
+See the
+[permission audit checkpoint](../quality/PHASE10_PERMISSION_AUDIT_20261109.md).
+
+## Phase 10 security notification delivery — 8 November 2026
+
+Actual account-security outbox events now deliver to their current subject or,
+for unknown failures, current platform operators through a separate channel.
+Atomic 100-recipient pages, bounded failures/cooldown/reasoned replay, read/unread,
+terminal suppression, private APIs/UI and authenticated local CLI are verified.
+Actual checks: 207 guards, 512 Vitest tests, 83 exact/fresh migrations, static/build
+checks and five native Chromium workflows, including actual CLI role revocation.
+Remaining P10-07/P10-08 gates stay open. See the
+[delivery checkpoint](../quality/PHASE10_SECURITY_INAPP_20261108.md).
+
+## Phase 10 account-security evidence — 8 November 2026
+
+Actual session mutations capture immutable minimal evidence/outbox records;
+reviewed BetterAuth hooks cover email authentication and logout outcomes. Logout
+failure cannot falsely confirm revocation, failed mandatory audits withhold
+credentials, and raw router error logging is intercepted. Own-account and current
+platform-only readers/UI preserve school isolation. Actual checks: 207 guards,
+504 Vitest tests, 82 exact/fresh migrations, build/static checks and four native
+Chromium privacy/accessibility/security workflows. Source notification delivery,
+permission/credential-change coverage and remaining P10-08 gates stay open. See
+[authentication checkpoint](../quality/PHASE10_AUTHENTICATION_SECURITY_20261108.md).
+
+## Phase 10 subscription-boundary observations — 8 November 2026
+
+A current-platform-operator worker observes persisted expiry using database time,
+with bounded concurrent/idempotent capture and transactional immutable source and
+outbox records. Restricted platform metadata reads preserve inactive-school
+academic denials. School delivery remains pending until its operational reader
+exists. See the [boundary checkpoint](../quality/PHASE10_SUBSCRIPTION_BOUNDARIES_20261108.md).
+P10-07 and P10-08 remain partial.
+
+## Phase 10 module retry and paged recovery — 8 November 2026
+
+An actual 101-recipient fault-injection scenario exposed and fixed unnecessary
+membership-insert revocation rescans using a forward migration. The 21-test
+source suite passes, preserving terminal revocation and its real transaction
+race. Five failures, cooldown, dead-letter/concurrent reasoned replay, rollback
+and multi-page recovery are verified; all intended recipients receive once.
+See the [recovery checkpoint](../quality/PHASE10_MODULE_RECOVERY_20261108.md).
+P10-07/P10-08 remain partial.
+
+## Phase 10 academic notification adapters — 8 November 2026
+
+Attendance, corrections, lessons and result-sheet review add seven source-owned
+contracts (18 total), with current exact section/teacher/pupil authorization.
+Correction source capture brings the immutable envelope registry to 38 tables.
+Actual local checks: 207 guards, 493 Vitest tests, 77 exact migration checksums,
+independent fresh bootstrap, lint, TypeScript, formatting and production build.
+P10-07 operational/security adapters and P10-08 remain open. See the
+[academic checkpoint](../quality/PHASE10_ACADEMIC_NOTIFICATIONS_20261108.md).
+
+## Phase 10 report/financial alerts and unified inbox — 8 November 2026
+
+Six additional explicit report/acknowledgment/account/receipt/reconciliation source
+contracts preserve parent-first and independent financial visibility. A private
+unified inbox keeps channel authorization separate. Delivery validation locks the
+recipient membership against revocation; a forced real PostgreSQL race test passes.
+Actual evidence: 207 guards, 492 Vitest tests, exact 76 migrations/fresh bootstrap,
+three family Chromium workflows and scoped fee-versus-library denial. Eleven
+source contracts now exist; remaining P10-07/P10-08 gates stay open. See the
+[family checkpoint](../quality/PHASE10_REPORT_FINANCIAL_NOTIFICATIONS_20261108.md).
+
+## Phase 10 source capture and learning/resource adapters — 8 November 2026
+
+Thirty-six school ledgers capture minimal immutable source envelopes/outbox rows
+transactionally, without history backfill. Five explicit current-recipient
+contracts deliver task review/work/feedback, catalog and approved-asset updates;
+unknown source contracts stay pending. Actual local verification: 207 guards,
+490 Vitest tests, 75 exact migration checksums, fresh bootstrap and seven
+learning/audit Chromium workflows passed. P10-07 remains partial and P10-08 open.
+See the [source checkpoint](../quality/PHASE10_SOURCE_ADAPTER_CHECKPOINT_20261108.md).
+
+## Phase 10 registered audit inspection — 8 November 2026
+
+P10-07 now includes owner-only minimal metadata inspection across 33 registered
+school ledgers, with current tenant/role checks, exact bounded cursors and private
+UI. Actual PostgreSQL permission/revocation/pagination and Chromium accessibility/
+cross-tab sign-out checks pass. Notification source adapters and the complete
+security-audit pipeline remain outstanding; whole Phase 10 remains PARTIAL.
+See the [audit checkpoint](../quality/PHASE10_AUDIT_INSPECTION_20261108.md).
+
+## Phase 10 learning assignments — 8 November 2026
+
+P10-06 now implements explicit owner policies, exact teacher/Form task authority,
+independent review, immutable release/withdrawal and current verified pupil work
+with immutable teacher feedback and policy-controlled resubmission. Eleven
+PostgreSQL tests and five authenticated native Chromium workflows pass. Fresh
+73-migration bootstrap passes. P10-07 and cumulative P10-08 remain outstanding;
+Phase 10 is not merge-ready. See the
+[learning checkpoint](../quality/PHASE10_LEARNING_CHECKPOINT_20261108.md).
+
+## Phase 10 catalog and raster assets — 8 November 2026
+
+P10-04/P10-05 implement versioned physical/digital catalog metadata, independent
+review, typed audiences, quarantine/inspection, independent rights, private raster
+delivery and withdrawal. Seven authenticated Chromium workflows passed.
+P10-06/P10-07 and full P10-08 remain outstanding; Phase 10 is not merge-ready.
+See the [catalog checkpoint](../quality/PHASE10_LIBRARY_ASSETS_CHECKPOINT_20261107.md).
+
+## Phase 10 notices and class channel — 7 November 2026
+
+Independent development branch / draft PR #111: P10-01/P10-02 now have 12 actual
+authenticated native Chromium scenarios, including terminal revocation, retries,
+stale responses, sign-out, accessibility and printing. P10-03 adds a separate
+class channel and durable class inbox; six class Chromium scenarios passed.
+P10-04–08 remain incomplete; Phase 10 is not merge-ready.
+See [current checkpoint](../quality/PHASE10_NOTICES_CLASS_ACCEPTANCE_20261107.md).
+
+## Phase 10 engineering analysis — 6 November 2026
+
+**COM-REQ-001 / LIB-REQ-001 / AUD-REQ-001: analysis prepared; implementation and
+Phase 10 acceptance remain outstanding.** Verified starting main:
+`d4459d827e8529ea8daddb73f7e842d8c47c12ab`, including accepted Phases 8 and 9.
+The isolated analysis records actual implementation gaps, separate notice/class
+permissions, resource rights/quarantine/storage, transactional in-app notification
+and audit architecture, additive schema sequence and work packages P10-01–08.
+First safe implementation milestone: owner-published official notices plus
+current verified recipient access and deduplicated in-app delivery (P10-01/02).
+No runtime/schema/migration/dependency changes, database writes, external sends,
+main merge or deployment are part of this analysis. Historical Phase 9 acceptance
+below remains unchanged. See
+[Phase 10 analysis and verification](../quality/PHASE10_ENGINEERING_ANALYSIS_20261106.md).
+
 ## Current Phase 9 local acceptance — 6 November 2026
 
 **FEE-REQ-001: implemented, locally accepted, and merged into development `main` via PR #108.**
@@ -60,7 +630,6 @@ No main, worktree, actions, shared DB, or deployment changed.
 See `docs/quality/PHASE9_DISPOSABLE_DATABASE_VERIFICATION_RUNBOOK.md`
 and D-P9-008 / ADR-P9-008.
 
-
 ## Phase 9 — explicit applied fee waivers with anti-overcredit (AUTHORED, NOT VERIFIED; 2026-10-16)
 
 The isolated `feature/phase9-fees-payments-foundation` branch
@@ -98,7 +667,6 @@ Phase 8 and Phase 9 acceptance remain NOT VERIFIED/BLOCKED.
 See `docs/quality/PHASE9_APPLIED_WAIVER_CHECKPOINT_20261016.md`
 and D-P9-007 / ADR-P9-007.
 
-
 ## Phase 9 — advisory waiver/correction proposals (AUTHORED, NOT VERIFIED; 2026-10-16)
 
 Isolated branch `feature/phase9-fees-payments-foundation` now adds
@@ -120,7 +688,6 @@ shared database, GitHub Actions or deployment was touched.
 FEE-REQ-001 and Phase 9 acceptance remain BLOCKED.
 See `docs/quality/PHASE9_FEE_ADJUSTMENT_PROPOSALS_CHECKPOINT_20261016.md`,
 D-P9-006, ADR-P9-006.
-
 
 ## Phase 9 — audited internal manual allocation reversal (AUTHORED, NOT VERIFIED; 2026-10-16)
 
@@ -152,7 +719,6 @@ shared database work performed. Phase 8 remains separately
 unaccepted. Full Phase 9 FEE-REQ-001 remains PARTIAL/BLOCKED.
 See `docs/quality/PHASE9_MANUAL_REVERSAL_CHECKPOINT_20261016.md`,
 D-P9-005 and ADR-P9-005.
-
 
 ## Phase 9 — manual reviewed-claim allocation preview (AUTHORED, NOT VERIFIED, 2026-10-16)
 
@@ -187,7 +753,6 @@ Neither main, the Phase 8 verification worktree nor any shared DB was
 modified. FEE-REQ-001 and Phase 9 acceptance remain BLOCKED.
 See `docs/quality/PHASE9_MANUAL_ALLOCATION_CHECKPOINT_20261016.md`;
 D-P9-004 / ADR-P9-004.
-
 
 ## Phase 9 — unverified bank-reference claims and independent review (AUTHORED; 2026-10-16)
 
@@ -230,7 +795,6 @@ D-P9-003 and ADR-P9-003. Next: actual disposable-PostgreSQL
 verification before acceptance, then an independent append-only
 adjustment/reversal/payment allocation/receipt and balance milestone.
 
-
 ## Phase 9 — explicit immutable student fee obligation slice (AUTHORED, NOT VERIFIED; 2026-10-16)
 
 Following the isolated fee-configuration foundation on
@@ -259,7 +823,6 @@ Phase 1 and active Phase 8 local worktrees were untouched; Phase 8
 is not accepted/deployed. Next is payment evidence + separately
 reviewed verification and financial ledger under unchanged security
 gates. See `docs/quality/PHASE9_FEE_OBLIGATION_CHECKPOINT_20261016.md`.
-
 
 ## Phase 9 — Fee configuration foundation (AUTHORED, NOT VERIFIED; 2026-10-16)
 
@@ -292,7 +855,6 @@ tenant deletion/revision races on a disposable DB. See
 `docs/quality/PHASE9_FEE_CONFIGURATION_CHECKPOINT_20261016.md`
 and D-P9-001 / ADR-P9-001.
 
-
 ## Phase 7 reviewed-only manual academic gradebook foundation — AUTHORED, NOT VERIFIED
 
 **Status:** In development. MySchoolBoard has not yet launched.
@@ -303,7 +865,6 @@ and D-P9-001 / ADR-P9-001.
 **Progress:** The foundation for Phases 1–7 is in place. Some subscriptions,
 admissions, student examinations, and broader parent/student services are still
 being completed; Phase 8 acceptance does not mark those unrelated modules done.
-
 
 ## Phase 8 local acceptance — 6 November 2026
 
@@ -420,3 +981,140 @@ A forward-only migration 48 and parser-safe reviewer-scope alias are authored
 for local verification. Passing source checks alone is not acceptance; focused
 Vitest, cumulative integration, fresh bootstrap and authenticated privacy
 checks are still required. No recipient result release is authorized.
+
+## Phase 10–11 notification acceptance checkpoint — 13 November 2026
+
+- **Phase and milestone:** Phase 10 P10-07 source-specific notification
+  acceptance and P10-08 current-source cumulative local verification; Phase 11
+  DEL-REQ-001 status reconciliation.
+- **Requirement IDs addressed:** AUD-REQ-001; learning/access evidence for
+  LIB-REQ-001; enrollment-lifecycle subset evidence for ADM-REQ-001 and
+  ATT-REQ-001; payment-decision notification evidence for FEE-REQ-001; current
+  status reconciliation for DEL-REQ-001. None is newly marked complete.
+- **Files and modules changed:** `scripts/verify-phase10-learning-browser.mjs`
+  now waits for the authenticated pupil page's pending requests to settle
+  before the owner ends that enrollment. The existing
+  `assignments.integration.test.ts` review-notification test drains earlier
+  queue work before its target event, uses bounded sequential processing, and
+  has an appropriate longer timeout; notification/privacy assertions were not
+  weakened. Evidence, traceability and roadmap files are listed below.
+- **Database migrations:** None.
+- **Authorization implications:** No runtime authorization or recipient
+  contract changed. Browser evidence exercises the existing authorized
+  enrollment-withdrawal route. Learning review remains restricted to the exact
+  linked student with current enrollment; payment decisions remain restricted
+  to the exact active submitter. No D-064 audience was enabled.
+- **Tests added or updated:** Updated learning review integration-test queue
+  isolation and the enrollment-revocation browser precondition. Focused
+  learning fixture/source tests passed 2/2; authenticated learning browser
+  passed 9/9 at `64eb68ea662b4f096328f3205b2db65000b68e25`. The independent
+  PaymentVerificationDecision browser passed 4/4 at
+  `86b7acc82dd489e6b0df1bbbe7cf3c5d5e50e534`, with its source integration
+  test 1/1.
+- **Tests executed and actual results:** On a fresh nonce-attested,
+  mountless-tmpfs PostgreSQL 17 database bound to loopback, all 89/89 migration
+  checksums passed; Node regression guards passed 207/207; Vitest passed
+  529 tests with 1 skipped (530 total; 58 files passed, 1 skipped). Prettier,
+  ESLint, TypeScript, production build and `npm audit --audit-level=high`
+  passed, with 0 vulnerabilities. Runner/database/application/profile cleanup
+  passed and port 5434 was released.
+- **Build, lint and type-check:** Production build, ESLint, TypeScript and
+  formatting all passed at the current code source.
+- **Security and tenant isolation:** Tests use synthetic accounts and
+  disposable local data. Exact-source recipient predicates, current
+  enrollment/account-link checks, suppression, generic notification content,
+  private no-store behavior and tenant exclusions remain enforced. No external
+  notification/payment provider, shared/production data, GitHub Actions,
+  deployment or merge was used. D-063 protected history remains
+  non-purgeable.
+- **Known limitations:** Browser evidence does not establish genuine persisted
+  BFCache restoration because the private no-store response remains protected.
+  Membership/ScopeGrant, operational lifecycle and Phase 11 trash notification
+  audiences remain pending under D-064. Phase 11 production retention
+  scheduling/monitoring/restart operations remain unverified. `npm ci` and the
+  `verify:local` wrapper were not run because manifests were unchanged; the
+  recorded gates were run sequentially as individual local commands.
+- **Deviations from documentation:** Historical acceptance gaps and failed
+  attempts were preserved and superseded only by exact successful current
+  evidence. No requirement or acceptance criterion was redefined.
+- **Documentation files updated:** `docs/quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md`,
+  `docs/quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md`,
+  `docs/quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md`,
+  `docs/requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md`,
+  `docs/roadmap/CURRENT_STATUS.md`,
+  `docs/roadmap/MILESTONE_CHECKLIST.md`, and
+  `docs/roadmap/IMPLEMENTATION_ROADMAP.md`.
+- **Remaining tasks:** Reconcile remaining supported Phase 10 source/browser
+  requirements; leave unsupported D-064 recipient contracts pending; keep the
+  BFCache limitation explicit; complete Phase 11 operational retention
+  verification without a speculative production schedule; finish independent
+  P10-08 and DEL-REQ-001 acceptance.
+- **Exit-gate result:** **BLOCKED** for complete Phase 10/11 acceptance.
+  Learning/payment source-specific slices and the current-source cumulative
+  local test/build/audit gates passed, but both phases remain partial and
+  neither is merge-ready.
+
+## Phase 10 LearningSubmissionRevision checkpoint — 13 November 2026
+
+- **Phase and milestone:** Phase 10 P10-07 `LearningSubmissionRevision`
+  source-recipient acceptance; focused P10-08 regression and browser gate.
+- **Requirement IDs addressed:** AUD-REQ-001 and LIB-REQ-001 evidence only;
+  neither requirement is newly complete.
+- **Files and modules changed:** `scripts/verify-phase10-learning-browser.mjs`,
+  `scripts/verify-phase10-learning-browser.sh`,
+  `src/modules/learning-assignments/assignments.integration.test.ts`, and
+  acceptance, traceability and roadmap documentation. No notification runtime
+  code changed.
+- **Database migrations:** None; all existing 89 migrations were deployed to
+  the fresh test database and exact checksums verified.
+- **Authorization implications:** No recipient policy changed. The current
+  source predicate continues to authorize only the exact active task author
+  while the pupil account link/enrollment and latest unreviewed submission
+  remain valid. D-064 audiences remain pending; D-063 protected history
+  remains non-purgeable.
+- **Tests added:** Focused integration acceptance of actual
+  `LearningSubmissionRevision` event delivery, exact teacher membership,
+  other-account exclusions, generic content, replay/read idempotency,
+  enrollment/link revocation predicates, and suppression after teacher review.
+  Added authenticated browser scenario `P10-TASK-BR-10`; worker invocations
+  are sequential to avoid the known concurrent-drain conflict while still
+  exercising replay/deduplication.
+- **Tests executed and actual results:** At code source
+  `6c8a6e4bfaa486c6382b232e442f431bb5b1e9be`, fresh nonce-attested,
+  loopback-only, mountless-tmpfs PostgreSQL 17 passed all 89/89 migration
+  checksums; selected fixture/integration tests passed 3/3 with 22 unrelated
+  cases filtered; authenticated Chrome/axe browser passed 10/10; the Node
+  regression guard suite passed 207/207; dependency audit found 0
+  vulnerabilities. The runner exited 0 after cleanup.
+- **Build, lint and type-check:** Prisma generation and production build passed
+  in the guarded runner; `npm run format:check`, `npm run lint`,
+  `npm run typecheck`, shell/JavaScript syntax and diff checks passed.
+- **Security and tenant-isolation considerations:** Synthetic accounts only;
+  private/no-store inbox, generic payload, exact recipient and destination
+  authorization, foreign-school exclusion and post-review suppression checked.
+  No shared/production data, external notifications, GitHub Actions, merge or
+  deployment. Database container, application, fixture and Chrome profile
+  were removed; ports 5434 and 3001 were free.
+- **Known limitations:** Full Vitest and official `verify:local` wrapper were
+  not run; 22 tests were filtered from the focused selection. Prior 529/1
+  cumulative evidence remains at `64eb68e`, not this candidate source. Genuine
+  persisted BFCache remains unverified under private `no-store`; the historical
+  enrollment-withdrawal HTTP 500 remains an unresolved separate diagnostic.
+- **Deviations from documentation:** The supplied worker replay calls were
+  changed from concurrent to sequential because existing history records a
+  concurrent outbox conflict; this preserves two actual replays without
+  relaxing assertions.
+- **Documentation files updated:** `docs/quality/PHASE10_SUBMISSION_REVISION_ACCEPTANCE_CANDIDATE_20261113.md`,
+  `docs/quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md`,
+  `docs/quality/PHASE10_11_ACCEPTANCE_GAPS_20261112.md`,
+  `docs/quality/PHASE10_11_CUMULATIVE_VERIFICATION_20261112.md`,
+  `docs/requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md`,
+  `docs/roadmap/CURRENT_STATUS.md`,
+  `docs/roadmap/MILESTONE_CHECKLIST.md`, and
+  `docs/roadmap/IMPLEMENTATION_ROADMAP.md`.
+- **Remaining tasks:** Reconcile remaining supported Phase 10 source/browser
+  acceptance and whole-phase P10-08; leave D-064 audiences pending; preserve
+  BFCache limitation; complete Phase 11 production retention operations
+  without an arbitrary schedule.
+- **Exit-gate result:** **PASS** for this source-specific submission-revision
+  slice; **BLOCKED** for whole Phase 10/11 acceptance and merge readiness.

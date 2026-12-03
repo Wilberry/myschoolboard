@@ -79,18 +79,52 @@ The Project Owner's [Standing Development Mandate](../project/STANDING_DEVELOPME
 - Objective: notices, announcements, portals, library, and notifications.
 - Requirements covered: COM-REQ-001, LIB-REQ-001, AUD-REQ-001
 - Dependencies: Phase 4, Phase 8
+- Status: **partial**. The official cumulative gate passed on final runtime
+  candidate `f6955ba168a052b441e3083fbb5abb96fcf5127f`: 90 exact migration
+  checksums, Prisma validation/generation, seed, 222 Node guards, 58 Vitest
+  files (537 passed, 1 skipped), formatting, ESLint, TypeScript, production
+  build and zero-finding installed-tree audit. All ten guarded authenticated
+  browser runs passed against build `TefNVaQuscS4Q2tTckzKZ` and artifact
+  SHA-256 `05c19eaf3b7dced2e6b317488dc936c378aebd47ec7e48e531e21d662acdf923`.
+  The approved enabled source-recipient contracts have direct evidence; D-064
+  audiences remain pending business approval, persisted BFCache remains
+  unverified under private `no-store`, and P10-07/P10-08 whole-phase acceptance
+  remains partial. See the [source/recipient matrix](../quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md)
+  and [final local publication review](../quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md).
 
 ## Phase 11 — Trash, recovery, and lifecycle management
 
 - Objective: school and platform trash retention and recovery.
 - Requirements covered: DEL-REQ-001
 - Dependencies: Phase 2, Phase 10
+- Status: **partial**. At final runtime candidate
+  `f6955ba168a052b441e3083fbb5abb96fcf5127f`, the full Vitest suite passed
+  537 tests with one intentional skip; the Phase 11 lifecycle suite passed
+  17/17, including concurrency, backlog observability and uncertain-transaction
+  process-kill recovery. This is local disposable-resource engineering evidence
+  only, not production scheduling, durable monitoring or an authorized
+  production restart. Preserve D-063 non-purgeable academic/audit history and
+  D-064 pending notification audiences. Scheduler configuration, operator
+  identity and ownership, durable monitoring, alert routing, retention execution
+  and authorized restart/recovery approval remain outstanding; DEL-REQ-001
+  remains PARTIAL. See the [final local publication review](../quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md)
+  for the approval checklist.
 
 ## Phase 12 — Quality, security, and production readiness
 
 - Objective: final verification, testing, and release readiness.
 - Requirements covered: SEC-REQ-001, OPS-REQ-001, all critical high-severity requirements
 - Dependencies: All prior phases
+- Status: **not production-ready**. The final Phase 10/11 local cumulative
+  candidate is verified, and isolated Phase 12 synthetic restore tooling is
+  recorded on a separate preservation branch. Production backup/recovery
+  readiness remains NOT VERIFIED; owner, retention, encryption/key custody,
+  RPO/RTO and authorized recovery-exercise approvals remain open. See the
+  [final local publication review](../quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md).
+  MVP UAT is separately **not ready for shared users**: no staging host or
+  environment is configured, and the integration candidate remains unpublished.
+  The [role-based UAT plan](../quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md)
+  is proposed and unexecuted; local exploratory testing is not production readiness.
 
 ## Roadmap rules
 

@@ -1,6 +1,12 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { writeFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { verifyPhase9DatabaseIdentity } from "@/scripts/verify-phase9-disposable.mjs";
+import {
+  deliverModuleBatch,
+  readModuleInbox,
+} from "@/src/modules/notifications/module-inapp";
 
 const context = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => context.headers }));
@@ -178,9 +184,25 @@ const proposal = (
   proposedMark,
   reason: "Synthetic pupil mark correction explanation",
 });
+async function deliverAttendance() {
+  for (let i = 0; i < 50; i++) {
+    const batch = await deliverModuleBatch(schoolA, users.owner);
+    if (batch.failed)
+      throw Error(`Synthetic attendance delivery failed for ${batch.eventId}`);
+    if (!batch.processed) return;
+  }
+  throw Error("Synthetic attendance queue exceeded bounded drain");
+}
 
 describe("Phase 6 immutable reasoned attendance corrections", () => {
   beforeAll(async () => {
+    verifyPhase9DatabaseIdentity(process.env);
+    for (const flag of [
+      "PHASE10_INAPP_ENABLED",
+      "PHASE10_MODULE_INAPP_ENABLED",
+      "PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED",
+    ])
+      vi.stubEnv(flag, "true");
     for (const actor of [
       "form",
       "support",
@@ -188,6 +210,7 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
       "principal",
       "admin",
       "foreign",
+      "owner",
     ]) {
       const email = `correction-${actor}-${tag}@example.test`;
       const created = await auth.api.signUpEmail({
@@ -228,6 +251,7 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
       ["principal", "PRINCIPAL", schoolA],
       ["admin", "SCHOOL_ADMIN", schoolA],
       ["foreign", "HEAD_OF_SECTION", schoolB],
+      ["owner", "SCHOOL_SUPER_ADMIN", schoolA],
     ] as const) {
       const membership = await prisma.membership.create({
         data: { userId: users[actor], schoolId, role },
@@ -384,18 +408,283 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
     ).id;
   }, 45_000);
   afterAll(async () => {
-    await prisma.school.deleteMany({
-      where: { id: { in: [schoolA, schoolB] } },
-    });
-    await prisma.session.deleteMany({
-      where: { userId: { in: Object.values(users) } },
-    });
-    await prisma.user.deleteMany({
-      where: { id: { in: Object.values(users) } },
-    });
+    vi.unstubAllEnvs();
+    const fixture = process.env.PHASE10_ATTENDANCE_BROWSER_FIXTURE_FILE;
+    if (fixture) {
+      // Only retain an exact synthetic fixture inside a nonce-attested,
+      // disposable database. The normal test cleanup is unchanged.
+      verifyPhase9DatabaseIdentity(process.env);
+      if (!/^\/tmp\/phase10-attendance-[\w-]+\.json$/.test(fixture))
+        throw Error("Private synthetic attendance fixture path required");
+      // The normal correction suite revokes, then restores, its original
+      // Form Teacher membership. Notification suppression after revocation is
+      // terminal: never reuse that principal or resurrect old deliveries for
+      // browser acceptance. Generate new events for fresh authority instead.
+      const browserRecipient = "browserform";
+      const browserEmail = `correction-${browserRecipient}-${tag}@example.test`;
+      const registered = await auth.api.signUpEmail({
+        body: {
+          email: browserEmail,
+          name: "Synthetic independent attendance browser teacher",
+          password: secret,
+        },
+      });
+      const browserMember = await prisma.membership.create({
+        data: {
+          userId: registered.user.id,
+          schoolId: schoolA,
+          role: "FORM_TEACHER",
+        },
+      });
+      const signed = await auth.api.signInEmail({
+        body: { email: browserEmail, password: secret },
+        headers: new Headers({ origin: env.BETTER_AUTH_URL }),
+        returnHeaders: true,
+      });
+      cookies[browserRecipient] = signed.headers
+        .getSetCookie()
+        .map((entry) => entry.split(";")[0])
+        .join("; ");
+      if (!cookies[browserRecipient])
+        throw Error("Fresh synthetic browser teacher sign-in failed");
+
+      let browserPrimaryRegisterId = "";
+      let browserDecisionRegisterId = "";
+      for (const [index, sectionId, reviewer] of [
+        ["primary", primary, "head"],
+        ["secondary", secondary, "principal"],
+        ["decision", primary, "head"],
+      ] as const) {
+        const classId = `correction-browser-${index}-${tag}`;
+        const studentId = `correction-browser-student-${index}-${tag}`;
+        const enrollmentId = `correction-browser-enrollment-${index}-${tag}`;
+        await prisma.schoolClass.create({
+          data: {
+            id: classId,
+            schoolId: schoolA,
+            sectionId,
+            name: `Synthetic browser ${index} class`,
+          },
+        });
+        await prisma.studentRecord.create({
+          data: {
+            id: studentId,
+            schoolId: schoolA,
+            admissionNumber: `BR-${index}-${tag.slice(0, 8)}`,
+            givenName: "Synthetic",
+            familyName: "Browser attendance pupil",
+            status: "ENROLLED",
+          },
+        });
+        await prisma.studentEnrollment.create({
+          data: {
+            id: enrollmentId,
+            schoolId: schoolA,
+            sessionId: year,
+            classId,
+            studentId,
+          },
+        });
+        await prisma.formTeacherResponsibility.create({
+          data: {
+            schoolId: schoolA,
+            sessionId: year,
+            classId,
+            membershipId: browserMember.id,
+            kind: "PRIMARY",
+          },
+        });
+        const created = await submitRoute(
+          request(
+            browserRecipient,
+            "POST",
+            `/api/schools/${schoolA}/attendance`,
+            {
+              classId,
+              sessionId: year,
+              attendanceDate: today,
+              marks: [{ enrollmentId, mark: "PRESENT" }],
+            },
+          ),
+          { params: Promise.resolve({ schoolId: schoolA }) },
+        );
+        if (created.status !== 201)
+          throw Error(
+            `Fresh synthetic attendance submit status ${created.status}`,
+          );
+        const browserRegisterId = (await created.json()).register.id;
+        const approved = await initialApprove(browserRegisterId, reviewer);
+        if (approved.status !== 200)
+          throw Error(
+            `Fresh synthetic attendance approval status ${approved.status}`,
+          );
+        if (index === "primary") browserPrimaryRegisterId = browserRegisterId;
+        if (index === "decision") browserDecisionRegisterId = browserRegisterId;
+      }
+
+      // Only enable the already-reviewed academic adapter on the attested
+      // disposable fixture; check real delivery before exporting the fixture.
+      for (const flag of [
+        "PHASE10_INAPP_ENABLED",
+        "PHASE10_MODULE_INAPP_ENABLED",
+        "PHASE10_ACADEMIC_NOTIFICATIONS_ENABLED",
+      ])
+        vi.stubEnv(flag, "true");
+      await deliverAttendance();
+      request(browserRecipient, "GET", "/synthetic-inbox");
+      const freshInbox = await readModuleInbox(schoolA);
+      const freshAttendance = freshInbox.items.filter(
+        (item) => item.href === `/schools/${schoolA}/attendance`,
+      );
+      if (freshAttendance.length !== 3)
+        throw Error(
+          `Fresh synthetic attendance delivery count ${freshAttendance.length}`,
+        );
+      request("form", "GET", "/synthetic-inbox");
+      const revokedPrior = await readModuleInbox(schoolA);
+      if (
+        revokedPrior.items.some(
+          (item) => item.href === `/schools/${schoolA}/attendance`,
+        )
+      )
+        throw Error("Old attendance notifications reappeared after revocation");
+
+      request("head", "GET", "/synthetic-inbox");
+      const reviewerBefore = (await readModuleInbox(schoolA)).items
+        .filter(
+          (item) =>
+            item.href === `/schools/${schoolA}/attendance-correction-reviews`,
+        )
+        .map((item) => item.id);
+      const browserEntry = await prisma.attendanceEntry.findFirstOrThrow({
+        where: { schoolId: schoolA, registerId: browserPrimaryRegisterId },
+      });
+      const browserCorrection = await correction(
+        browserRecipient,
+        {
+          entryId: browserEntry.id,
+          expectedMark: "PRESENT",
+          proposedMark: "ABSENT",
+          reason: "Synthetic browser attendance correction request",
+        },
+        schoolA,
+        browserPrimaryRegisterId,
+      );
+      if (browserCorrection.status !== 201)
+        throw Error(
+          `Fresh synthetic correction request status ${browserCorrection.status}`,
+        );
+      const browserCorrectionId = (await browserCorrection.json()).correction
+        .id;
+      await deliverAttendance();
+      request("head", "GET", "/synthetic-inbox");
+      const reviewerAfter = (await readModuleInbox(schoolA)).items.filter(
+        (item) =>
+          item.href === `/schools/${schoolA}/attendance-correction-reviews` &&
+          !reviewerBefore.includes(item.id),
+      );
+      if (reviewerAfter.length !== 1)
+        throw Error(
+          `Fresh synthetic correction reviewer delivery count ${reviewerAfter.length}`,
+        );
+
+      request(browserRecipient, "GET", "/synthetic-inbox");
+      const requesterBefore = (await readModuleInbox(schoolA)).items
+        .filter(
+          (item) => item.href === `/schools/${schoolA}/attendance-corrections`,
+        )
+        .map((item) => item.id);
+      const decisionEntry = await prisma.attendanceEntry.findFirstOrThrow({
+        where: { schoolId: schoolA, registerId: browserDecisionRegisterId },
+      });
+      const decisionCorrection = await correction(
+        browserRecipient,
+        {
+          entryId: decisionEntry.id,
+          expectedMark: "PRESENT",
+          proposedMark: "LATE",
+          reason: "Synthetic browser attendance correction decision",
+        },
+        schoolA,
+        browserDecisionRegisterId,
+      );
+      if (decisionCorrection.status !== 201)
+        throw Error(
+          `Fresh synthetic decision correction request status ${decisionCorrection.status}`,
+        );
+      const browserDecisionCorrectionId = (await decisionCorrection.json())
+        .correction.id;
+      await deliverAttendance();
+      const browserDecision = await decide(
+        "head",
+        browserDecisionCorrectionId,
+        "APPROVE",
+      );
+      if (browserDecision.status !== 200)
+        throw Error(
+          `Fresh synthetic correction decision status ${browserDecision.status}`,
+        );
+      await deliverAttendance();
+      request(browserRecipient, "GET", "/synthetic-inbox");
+      const requesterAfter = (await readModuleInbox(schoolA)).items.filter(
+        (item) =>
+          item.href === `/schools/${schoolA}/attendance-corrections` &&
+          !requesterBefore.includes(item.id),
+      );
+      if (requesterAfter.length !== 1)
+        throw Error(
+          `Fresh synthetic correction requester delivery count ${requesterAfter.length}`,
+        );
+      vi.unstubAllEnvs();
+
+      await writeFile(
+        fixture,
+        JSON.stringify({
+          browserRecipient,
+          tag,
+          school: schoolA,
+          foreign: schoolB,
+          registerA,
+          registerB,
+          browserRegister: browserPrimaryRegisterId,
+          browserDecisionRegister: browserDecisionRegisterId,
+          browserCorrectionId,
+          reviewerNotificationId: reviewerAfter[0].id,
+          requesterNotificationId: requesterAfter[0].id,
+          password: secret,
+        }),
+        { mode: 0o600, flag: "wx" },
+      );
+    } else {
+      await prisma.school.deleteMany({
+        where: { id: { in: [schoolA, schoolB] } },
+      });
+      await prisma.session.deleteMany({
+        where: { userId: { in: Object.values(users) } },
+      });
+      await prisma.user.deleteMany({
+        where: { id: { in: Object.values(users) } },
+      });
+    }
     await prisma.$disconnect();
   });
 
+  it("delivers original attendance outcomes only to the current exact Form Teacher", async () => {
+    await deliverAttendance();
+    request("form", "GET", "/synthetic-inbox");
+    const inbox = await readModuleInbox(schoolA);
+    expect(
+      inbox.items.filter((item) => item.href.endsWith("/attendance")),
+    ).toHaveLength(2);
+    expect(JSON.stringify(inbox)).not.toContain("COR-A-1");
+    expect(JSON.stringify(inbox)).not.toContain("PRESENT");
+    request("support", "GET", "/synthetic-inbox");
+    expect((await readModuleInbox(schoolA)).items).toHaveLength(0);
+    request("foreign", "GET", "/synthetic-inbox");
+    await expect(readModuleInbox(schoolA)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
   it("limits correctable register navigation and historical marks to exact Form Teacher", async () => {
     const index = await registers("form");
     expect(index.status).toBe(200);
@@ -513,6 +802,13 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
     const response = await correction("form", proposal("PRESENT", "ABSENT"));
     expect(response.status).toBe(201);
     request1 = (await response.json()).correction.id;
+    await deliverAttendance();
+    request("head", "GET", "/synthetic-inbox");
+    expect(
+      (await readModuleInbox(schoolA)).items.some((item) =>
+        item.href.endsWith("/attendance-correction-reviews"),
+      ),
+    ).toBe(true);
     const row = await prisma.attendanceCorrectionRequest.findFirstOrThrow({
       where: { id: request1, schoolId: schoolA },
     });
@@ -593,6 +889,19 @@ describe("Phase 6 immutable reasoned attendance corrections", () => {
     const result = await decide("head", request1, "RETURN");
     expect(result.status).toBe(200);
     expect((await result.json()).decision.approved).toBe(false);
+    await deliverAttendance();
+    request("form", "GET", "/synthetic-inbox");
+    expect(
+      (await readModuleInbox(schoolA)).items.some((item) =>
+        item.href.endsWith("/attendance-corrections"),
+      ),
+    ).toBe(true);
+    request("head", "GET", "/synthetic-inbox");
+    expect(
+      (await readModuleInbox(schoolA)).items.some((item) =>
+        item.href.endsWith("/attendance-correction-reviews"),
+      ),
+    ).toBe(false);
     expect((await decide("head", request1, "APPROVE")).status).toBe(404);
     const row = await prisma.attendanceEntry.findUniqueOrThrow({
       where: { id: entryA },
