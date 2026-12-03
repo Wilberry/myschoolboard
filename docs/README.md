@@ -24,6 +24,7 @@ This folder is the canonical documentation set for the MySchoolBoard project.
 
 - [quality/PHASE2_ACCEPTANCE_MATRIX.md](quality/PHASE2_ACCEPTANCE_MATRIX.md) — Phase 2 tenant, identity, and session security acceptance gates and evidence plan
 - [quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md](quality/PHASE10_SOURCE_RECIPIENT_ACCEPTANCE_MATRIX_20261112.md) — Phase 10 source-event recipient contracts, verification controls, browser evidence and D-064 pending audiences
+- [quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md](quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md) — final local candidate, verification, source-recipient audit, and remaining business/operational approvals
 - [quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md](quality/PHASE11_RETENTION_OPERATIONS_CONTRACT_20261112.md) — Phase 11 retention deployment, monitoring, restart and safe-operator requirements; no production schedule approved
 - [quality/PHASE11_RETENTION_TELEMETRY_CANDIDATE_20261113.md](quality/PHASE11_RETENTION_TELEMETRY_CANDIDATE_20261113.md) — verified local-only structured retention run outcomes; not production monitoring or a scheduler
 - [quality/PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md](quality/PHASE11_RETENTION_OPERATOR_CLI_E2E_CANDIDATE_20261113.md) — authenticated local disposable-database operator CLI acceptance; production scheduling and operations remain unverified
