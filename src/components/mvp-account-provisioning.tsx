@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const roles = [
+const allRoles = [
   ["SCHOOL_SUPER_ADMIN", "School Super Admin"],
   ["SCHOOL_ADMIN", "School Administrator"],
   ["HEAD_OF_SECTION", "Head of Section"],
@@ -16,11 +16,16 @@ const roles = [
 export function MvpAccountProvisioning({
   endpoint,
   heading,
+  allowedRoles,
 }: {
   endpoint: string;
   heading: string;
+  allowedRoles?: readonly string[];
 }) {
   const [message, setMessage] = useState("");
+  const visibleRoles = allowedRoles
+    ? allRoles.filter(([value]) => allowedRoles.includes(value))
+    : allRoles;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,13 +70,13 @@ export function MvpAccountProvisioning({
             name="email"
             type="email"
             required
-            pattern=".+@example\\.test"
+            pattern=".+@example\.test"
           />
         </label>
         <label>
           Role
-          <select name="role" defaultValue="STUDENT">
-            {roles.map(([value, label]) => (
+          <select name="role" defaultValue={visibleRoles[0]?.[0] ?? "STUDENT"}>
+            {visibleRoles.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>

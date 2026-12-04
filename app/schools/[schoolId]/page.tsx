@@ -96,13 +96,35 @@ async function SchoolDetailContent({
           </Link>
         </div>
 
-        {(access.principal.membership?.role === "SCHOOL_SUPER_ADMIN" ||
-          access.principal.membership?.role === "SCHOOL_ADMIN") && (
-          <MvpAccountProvisioning
-            endpoint={`/api/schools/${encodeURIComponent(schoolId)}/memberships`}
-            heading="MVP account provisioning"
-          />
-        )}
+        {process.env.MVP_ACCOUNT_PROVISIONING === "1" &&
+          (access.principal.membership?.role === "SCHOOL_SUPER_ADMIN" ||
+            access.principal.membership?.role === "SCHOOL_ADMIN") && (
+            <MvpAccountProvisioning
+              endpoint={`/api/schools/${encodeURIComponent(schoolId)}/memberships`}
+              heading="MVP account provisioning"
+              allowedRoles={
+                access.principal.membership?.role === "SCHOOL_SUPER_ADMIN"
+                  ? [
+                      "SCHOOL_SUPER_ADMIN",
+                      "SCHOOL_ADMIN",
+                      "HEAD_OF_SECTION",
+                      "PRINCIPAL",
+                      "TEACHER",
+                      "FORM_TEACHER",
+                      "PARENT",
+                      "STUDENT",
+                    ]
+                  : [
+                      "HEAD_OF_SECTION",
+                      "PRINCIPAL",
+                      "TEACHER",
+                      "FORM_TEACHER",
+                      "PARENT",
+                      "STUDENT",
+                    ]
+              }
+            />
+          )}
 
         {access.principal.membership?.role === "SCHOOL_SUPER_ADMIN" && (
           <p className="setup-navigation">

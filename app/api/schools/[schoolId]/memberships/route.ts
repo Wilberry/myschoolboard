@@ -3,6 +3,23 @@ import {
   AccountProvisioningError,
 } from "@/src/modules/provisioning/account-provisioning-service";
 
+function trustedMutationOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  const trusted = process.env.BETTER_AUTH_URL;
+  if (!trusted) return false;
+  if (!origin) return false;
+  if (origin === trusted) return true;
+  try {
+    const trustedUrl = new URL(trusted);
+    return (
+      origin ===
+      `${trustedUrl.protocol}//127.0.0.1:${trustedUrl.port || (trustedUrl.protocol === "https:" ? "443" : "80")}`
+    );
+  } catch {
+    return false;
+  }
+}
+
 function response(body: unknown, status: number) {
   return Response.json(body, {
     status,
@@ -14,6 +31,8 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ schoolId: string }> },
 ) {
+  if (!trustedMutationOrigin(request))
+    return response({ error: "Invalid origin" }, 403);
   try {
     const { schoolId } = await context.params;
     const result = await provisionSchoolMembership(
