@@ -37,4 +37,14 @@ Wilson was inspected as Ubuntu 24.04.5 LTS with only loopback and private `172.1
 - Approve the initial administrator identity and secure credential delivery, then provision distinct synthetic accounts for every selected role using supported application workflows.
 - Select the UAT module/feature-flag allowlist, synthetic fixture, worker procedure, test owner, and access route. No external provider credentials or real student records are authorized.
 
-Until these gates are resolved, deployment status remains **not deployed**, not passed or complete. Production backup ownership, retention, encryption/key custody, RPO/RTO, disaster-recovery exercises, production scheduling, and durable monitoring remain deferred and incomplete.
+### Actual loopback MVP Deployment status — 4 December 2026
+
+- Canonical deployment branch/worktree: `mvp/local-deployment` at `c65709ff864ff412625c32a32fa4fcf143132b02`.
+- The production-mode Next.js build is running under a project-owned user systemd service at `127.0.0.1:3117`; the health endpoint returns HTTP 200. The service is loopback-only and has automatic restart plus a local 60-second health timer.
+- PostgreSQL 17.12 is running in the dedicated `myschoolboard-mvp-pg17` container on loopback `127.0.0.1:55432`, with database `myschoolboard_mvp`, separate runtime and migration identities, 90 applied migrations, and private application/storage/configuration directories.
+- The guarded initial Platform Super Admin bootstrap completed for the exact approved email `gladtechh@gmail.com`; login and secure/HttpOnly session cookies passed a loopback smoke check. The protected credential and audit files remain owner-only mode `0600`.
+- Synthetic fixture provisioning created 11 role memberships, 2 synthetic schools, 2 academic sessions, 2 terms, 2 sections, 2 classes, 1 subject, 1 student, 1 enrollment and one guardian relationship. It is not yet a complete role-complete UAT fixture: generated credentials for synthetic role accounts were not retained, and direct fixture linkage is not an approved substitute for supported provisioning workflows.
+- No public URL, DNS name, reverse proxy, external port, Azure networking change, production backup/recovery configuration, scheduler, or shared/production database was configured.
+- Shared-user UAT remains blocked until an approved supported account/role-provisioning workflow can issue and revoke synthetic test credentials and link identities with the existing append-only enrollment/guardian invariants.
+
+Production backup ownership, retention, encryption/key custody, RPO/RTO, disaster-recovery exercises, production scheduling, and durable monitoring remain deferred and incomplete.
