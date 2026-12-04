@@ -1,5 +1,22 @@
 # Project Status
 
+## MVP Deployment preparation — 4 December 2026
+
+- **Phase and milestone:** MVP Deployment preparation; deployment remains blocked/not deployed.
+- **Requirement IDs addressed:** OPS-REQ-001, SEC-REQ-001, TEN-REQ-001, PLAT-REQ-001 and USR-REQ-001 were reviewed for environment and initial-account readiness; no requirement is marked complete by this documentation update.
+- **Files and modules changed:** Deployment/environment record, README status, implementation roadmap, UAT plan, documentation index, current status and milestone checklist. No application runtime module changed in this documentation slice.
+- **Database migrations:** None.
+- **Authorization implications:** No roles or permissions changed. The development/disposable seed guard remains unchanged; no direct SQL provisioning was used.
+- **Tests added:** None; documentation-only status update.
+- **Tests executed and actual results:** None for this documentation slice. PR #116's separate focused parser tests, ESLint, TypeScript and production build passed on Wilson; those results do not prove deployment readiness. GitHub Actions did not run and is not required for MVP Deployment.
+- **Build, lint and type-check:** Not rerun for documentation-only changes.
+- **Security and tenant-isolation considerations:** Existing Wilson services, proxy and containers were left unchanged. No database, application process, credentials, domain, DNS, proxy route or external exposure was created. No shared or production database was accessed.
+- **Known limitations:** No application URL, project-owned persistent UAT database, role accounts, supported initial Platform Super Admin bootstrap, or approved access route. The existing seed creates a school owner only on local development/disposable test targets.
+- **Deviations from documentation:** The prior deployment record lacked actual host/access and bootstrap findings; it is now reconciled without claiming deployment.
+- **Documentation files updated:** `README.md`, `docs/README.md`, `docs/architecture/DEPLOYMENT_AND_ENVIRONMENTS.md`, `docs/quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md`, `docs/roadmap/IMPLEMENTATION_ROADMAP.md`, `docs/roadmap/CURRENT_STATUS.md`, and `docs/roadmap/MILESTONE_CHECKLIST.md`.
+- **Remaining tasks:** Resolve access scope/domain/exposure and administrator identity/account recovery; establish a supported bootstrap; provision isolated synthetic UAT services/accounts; run deployment smoke tests and execute approved role-based UAT.
+- **Exit-gate result:** **BLOCKED** for MVP Deployment; no service was deployed.
+
 ## Phase 11 CLI process-termination recovery — 16 November 2026
 
 - **Phase and milestone:** Phase 11, local retention CLI termination and

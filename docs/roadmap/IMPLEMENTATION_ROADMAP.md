@@ -124,9 +124,22 @@ The Project Owner's [Standing Development Mandate](../project/STANDING_DEVELOPME
   The integration candidate was published and merged by PR #114 at
   `33e391014c9bc7b6600501267fcb753c10285247`. Its GitHub Actions check did not
   start because of an account billing lock; this is not passing CI evidence.
-  MVP UAT is separately **not ready for shared users**: no staging host or
-  environment is configured. The [role-based UAT plan](../quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md)
-  is proposed and unexecuted; local exploratory testing is not production readiness.
+  MVP Deployment is a separate milestone and is **not deployed**: no application
+  URL, project-owned database, application service, or approved external access
+  route exists. GitHub Actions did not run and is not required for this
+  milestone. The [role-based UAT plan](../quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md)
+  remains proposed and unexecuted; local exploratory testing is not deployment
+  or production-readiness evidence.
+
+## MVP Deployment milestone — separate from production readiness
+
+- **Status:** Not deployed; no user-accessible URL or persistent UAT environment.
+- **Canonical baseline:** `main` at `f142a68657731a5ee51f60524858f52161793fc8`, including PR #116's 13-route finance JSON body limit. Its focused local verification passed; GitHub Actions was not run and is not required for MVP Deployment.
+- **Observed host boundary:** Wilson exposed only loopback and private `172.16.0.4/24` interfaces during inspection. No project service, database, storage, or proxy configuration was changed. No domain, DNS, or external exposure was approved.
+- **Engineering blockers:** no supported first Platform Super Admin bootstrap, no role-complete synthetic account provisioning, and no selected UAT module/flag allowlist. The existing demo seed is development/disposable-test only and must not be widened or used against persistent UAT.
+- **Approval blockers:** choose local/private/public access scope; authorize any domain, DNS, proxy, or external exposure; approve the administrator identity and credential-delivery path.
+- **Required gates:** isolated PostgreSQL 17, verified target and migrations, private storage where needed, production-mode configuration, automatic process restart, authenticated functional smoke tests, synthetic role accounts, and basic monitoring before shared UAT.
+- Production backups/recovery, retention and key custody, RPO/RTO, disaster-recovery exercises, production scheduling, and durable operational monitoring remain deferred, not passed or complete.
 
 ## Roadmap rules
 

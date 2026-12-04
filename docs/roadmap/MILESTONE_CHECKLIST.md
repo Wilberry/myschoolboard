@@ -1,5 +1,25 @@
 # Milestone Checklist
 
+## MVP Deployment — status 4 December 2026
+
+**Status: BLOCKED / NOT DEPLOYED.** The current canonical baseline is `f142a68657731a5ee51f60524858f52161793fc8`. No application URL, UAT service, database, storage, or test accounts exist on Wilson. GitHub Actions did not run and is not required for this milestone.
+
+- [ ] Approve Wilson-local, private-network, or public HTTPS access scope.
+- [ ] Separately authorize any domain, DNS, proxy changes, or externally exposed service.
+- [ ] Approve the initial Platform Super Admin identity and a secure password/recovery process; do not broaden the development seed or use direct SQL.
+- [ ] Implement/approve a supported, auditable first-admin bootstrap and role-account provisioning path.
+- [ ] Select UAT modules and exact feature-flag allowlist; keep unapproved workflows disabled.
+- [ ] Provision a project-owned PostgreSQL 17 UAT database with loopback-only binding and independent target attestation.
+- [ ] Configure production-mode application secrets outside Git; keep test-only variables unset.
+- [ ] Apply and verify Prisma migrations on the dedicated UAT database; do not reuse existing Wilson databases/containers.
+- [ ] Create private project-owned file storage only for approved synthetic upload cases.
+- [ ] Configure automatic app restart, structured logs, basic process/health checks, and an operator-owned smoke-test runbook.
+- [ ] Provision synthetic school data and distinct test identities for every selected role using supported application workflows.
+- [ ] Run authenticated role, tenant-isolation, mobile/usability, database migration, storage, worker, and health smoke checks.
+- [ ] Record the actual deployment URL/access boundary, source SHA, build identity, migration status, service status, and UAT outcome.
+
+Production backup ownership, retention, encryption/key custody, RPO/RTO, authorized disaster-recovery exercises, production scheduling, durable monitoring, and alert routing remain **deferred and incomplete**, not passed.
+
 ## Controlled Phase 10–11 integration — status through 16 November 2026
 
 - [x] Local Phase 11 CLI process-termination recovery passed on 16 November
