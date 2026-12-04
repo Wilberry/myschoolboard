@@ -2,9 +2,9 @@
 
 Phase 10: [engineering analysis, architecture and next work packages](quality/PHASE10_ENGINEERING_ANALYSIS_20261106.md) — analysis only, not implementation acceptance.
 
-Published integration candidate and evidence: [Phase 10–12 publication review](quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md). PR #114 merged the candidate to main at `33e391014c9bc7b6600501267fcb753c10285247`; its GitHub Actions job did not start because of an account billing lock. Phases 10–11 remain partial and Phase 12 is not production-ready.
+Published integration candidate and evidence: [Phase 10–12 publication review](quality/PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md). PR #114 merged the candidate at `33e391014c9bc7b6600501267fcb753c10285247`; its GitHub Actions job did not start because of an account billing lock. PR #116 merged the finance request-body hardening; current `main` is `f142a68657731a5ee51f60524858f52161793fc8`. Actions did not run and are not required for MVP Deployment. Phases 10–11 remain partial and Phase 12 is not production-ready.
 
-MVP UAT readiness and role-based plan: [MVP UAT plan](quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md). This is proposed and not executed; no shared staging environment is configured.
+MVP UAT readiness and role-based plan: [MVP UAT plan](quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md). It remains proposed and unexecuted; MVP Deployment is not provisioned and no user-accessible URL is available.
 
 This folder is the canonical documentation set for the MySchoolBoard project.
 

@@ -31,10 +31,10 @@ MySchoolBoard's features are at different stages of development. The platform is
 
 ## Project Status
 
-**Updated:** 1 November 2026
+**Updated:** 4 December 2026
 
-**Status:** In development. MySchoolBoard has not yet launched.
+**Status:** Development continues on the published `main` branch. MySchoolBoard has not launched and has no user-accessible MVP Deployment URL.
 
-**Current focus:** Phase 8 — Results and Report Cards. Phase 9 — Fees and Payments is also underway.
+**Current milestone:** MVP Deployment preparation. The latest `main` baseline is `f142a68657731a5ee51f60524858f52161793fc8`; deployment is not configured because the access boundary, domain/exposure approval, and supported initial platform-admin/account provisioning remain unresolved. GitHub Actions did not run and is not required for this milestone. Historical local engineering and browser evidence is documented separately and is not deployment evidence.
 
-**Progress:** The foundation for Phases 1–7 is in place. Some subscriptions, admissions, student examinations, and parent/student services are still being completed.
+**Acceptance status:** Phases 10 and 11 and Phase 12 production readiness remain partial/not production-ready. See the [implementation roadmap](docs/roadmap/IMPLEMENTATION_ROADMAP.md), [deployment status](docs/architecture/DEPLOYMENT_AND_ENVIRONMENTS.md), and [MVP UAT plan](docs/quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md).

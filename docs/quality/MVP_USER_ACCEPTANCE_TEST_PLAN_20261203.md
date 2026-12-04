@@ -1,8 +1,12 @@
-# MVP UAT readiness and role-based test plan — 3 December 2026
+# MVP UAT readiness and role-based test plan — updated 4 December 2026
 
 ## Decision and scope
 
-**Status: NOT READY for shared-user UAT.** The implementation can support a narrowly scoped, local exploratory run on Wilson using synthetic records, but this is not a provisioned staging environment or proof of end-to-end MVP acceptance. The candidate was published and merged by PR #114 at `33e391014c9bc7b6600501267fcb753c10285247`; its GitHub Actions job did not start because the account is locked due to a billing issue. No staging deployment exists, and the deployment record confirms that no host, domain, or staging environment is configured.
+**Status: NOT READY for shared-user UAT.** No project-owned MVP Deployment, accessible URL, application process, persistent UAT database, private storage, or UAT account set is provisioned on Wilson. The inspected host interfaces show loopback and private `172.16.0.4/24`; no public domain, DNS, or external access route has been approved. Existing services were left unchanged.
+
+The canonical baseline is `main` at `f142a68657731a5ee51f60524858f52161793fc8`, including PR #116's bounded JSON parsing for 13 finance mutation routes. Its focused local tests, lint, type-check, and production build passed; GitHub Actions did not run and is not required for MVP Deployment. PR #114's earlier Actions job did not start because of the account billing lock; that is not passing evidence. Previously accepted cumulative and browser evidence remains documented in the [final local publication review](./PHASE10_12_FINAL_PUBLICATION_REVIEW_20261203.md), but is not deployment or shared-UAT evidence.
+
+A deployment blocker remains in account bootstrap: the existing demo seed is restricted to local development or an explicitly disposable test database, creates one School Super Admin and two demo schools, and does not provision a Platform Super Admin or role-complete UAT identities. Do not bypass this with direct SQL or by broadening seed guards. Define and approve a supported, auditable initial-admin and account-recovery process before creating shared test accounts.
 
 This plan is a proposed manual UAT of the already implemented product flows. It does not redefine phase acceptance, authorize a release, approve D-064 audiences, or mark any requirement complete. Requirement IDs and the canonical functional acceptance criteria remain authoritative in the roadmap and traceability matrix. Relevant roadmap IDs include TEN-REQ-001, USR-REQ-001, SEC-REQ-001, PLAT-REQ-001, SUB-REQ-001, SCH-REQ-001, ADM-REQ-001, TCH-REQ-001, ATT-REQ-001, LES-REQ-001, ASM-REQ-001, RES-REQ-001, FEE-REQ-001, COM-REQ-001, LIB-REQ-001, AUD-REQ-001, DEL-REQ-001, and OPS-REQ-001. The plan tests representative workflows; it is not a substitute for their full acceptance suites.
 
