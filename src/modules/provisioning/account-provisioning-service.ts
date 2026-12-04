@@ -293,11 +293,7 @@ export async function provisionSchoolMembership(
     throw new AccountProvisioningError("FORBIDDEN");
 
   if (scope === "school" && user) {
-    const targetMembership = await prisma.membership.findFirst({
-      where: { schoolId, userId: user.id, isActive: true },
-      select: { id: true },
-    });
-    if (!targetMembership) throw new AccountProvisioningError("FORBIDDEN");
+    throw new AccountProvisioningError("FORBIDDEN");
   }
 
   const authContext = await auth.$context;

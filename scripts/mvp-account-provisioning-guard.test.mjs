@@ -26,6 +26,15 @@ test("School Admin cannot grant admin roles", async () => {
   );
 });
 
+test("school provisioning is create-only and cannot rotate existing identities", async () => {
+  const service = await readFile(
+    new URL("src/modules/provisioning/account-provisioning-service.ts", root),
+    "utf8",
+  );
+  assert.match(service, /if \(scope === "school" && user\)/);
+  assert.match(service, /throw new AccountProvisioningError\("FORBIDDEN"\)/);
+});
+
 test("MVP account provisioning uses synthetic-only inputs and private credential storage", async () => {
   const service = await readFile(
     new URL("src/modules/provisioning/account-provisioning-service.ts", root),
