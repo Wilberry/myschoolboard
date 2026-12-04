@@ -1,21 +1,20 @@
 # Project Status
 
-## MVP Deployment preparation — 4 December 2026
+## MVP Deployment — 4 December 2026
 
-- **Phase and milestone:** MVP Deployment preparation; deployment remains blocked/not deployed.
-- **Requirement IDs addressed:** OPS-REQ-001, SEC-REQ-001, TEN-REQ-001, PLAT-REQ-001 and USR-REQ-001 were reviewed for environment and initial-account readiness; no requirement is marked complete by this documentation update.
-- **Files and modules changed:** Deployment/environment record, README status, implementation roadmap, UAT plan, documentation index, current status and milestone checklist. No application runtime module changed in this documentation slice.
-- **Database migrations:** None.
-- **Authorization implications:** No roles or permissions changed. The development/disposable seed guard remains unchanged; no direct SQL provisioning was used.
-- **Tests added:** None; documentation-only status update.
-- **Tests executed and actual results:** None for this documentation slice. PR #116's separate focused parser tests, ESLint, TypeScript and production build passed on Wilson; those results do not prove deployment readiness. GitHub Actions did not run and is not required for MVP Deployment.
-- **Build, lint and type-check:** Not rerun for documentation-only changes.
-- **Security and tenant-isolation considerations:** Existing Wilson services, proxy and containers were left unchanged. No database, application process, credentials, domain, DNS, proxy route or external exposure was created. No shared or production database was accessed.
-- **Known limitations:** No application URL, project-owned persistent UAT database, role accounts, supported initial Platform Super Admin bootstrap, or approved access route. The existing seed creates a school owner only on local development/disposable test targets.
-- **Deviations from documentation:** The prior deployment record lacked actual host/access and bootstrap findings; it is now reconciled without claiming deployment.
-- **Documentation files updated:** `README.md`, `docs/README.md`, `docs/architecture/DEPLOYMENT_AND_ENVIRONMENTS.md`, `docs/quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md`, `docs/roadmap/IMPLEMENTATION_ROADMAP.md`, `docs/roadmap/CURRENT_STATUS.md`, and `docs/roadmap/MILESTONE_CHECKLIST.md`.
-- **Remaining tasks:** Resolve access scope/domain/exposure and administrator identity/account recovery; establish a supported bootstrap; provision isolated synthetic UAT services/accounts; run deployment smoke tests and execute approved role-based UAT.
-- **Exit-gate result:** **BLOCKED** for MVP Deployment; no service was deployed.
+- **Phase and milestone:** MVP Deployment; loopback runtime ready, shared-user UAT blocked on approved access and credential handoff.
+- **Requirement IDs addressed:** OPS-REQ-001, SEC-REQ-001, TEN-REQ-001, PLAT-REQ-001 and USR-REQ-001 have loopback MVP implementation evidence; no production release requirement is marked complete.
+- **Files and modules changed:** PR #119 added guarded platform/school membership provisioning, role UI surfaces, routes and targeted tests. Documentation records the actual loopback architecture.
+- **Database migrations:** None for PR #119.
+- **Authorization implications:** School Admin cannot grant School Admin or School Super Admin; School routes cannot rotate existing identities; Platform routes require the Platform Super Admin role.
+- **Tests added:** 5 focused provisioning authorization/feature-guard tests.
+- **Tests executed and actual results:** Provisioning tests 5/5 passed; TypeScript and environment-loaded production build passed; 11/11 synthetic credentials passed individual login verification with rate-limit Retry-After handling.
+- **Build, lint and type-check:** Production build, TypeScript and targeted guards passed. GitHub Actions is not required for this milestone.
+- **Security and tenant-isolation considerations:** Loopback-only application/database; Origin, synthetic-domain, exact MVP database, private-file, session-revocation and cross-school protections active. No public DNS or proxy configured.
+- **Known limitations:** Shared-user HTTPS/private access, secure credential handoff and full role-based UAT remain outstanding.
+- **Documentation files updated:** `docs/roadmap/IMPLEMENTATION_ROADMAP.md`, `docs/roadmap/CURRENT_STATUS.md`, `docs/roadmap/MILESTONE_CHECKLIST.md`, deployment environment record and MVP UAT plan.
+- **Remaining tasks:** Approved access route, domain/proxy decision, secure handoff and UAT execution.
+- **Exit-gate result:** **PASS** for loopback MVP runtime; **BLOCKED** for shared-user UAT and production readiness.
 
 ## Phase 11 CLI process-termination recovery — 16 November 2026
 
