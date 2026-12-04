@@ -7,6 +7,7 @@ import { prisma } from "@/src/lib/db";
 import { requireSchoolAccess } from "@/src/modules/tenancy/school-access";
 import { authorize } from "@/src/modules/authorization/policy";
 import { hasLessonReviewWorkspace } from "@/src/modules/lesson-notes/review-navigation";
+import { MvpAccountProvisioning } from "@/src/components/mvp-account-provisioning";
 
 export default async function SchoolDetailPage({
   params,
@@ -94,6 +95,14 @@ async function SchoolDetailContent({
             Back to workspace
           </Link>
         </div>
+
+        {(access.principal.membership?.role === "SCHOOL_SUPER_ADMIN" ||
+          access.principal.membership?.role === "SCHOOL_ADMIN") && (
+          <MvpAccountProvisioning
+            endpoint={`/api/schools/${encodeURIComponent(schoolId)}/memberships`}
+            heading="MVP account provisioning"
+          />
+        )}
 
         {access.principal.membership?.role === "SCHOOL_SUPER_ADMIN" && (
           <p className="setup-navigation">
