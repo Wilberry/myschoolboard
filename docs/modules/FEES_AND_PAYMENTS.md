@@ -49,6 +49,14 @@ payment-evidence-attachments/:attachmentId. All are under
 `/api/schools/:schoolId/`, strictly validate parameters and use private no-store
 responses. No public verification link or provider callback is introduced.
 
+JSON bodies on fee category/structure/obligation, payment-evidence and
+verification, manual-allocation and reversal, fee-adjustment and waiver,
+account-release, and receipt mutation routes are streamed through the shared
+64 KiB bounded parser. The parser enforces actual bytes even when Content-Length
+is absent or inaccurate, rejects malformed or oversized input with a generic
+invalid-request response, and preserves each route's existing authorization,
+content-type, and domain validation.
+
 All eleven finance feature flags default OFF. New flags are
 PHASE9_FINANCIAL_READ_ENABLED, PHASE9_ACCOUNT_RELEASE_ENABLED,
 PHASE9_RECEIPT_ENABLED, PHASE9_EVIDENCE_UPLOAD_ENABLED. Uploads also require an
