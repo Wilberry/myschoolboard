@@ -22,19 +22,19 @@ MySchoolBoard's features are at different stages of development. The platform is
 
 ## Technology Stack
 
-| Area | Technology |
-| --- | --- |
-| Application | Next.js 16, React 19, TypeScript |
-| Database | PostgreSQL, Prisma |
-| Authentication | Better Auth |
-| Data validation | Zod |
+| Area            | Technology                       |
+| --------------- | -------------------------------- |
+| Application     | Next.js 16, React 19, TypeScript |
+| Database        | PostgreSQL, Prisma               |
+| Authentication  | Better Auth                      |
+| Data validation | Zod                              |
 
 ## Project Status
 
 **Updated:** 4 December 2026
 
-**Status:** Development continues on the published `main` branch. MySchoolBoard has not launched and has no user-accessible MVP Deployment URL.
+**Status:** Development continues on the published `main` branch. Wilson has a loopback-only MVP Deployment and database, but MySchoolBoard has no user-accessible public URL and shared-user UAT is not ready.
 
-**Current milestone:** MVP Deployment preparation. The latest `main` baseline is `f142a68657731a5ee51f60524858f52161793fc8`; deployment is not configured because the access boundary, domain/exposure approval, and supported initial platform-admin/account provisioning remain unresolved. GitHub Actions did not run and is not required for this milestone. Historical local engineering and browser evidence is documented separately and is not deployment evidence.
+**Current milestone:** MVP Deployment preparation. The latest `main` baseline is `c65709ff864ff412625c32a32fa4fcf143132b02`; the loopback application is live at `127.0.0.1:3117`, PostgreSQL 17.12 is running on `127.0.0.1:55432`, and the guarded initial Platform Super Admin login passed. Public access and complete synthetic role credential provisioning remain unresolved. GitHub Actions did not run and is not required for this milestone. Historical local engineering and browser evidence is documented separately and is not deployment evidence.
 
 **Acceptance status:** Phases 10 and 11 and Phase 12 production readiness remain partial/not production-ready. See the [implementation roadmap](docs/roadmap/IMPLEMENTATION_ROADMAP.md), [deployment status](docs/architecture/DEPLOYMENT_AND_ENVIRONMENTS.md), and [MVP UAT plan](docs/quality/MVP_USER_ACCEPTANCE_TEST_PLAN_20261203.md).
