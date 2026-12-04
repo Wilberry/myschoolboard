@@ -6,6 +6,7 @@ import { auth } from "@/src/lib/auth";
 import { prisma } from "@/src/lib/db";
 import { authorize } from "@/src/modules/authorization/policy";
 import { PlatformSubscriptionEditor } from "@/src/components/platform-subscription-editor";
+import { MvpAccountProvisioning } from "@/src/components/mvp-account-provisioning";
 
 export default function PlatformAdministrationPage() {
   return (
@@ -87,6 +88,14 @@ async function AuthorizedPlatformAdministration() {
           This does not collect payments, enforce quotas or activate schools.
         </p>
         <PlatformSubscriptionEditor schools={schools} />
+        {process.env.MVP_ACCOUNT_PROVISIONING === "1" &&
+          schools.map((school) => (
+            <MvpAccountProvisioning
+              key={school.id}
+              endpoint={`/api/platform/schools/${encodeURIComponent(school.id)}/memberships`}
+              heading={`MVP account provisioning — ${school.name}`}
+            />
+          ))}
       </section>
     </>
   );
