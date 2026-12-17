@@ -30,6 +30,7 @@ The database starts empty on first run. The `postgres-test` service has an ephem
 
 ```sh
 export NODE_ENV=test
+export TZ=UTC
 export TEST_DATABASE_DISPOSABLE=1
 export ALLOW_DEMO_SEED=1
 export TEST_DATABASE_URL='postgresql://myschoolboard:local_test_password@localhost:5434/myschoolboard_test?schema=public'
@@ -41,6 +42,12 @@ export DEV_ADMIN_PASSWORD='synthetic-local-test-password-42'
 ```
 
 These examples are **local test data, not production secrets**. Do not reuse them in staging or production. Shell variables override ordinary `.env` defaults used by Prisma and application tooling.
+
+The disposable PostgreSQL session must report `UTC` from `SHOW TimeZone`.
+The supplied `postgres-test` service sets this explicitly. If running a
+standalone disposable cluster instead, start that cluster with
+`-c timezone=UTC` before applying migrations. The ordinary development, shared
+and production services are not changed by this test configuration.
 
 ## Preflight and run (only when ready to verify)
 

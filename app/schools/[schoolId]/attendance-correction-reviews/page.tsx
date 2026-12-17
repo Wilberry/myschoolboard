@@ -14,7 +14,7 @@ export default function AttendanceCorrectionReviewPage({
   params,
 }: AttendanceCorrectionReviewPageProps) {
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <Suspense
         fallback={
           <p className="workspace-note" role="status">
@@ -47,11 +47,13 @@ async function AuthorizedAttendanceCorrectionReview({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">SECTION REVIEW</p>
-        <h1>Attendance correction reviews</h1>
-        <p className="lede">
-          {access.schoolName} · {access.sectionNames.join(", ")}
-        </p>
+        <div className="module-intro">
+          <p className="eyebrow">SECTION REVIEW</p>
+          <h1>Attendance correction reviews</h1>
+          <p className="lede">
+            {access.schoolName} · {access.sectionNames.join(", ")}
+          </p>
+        </div>
         <p>
           Each correction is evaluated separately against the original approved
           mark and the requester’s explanation. Approvals are immutable.

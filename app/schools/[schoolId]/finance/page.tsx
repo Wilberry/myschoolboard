@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
@@ -5,11 +6,19 @@ import { auth } from "@/src/lib/auth";
 import { prisma } from "@/src/lib/db";
 import { SignOutButton } from "@/src/components/sign-out-button";
 import { SchoolFinanceWorkspace } from "@/src/components/finance-workspace";
-export default async function FinancialPage({
-  params,
-}: {
-  params: Promise<{ schoolId: string }>;
-}) {
+import { SchoolPageLoading } from "@/src/components/school-page-loading";
+
+type SchoolPageProps = { params: Promise<{ schoolId: string }> };
+
+export default function FinancialPage({ params }: SchoolPageProps) {
+  return (
+    <Suspense fallback={<SchoolPageLoading />}>
+      <AuthorizedContent params={params} />
+    </Suspense>
+  );
+}
+
+async function AuthorizedContent({ params }: SchoolPageProps) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/");
   const { schoolId } = await params;
@@ -25,7 +34,7 @@ export default async function FinancialPage({
   });
   if (!member) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -33,7 +42,9 @@ export default async function FinancialPage({
         <SignOutButton />
       </header>
       <section className="workspace-content">
-        <h1>Fees and payments</h1>
+        <div className="module-intro">
+          <h1>Fees and payments</h1>
+        </div>
         <SchoolFinanceWorkspace schoolId={schoolId} />
       </section>
     </main>

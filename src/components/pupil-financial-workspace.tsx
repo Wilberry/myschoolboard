@@ -19,7 +19,7 @@ export function PupilFinancialWorkspace({ schoolId }: { schoolId: string }) {
         <button onClick={() => void load()}>Recheck access</button>
         <button onClick={() => void print()}>Print records</button>
       </div>
-      <p role="status" aria-live="polite">
+      <p className="module-status" role="status" aria-live="polite">
         {message}
       </p>
       <div ref={panel} hidden={!view}>

@@ -149,7 +149,12 @@ export function AssessmentClassRecordWorkspace({
         Load provisional class record
       </button>
       {students.length > 0 && (
-        <div style={{ overflowX: "auto" }}>
+        <div
+          className="module-table-scroll"
+          role="region"
+          aria-label="Scrollable provisional class scores"
+          tabIndex={0}
+        >
           <table>
             <caption>
               Confidential teacher-only provisional scores; best scored

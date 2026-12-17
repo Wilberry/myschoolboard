@@ -19,7 +19,7 @@ export default async function AttendanceReviewPage({
   );
   if (!options) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -29,11 +29,13 @@ export default async function AttendanceReviewPage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">ACADEMIC SECTION REVIEW</p>
-        <h1>Pending attendance approvals</h1>
-        <p className="lede">
-          {options.schoolName} · {options.sectionNames.join(", ")}
-        </p>
+        <div className="module-intro">
+          <p className="eyebrow">ACADEMIC SECTION REVIEW</p>
+          <h1>Pending attendance approvals</h1>
+          <p className="lede">
+            {options.schoolName} · {options.sectionNames.join(", ")}
+          </p>
+        </div>
         <p>
           Review each submitted class roster before an official decision.
           Approved and returned snapshots remain immutable; a later correction

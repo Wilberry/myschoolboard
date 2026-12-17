@@ -1,5 +1,22 @@
 # Dependency Advisory Assessment
 
+## Vite and semver lockfile update — 2026-12-17
+
+The full audit for the local frontend predecessor `390d295` reported one
+critical Vite advisory ([GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7))
+and one moderate semver advisory ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)).
+The review candidate pins the Vitest toolchain to Vite `8.3.7`. npm resolved
+its supported Rolldown patch line to `1.2.19`; existing semver consumers now
+resolve to `6.3.2` and `7.8.6` on their prior major lines. The change is
+limited to package resolution and adds no direct runtime dependency or
+configuration, no authentication changes, and no deployment authorization.
+
+A clean `npm ci` and the unchanged `npm audit --audit-level=high` passed for
+this resolution; the audit reported zero vulnerabilities at the time of
+verification. This does not establish production readiness or close unrelated
+security gates.
+
+
 ## Minimatch advisory remediation — 2026-10-31
 
 At base `de14ead0bb35ec625c8ba488fe18f63d135804a7`, full `npm audit`

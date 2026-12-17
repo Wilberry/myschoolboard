@@ -24,7 +24,7 @@ export default async function ReportPublicationPage({
   });
   if (!owner) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -32,7 +32,9 @@ export default async function ReportPublicationPage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <h1>Publish report cards</h1>
+        <div className="module-intro">
+          <h1>Publish report cards</h1>
+        </div>
         <ReportPublicationWorkspace schoolId={schoolId} />
       </section>
     </main>

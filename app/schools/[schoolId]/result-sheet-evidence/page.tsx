@@ -15,7 +15,7 @@ export default async function ResultEvidencePage({
   const options = await readLessonWritingOptions(session.user.id, schoolId);
   if (!options || !options.assignments.length) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -23,8 +23,10 @@ export default async function ResultEvidencePage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 8 / TEACHER RESULT EVIDENCE</p>
-        <h1>Prepare immutable academic evidence</h1>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 8 / TEACHER RESULT EVIDENCE</p>
+          <h1>Prepare immutable academic evidence</h1>
+        </div>
         <ResultSheetEvidenceWorkspace schoolId={schoolId} options={options} />
       </section>
     </main>

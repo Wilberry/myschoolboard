@@ -6,6 +6,8 @@ This is the current **review and local verification plan** for TEN-REQ-001, USR-
 
 Evidence labels: **authored** means source or test is present but unexecuted on the cumulative branch; **historical** refers to the separately validated original 81-file checkpoint; **blocked** requires policy, additional implementation, or real test results. Passing a unit test never substitutes for HTTP/browser or cross-tenant database evidence.
 
+The [protected page entry inventory](PROTECTED_PAGE_ENTRY_MATRIX.md) records the route-by-route frontend gates and passing local signed-out checks (52 of 52 pages). This covers the no-session page-entry slice of P2-01, not the expired/invalid/deleted-session, authenticated role or protected API cases.
+
 | Gate | Requirement | Reviewable source / test | Pass evidence needed | Status |
 | --- | --- | --- | --- | --- |
 | P2-01 Missing, invalid, expired, and deleted sessions | USR-REQ-001, SEC-REQ-001 | `src/modules/tenancy/school-route.integration.test.ts`; `src/modules/teacher-assignments/routes.integration.test.ts` | Real Better Auth cookie denied by protected GET and all four mutations after exact session deletion; invalid/expired cookies denied; no state changes | Authored; local DB run pending |

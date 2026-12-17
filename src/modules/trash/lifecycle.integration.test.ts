@@ -1,7 +1,6 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
-import { resolve } from "node:path";
 import { writeFile } from "node:fs/promises";
 import { beforeAll, afterAll, it, expect, vi } from "vitest";
 const ctx = vi.hoisted(() => ({ headers: new Headers() }));
@@ -174,9 +173,11 @@ function runCli(
   nonce = process.env.PHASE9_TEST_DATABASE_NONCE,
 ) {
   const childEnv = retentionCliEnvironment(cookie, nonce);
+  // Match the asynchronous harness: use Node's loader directly. The tsx
+  // launcher needs an IPC socket even though this CLI does not use one.
   const child = spawnSync(
-    resolve(process.cwd(), "node_modules", ".bin", "tsx"),
-    ["scripts/run-phase11-retention.ts"],
+    process.execPath,
+    ["--import", "tsx", "scripts/run-phase11-retention.ts"],
     {
       cwd: process.cwd(),
       env: childEnv,

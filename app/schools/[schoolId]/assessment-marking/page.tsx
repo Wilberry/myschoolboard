@@ -15,7 +15,7 @@ export default async function AssessmentMarkingPage({
   const options = await readLessonWritingOptions(session.user.id, schoolId);
   if (!options || !options.assignments.length) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -23,9 +23,11 @@ export default async function AssessmentMarkingPage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 7 / PRIVATE TEACHER MARKING</p>
-        <h1>Objective examination marking</h1>
-        <p className="lede">{options.school.name}</p>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 7 / PRIVATE TEACHER MARKING</p>
+          <h1>Objective examination marking</h1>
+          <p className="lede">{options.school.name}</p>
+        </div>
         <AssessmentObjectiveMarkingWorkspace schoolId={schoolId} />
       </section>
     </main>

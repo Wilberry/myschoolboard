@@ -16,7 +16,7 @@ export default async function StudentAdministrationPage({
   const snapshot = await readStudentWorkspace(session.user.id, schoolId);
   if (!snapshot) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -26,9 +26,11 @@ export default async function StudentAdministrationPage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">SCHOOL ADMINISTRATION</p>
-        <h1>Student records and enrollment</h1>
-        <p className="lede">{snapshot.school.name}</p>
+        <div className="module-intro">
+          <p className="eyebrow">SCHOOL ADMINISTRATION</p>
+          <h1>Student records and enrollment</h1>
+          <p className="lede">{snapshot.school.name}</p>
+        </div>
         <p>
           Private administrator workspace. Showing up to 50 students and 30
           historical enrollments per student; no student or guardian accounts

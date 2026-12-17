@@ -25,7 +25,7 @@ export default async function AssessmentPublicationPage({
   });
   if (!actor) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -33,8 +33,10 @@ export default async function AssessmentPublicationPage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">SCHOOL SUPER ADMIN / PHASE 7 DEVELOPMENT</p>
-        <h1>Approved assessment publication controls</h1>
+        <div className="module-intro">
+          <p className="eyebrow">SCHOOL SUPER ADMIN / PHASE 7 DEVELOPMENT</p>
+          <h1>Approved assessment publication controls</h1>
+        </div>
         <AssessmentPublicationEditor schoolId={schoolId} />
       </section>
     </main>

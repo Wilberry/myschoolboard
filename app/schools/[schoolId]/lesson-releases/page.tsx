@@ -17,7 +17,7 @@ export default async function LessonReleasePage({
   const principal = await resolveSchoolPrincipal(session.user.id, schoolId);
   if (!(await hasLessonReviewWorkspace(principal))) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -27,8 +27,10 @@ export default async function LessonReleasePage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">ACADEMIC SECTION REVIEW</p>
-        <h1>Approved lesson release</h1>
+        <div className="module-intro">
+          <p className="eyebrow">ACADEMIC SECTION REVIEW</p>
+          <h1>Approved lesson release</h1>
+        </div>
         <p>
           Only an explicitly released approved revision may later be made
           visible to verified students of its class and term.

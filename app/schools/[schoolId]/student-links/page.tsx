@@ -17,7 +17,7 @@ export default async function SchoolStudentLinksPage({
   if (!authorize(principal, "school:configure", { schoolId }).allowed)
     notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -27,8 +27,10 @@ export default async function SchoolStudentLinksPage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">SCHOOL ADMINISTRATION</p>
-        <h1>Verify student account ownership</h1>
+        <div className="module-intro">
+          <p className="eyebrow">SCHOOL ADMINISTRATION</p>
+          <h1>Verify student account ownership</h1>
+        </div>
         <StudentAccountLinkEditor schoolId={schoolId} />
       </section>
     </main>

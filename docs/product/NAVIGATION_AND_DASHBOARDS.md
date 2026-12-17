@@ -8,6 +8,28 @@
 - Empty, loading, and error states must be explicit.
 - Dashboard widgets must not expose data outside the user’s authorization.
 
+## MVP entry presentation
+
+Sign-in and the home school chooser use a shared responsive visual treatment.
+School membership selection and destination permissions are unchanged. See the
+[entry checkpoint](../quality/MVP_UI_ENTRY_CHECKPOINT.md) for the implemented
+scope, anonymous browser checks, and authenticated follow-up.
+
+## MVP role-aware school hub
+
+The existing school details route groups currently eligible links by task.
+A group with no eligible links is not rendered; the underlying link
+predicates, tenant checks and destination authorization are unchanged.
+See the [school hub checkpoint](../quality/MVP_UI_SCHOOL_HUB_CHECKPOINT.md)
+for the scope and local signed-in browser evidence.
+
+## Shared MVP module presentation
+
+Existing module routes use shared page headers, cards, form controls, focus
+states, and responsive table presentation. See the
+[application-wide frontend checkpoint](../quality/MVP_UI_MODULES_CHECKPOINT.md)
+for browser coverage, open UAT scenarios, and the server-rendering follow-up.
+
 ## School academic setup workspace (authored, pending validation)
 
 `/schools/{schoolId}/setup` is a server-rendered, restricted School Administrator / School Super Admin workspace linked from the existing school details page only when `school:configure` allows it. The server reauthenticates with Better Auth, resolves the current school membership and repeats active same-school identity/role constraints on each selected collection query. The view lists up to 100 sessions, terms, classes, and subjects separately; a client editor submits strictly validated create requests through the existing school-owned API, surfaces safe error states and refreshes on confirmed success. No public guardian, teacher, or platform-only access follows from the navigation link. Keyboard label and error-status semantics are authored but require real browser accessibility and HTTP-transport validation.

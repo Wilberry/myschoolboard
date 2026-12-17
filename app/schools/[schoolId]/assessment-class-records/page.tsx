@@ -12,7 +12,7 @@ interface ClassRecordsPageProps {
 
 export default function ClassRecordsPage({ params }: ClassRecordsPageProps) {
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <Suspense
         fallback={
           <p className="workspace-note" role="status">
@@ -41,9 +41,11 @@ async function AuthorizedClassRecords({ params }: ClassRecordsPageProps) {
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 7 / PRIVATE TEACHER PREVIEW</p>
-        <h1>Class record sheets</h1>
-        <p className="lede">{options.school.name}</p>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 7 / PRIVATE TEACHER PREVIEW</p>
+          <h1>Class record sheets</h1>
+          <p className="lede">{options.school.name}</p>
+        </div>
         <AssessmentClassRecordWorkspace schoolId={schoolId} options={options} />
       </section>
     </>

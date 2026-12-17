@@ -10,7 +10,7 @@ import { MvpAccountProvisioning } from "@/src/components/mvp-account-provisionin
 
 export default function PlatformAdministrationPage() {
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <Suspense
         fallback={
           <p className="workspace-note" role="status">
@@ -81,12 +81,14 @@ async function AuthorizedPlatformAdministration() {
         </Link>
       </header>
       <section className="workspace-content" aria-labelledby="platform-heading">
-        <p className="eyebrow">PLATFORM SUPER ADMIN / DEVELOPMENT</p>
-        <h1 id="platform-heading">Plans and school subscriptions</h1>
-        <p className="lede">
-          Record immutable plan revisions and explicit subscription periods.
-          This does not collect payments, enforce quotas or activate schools.
-        </p>
+        <div className="module-intro">
+          <p className="eyebrow">PLATFORM SUPER ADMIN / DEVELOPMENT</p>
+          <h1 id="platform-heading">Plans and school subscriptions</h1>
+          <p className="lede">
+            Record immutable plan revisions and explicit subscription periods.
+            This does not collect payments, enforce quotas or activate schools.
+          </p>
+        </div>
         <PlatformSubscriptionEditor schools={schools} />
         {process.env.MVP_ACCOUNT_PROVISIONING === "1" &&
           schools.map((school) => (

@@ -25,3 +25,50 @@ The school-owned `SchoolSection` and nullable same-school `SchoolClass.sectionId
 
 - Timetable changes are auditable.
 - Historical schedules remain preserved when changes occur.
+
+## Issue #5: administrator timetable UI verification (2026-12-17)
+
+TCH-REQ-001 / T-TCH-001, Phase 5. On the frontend candidate at
+`390d295`, a browser-created room duplicate returned HTTP 409 as
+expected but displayed the lesson-overlap message. The timetable page also
+produced a Next.js request-data diagnostic for the existing session check.
+The follow-up uses action-specific form feedback and a neutral page-level
+loading boundary. It leaves the authorized async read, all write handlers,
+scope checks, conflict rules, and data model unchanged.
+
+On a new disposable PostgreSQL 17.12 database, the exact applied migration
+checksum check passed (90/90). Both timetable integration suites passed
+(11/11) on the baseline and with the fix. The Chromium check on the patched
+development build verified that:
+
+- An administrator can create a room and see its normalized name. A duplicate
+  gets room-specific feedback, retains the name entered, and adds no room.
+- Teacher, class and room collisions are each refused; a conflict retains the
+  entered time, and an adjacent slot is accepted.
+- Dismissing cancellation keeps the booking; confirming allows the time to
+  be reused. The integration suites verified that cancellation preserves the
+  slot and append-only audit event, and that a closed term remains blocked.
+- A signed-out visitor is redirected and teacher and foreign-school users do
+  not see the timetable. No timetable request-data diagnostic appeared in
+  the patched development run.
+
+To replay the browser check against a fresh local test server, set
+`MSB_TIMETABLE_FIXTURE` to a private JSON file and run
+`node scripts/verify-mvp-timetable-browser.mjs`. Use only a disposable
+PostgreSQL fixture, with no bookings or rooms in the target school. The
+fixture contains the synthetic target `schoolA` (`ui-timetable-a-<hex>`),
+one target-school administrator email (`admin`), one target-school subject
+teacher email (`teacher`), and one administrator email from the other school
+(`outsider`), all under `example.test`, with a shared ephemeral fixture
+`password`. Provide an active `termId`, a base assignment ID (`base`), and
+three distinct IDs from the same session: `sameTeacher` uses the base
+teacher and a different class, `sameClass` uses the base class and a different
+teacher, and `separate` uses the different class and teacher. For local
+Chromium, use the same `MVP_UI_TEST_URL`, `PLAYWRIGHT_MODULE` and
+`CHROME_EXECUTABLE` convention as the other MVP browser checks. No fixture
+file belongs in version control.
+
+**Gate:** the existing administrator timetable slice passed these checks.
+HM/Principal section scheduling, full staffing/co-teacher handover,
+shared UAT, and production rollout remain open. This evidence adds no
+permissions and does not close issue #5.

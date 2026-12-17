@@ -16,7 +16,7 @@ export default async function ManualMarksPage({
   const options = await readLessonWritingOptions(session.user.id, schoolId);
   if (!options || !options.assignments.length) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -24,9 +24,11 @@ export default async function ManualMarksPage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 7 / TEACHER DEVELOPMENT ONLY</p>
-        <h1>Written and offline assessment proposals</h1>
-        <p className="lede">{options.school.name}</p>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 7 / TEACHER DEVELOPMENT ONLY</p>
+          <h1>Written and offline assessment proposals</h1>
+          <p className="lede">{options.school.name}</p>
+        </div>
         <AssessmentManualMarkEditor schoolId={schoolId} options={options} />
       </section>
     </main>

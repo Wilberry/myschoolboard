@@ -17,13 +17,15 @@ async function Content() {
   )
     notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link href="/">MySchoolBoard</Link>
         <SignOutButton />
       </header>
       <div className="workspace-content">
-        <h1>Platform trash</h1>
+        <div className="module-intro">
+          <h1>Platform trash</h1>
+        </div>
         <TrashWorkspace />
       </div>
     </main>
@@ -34,7 +36,7 @@ export default function Page() {
   return (
     <Suspense
       fallback={
-        <main>
+        <main className="workspace module-workspace module-loading">
           <h1>Platform trash</h1>
           <p>Checking access…</p>
         </main>

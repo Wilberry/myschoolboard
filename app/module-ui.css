@@ -1,0 +1,420 @@
+/* Authenticated module surfaces. Keep data visibility and print rules in their
+   original components; never use presentation styles to reveal hidden panels. */
+.module-workspace {
+  --module-canvas: #f4f9f6;
+  --module-ink: #112f2a;
+  --module-muted: #49655c;
+  --module-green: #165e4b;
+  --module-dark: #103f35;
+  --module-border: #d5e3dc;
+  --module-control: #769187;
+  --module-tint: #eaf6ee;
+  min-height: 100svh;
+  background: var(--module-canvas);
+  color: var(--module-ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.module-workspace .topbar {
+  min-height: 68px;
+  height: auto;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  padding-block: 8px;
+  background: #fff;
+  border-color: var(--module-border);
+}
+.module-workspace .topbar > a,
+.module-workspace .topbar .sign-out-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  font-weight: 700;
+}
+.module-workspace .topbar a:hover {
+  text-decoration: underline;
+}
+.module-workspace .brand-mark {
+  background: var(--module-green);
+  border-radius: 11px;
+}
+.module-workspace .workspace-content {
+  width: min(100% - 36px, 1120px);
+  margin-block: clamp(22px, 4.5vw, 54px);
+}
+.module-intro,
+.module-workspace .workspace-heading-row {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(22px, 4vw, 42px);
+  margin-bottom: 22px;
+  border: 1px solid var(--module-border);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 100% 0, #d9f0e4, transparent 66%), #fff;
+}
+.module-intro::before,
+.module-workspace .workspace-heading-row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #1a6b5117 1px, transparent 1px),
+    linear-gradient(#1a6b5117 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(100deg, transparent 46%, #000);
+  pointer-events: none;
+}
+.module-intro h1,
+.module-workspace .workspace-heading-row h1 {
+  margin: 0;
+  max-width: 29ch;
+  color: var(--module-ink);
+  font-size: clamp(1.65rem, 4vw, 3.05rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.module-intro .eyebrow,
+.module-workspace .workspace-heading-row .eyebrow {
+  margin: 0 0 9px;
+  color: var(--module-green);
+}
+.module-intro .lede,
+.module-workspace .workspace-heading-row .lede {
+  max-width: 66ch;
+  margin: 10px 0 0;
+  color: var(--module-muted);
+}
+.module-workspace :where(h2, h3) {
+  line-height: 1.25;
+}
+.module-workspace :where(h2) {
+  font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+}
+.module-workspace .workspace-content :where(a) {
+  color: var(--module-green);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.module-workspace
+  :where(.school-card, .setup-panel, .report-card, .workspace-section) {
+  min-width: 0;
+  max-width: 100%;
+  padding: clamp(15px, 2.5vw, 26px);
+  border: 1px solid var(--module-border);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 14px #153b2e09;
+}
+.module-workspace :where(.school-card, .workspace-section) {
+  margin-block: 16px;
+}
+.module-workspace .report-card {
+  margin-block: 14px;
+}
+.module-workspace .setup-panel {
+  border-radius: 18px;
+}
+.module-workspace .setup-panel p {
+  color: var(--module-muted);
+}
+.module-workspace .setup-records li {
+  padding: 10px 12px;
+  border: 1px solid var(--module-border);
+  border-radius: 10px;
+  background: #f8fcf9;
+  font-size: 0.88rem;
+}
+.module-workspace :where(.setup-navigation) {
+  margin-block: 10px;
+}
+.module-workspace .workspace-content .secondary-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  margin: 2px 8px 2px 0;
+  border: 1px solid var(--module-border);
+  border-radius: 9px;
+  background: #f7fcf9;
+  text-decoration: none;
+  font-weight: 700;
+}
+.module-workspace .workspace-content .secondary-link:hover {
+  background: var(--module-tint);
+  text-decoration: underline;
+}
+.module-workspace :where(form:not([hidden])) {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.module-workspace :where(form + form) {
+  margin-top: 14px;
+}
+.module-workspace :where(label) {
+  color: var(--module-ink);
+  font-weight: 600;
+}
+.module-workspace
+  :where(
+    label:has(
+      > :is(input:not([type="checkbox"], [type="radio"]), select, textarea)
+    )
+  ) {
+  display: grid;
+  gap: 5px;
+}
+.module-workspace
+  .workspace-content
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="hidden"],
+      [type="range"],
+      [type="color"]
+    ),
+    select,
+    textarea
+  ) {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--module-control);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--module-ink);
+  font: inherit;
+}
+.module-workspace
+  .workspace-content
+  :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--module-green);
+}
+.module-workspace :where(textarea) {
+  resize: vertical;
+  min-height: 90px;
+}
+.module-workspace :where(fieldset) {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--module-border);
+  border-radius: 10px;
+}
+.module-workspace :where(legend) {
+  font-weight: 700;
+}
+.module-workspace .workspace-content button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 7px 13px;
+  border: 1px solid var(--module-control);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--module-green);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.module-workspace .workspace-content button:not(:disabled):hover {
+  background: var(--module-tint);
+}
+.module-workspace .workspace-content button[type="submit"],
+.module-workspace .setup-panel form button:not([type="button"]) {
+  border-color: var(--module-green);
+  background: var(--module-green);
+  color: #fff;
+}
+.module-workspace .workspace-content button[type="submit"]:not(:disabled):hover,
+.module-workspace
+  .setup-panel
+  form
+  button:not([type="button"], :disabled):hover {
+  background: var(--module-dark);
+}
+.module-workspace .workspace-content button:disabled {
+  cursor: not-allowed;
+  opacity: 0.66;
+}
+.module-workspace
+  :is(a, button, select, input, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--module-green);
+  outline-offset: 2px;
+}
+.module-workspace :where(.report-actions, .finance-toolbar) {
+  gap: 8px;
+}
+.module-workspace
+  :where(.module-status, .workspace-content > [role="status"]):not(:empty) {
+  padding: 12px 14px;
+  border: 1px solid var(--module-border);
+  border-inline-start: 3px solid var(--module-green);
+  border-radius: 8px;
+  background: var(--module-tint);
+  color: var(--module-ink);
+}
+.module-workspace :where(.form-error, [role="alert"]):not(:empty) {
+  padding: 9px 12px;
+  border: 1px solid #e5c4bb;
+  border-radius: 8px;
+  background: #fff1eb;
+  color: #843824;
+}
+.module-workspace > [role="status"],
+.module-workspace.module-loading {
+  width: min(100% - 36px, 1120px);
+  margin-inline: auto;
+  padding-block: 20px;
+}
+.module-workspace :where(.module-table-scroll, .finance-table) {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--module-border);
+  border-radius: 12px;
+  background: #fff;
+}
+.module-workspace :where(table) {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.module-workspace :where(th, td) {
+  padding: 9px 11px;
+  border-block-end: 1px solid var(--module-border);
+}
+.module-workspace :where(th) {
+  background: #edf7f0;
+}
+.module-workspace :where(caption) {
+  text-align: left;
+  padding: 10px 11px;
+  color: var(--module-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .module-workspace .workspace-content :is(a, button, input, select, textarea) {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+}
+@media print {
+  .module-workspace {
+    background: #fff;
+    color: #000;
+  }
+  .module-workspace .workspace-content {
+    width: 100%;
+    margin: 0;
+  }
+  .module-intro,
+  .module-workspace .workspace-heading-row,
+  .module-workspace .report-card {
+    background: #fff;
+    box-shadow: none;
+  }
+  .module-intro::before,
+  .module-workspace .workspace-heading-row::before {
+    content: none;
+  }
+  .module-workspace :where(.module-table-scroll, .finance-table) {
+    overflow: visible;
+  }
+}
+
+.module-workspace .module-empty {
+  padding: 20px;
+  border: 1px dashed var(--module-control);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--module-muted);
+}
+.module-workspace .report-period {
+  color: var(--module-muted);
+}
+.module-workspace .attendance-register-intro p:last-child {
+  color: var(--module-muted);
+}
+.attendance-register-selector,
+.attendance-register-summary {
+  display: grid;
+  align-items: end;
+  gap: 8px 12px;
+}
+.attendance-register-selector {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.attendance-register-selector > label {
+  grid-column: 1 / -1;
+}
+.attendance-register-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 14px;
+  margin-top: 8px;
+  border: 1px solid var(--module-border);
+  border-radius: 12px;
+  background: var(--module-canvas);
+}
+.attendance-register-summary > div {
+  min-width: 0;
+}
+.attendance-register-summary label {
+  display: block;
+}
+.attendance-register-summary input {
+  width: 100%;
+}
+.attendance-progress p {
+  margin: 0 0 3px;
+  font-size: 0.9rem;
+}
+.attendance-progress progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--module-green);
+}
+.attendance-students {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.attendance-students li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 28%);
+  align-items: center;
+  gap: 7px 12px;
+  padding: 10px;
+  border: 1px solid var(--module-border);
+  border-radius: 11px;
+}
+.attendance-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.attendance-submit p {
+  margin: 0;
+  color: var(--module-muted);
+}
+@media (max-width: 560px) {
+  .attendance-register-selector,
+  .attendance-students li,
+  .attendance-register-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .attendance-register input,
+  .attendance-register select,
+  .attendance-register button {
+    width: 100%;
+  }
+}

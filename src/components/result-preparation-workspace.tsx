@@ -312,7 +312,12 @@ export function ResultPreparationWorkspace({
               {view.gradingPolicyVersion ?? "Not configured"}. Even a configured
               revision is only a draft, not adopted for official results.
             </p>
-            <div style={{ overflowX: "auto" }}>
+            <div
+              className="module-table-scroll"
+              role="region"
+              aria-label="Scrollable academic source reconciliation"
+              tabIndex={0}
+            >
               <table>
                 <caption>
                   Private academic source reconciliation — not an official

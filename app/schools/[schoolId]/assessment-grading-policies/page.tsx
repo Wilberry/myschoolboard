@@ -59,7 +59,7 @@ export default async function GradingPoliciesPage({
     }),
   ]);
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -67,8 +67,10 @@ export default async function GradingPoliciesPage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 7 / SCHOOL SUPER ADMIN DEVELOPMENT</p>
-        <h1>Grading profile preview revisions</h1>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 7 / SCHOOL SUPER ADMIN DEVELOPMENT</p>
+          <h1>Grading profile preview revisions</h1>
+        </div>
         <AssessmentGradingPolicyEditor
           schoolId={schoolId}
           sessions={sessions}
