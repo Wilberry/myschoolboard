@@ -130,7 +130,12 @@ export function AssessmentReviewedManualGradebookWorkspace({
         Load approved-only preview
       </button>
       {pupils.length > 0 && (
-        <div style={{ overflowX: "auto" }}>
+        <div
+          className="module-table-scroll"
+          role="region"
+          aria-label="Scrollable reviewed manual gradebook"
+          tabIndex={0}
+        >
           <table>
             <caption>
               Confidential teacher-only manual academic review; not an official

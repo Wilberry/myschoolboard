@@ -161,7 +161,7 @@ export function PublishedReportsWorkspace({
         <button onClick={() => void load()}>Recheck access</button>
         <button onClick={() => void print()}>Print reports</button>
       </div>
-      <p role="status" aria-live="polite">
+      <p className="module-status" role="status" aria-live="polite">
         {message}
       </p>
       <div
@@ -177,7 +177,7 @@ export function PublishedReportsWorkspace({
             <h2>
               {report.givenName} {report.familyName}
             </h2>
-            <p>
+            <p className="report-period">
               {report.className} · {report.sessionName} · {report.termName}
             </p>
             <dl>

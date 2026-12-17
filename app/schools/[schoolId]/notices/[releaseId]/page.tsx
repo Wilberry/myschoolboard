@@ -32,13 +32,15 @@ export default async function Page({
   )
     notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link href={`/schools/${schoolId}/notices`}>School notices</Link>
         <SignOutButton />
       </header>
       <div className="workspace-content">
-        <h1>Released school notice</h1>
+        <div className="module-intro">
+          <h1>Released school notice</h1>
+        </div>
         <NoticeWorkspace schoolId={schoolId} releaseId={releaseId} />
       </div>
     </main>

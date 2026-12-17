@@ -28,13 +28,15 @@ export default async function Page({
   )
     notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link href="/">MySchoolBoard</Link>
         <SignOutButton />
       </header>
       <div className="workspace-content">
-        <h1>School audit evidence</h1>
+        <div className="module-intro">
+          <h1>School audit evidence</h1>
+        </div>
         <SchoolAuditWorkspace schoolId={schoolId} />
       </div>
     </main>

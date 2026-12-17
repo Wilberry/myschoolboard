@@ -45,7 +45,7 @@ export default async function LessonReviewPage({
   }));
 
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link href="/" className="brand" aria-label="MySchoolBoard home">
           <span className="brand-mark">M</span>
@@ -56,12 +56,14 @@ export default async function LessonReviewPage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">SECTION ACADEMIC REVIEW</p>
-        <h1>Submitted lesson notes</h1>
-        <p className="lede">
-          Review notes only for your verified primary or secondary section.
-          Approval is not student publication.
-        </p>
+        <div className="module-intro">
+          <p className="eyebrow">SECTION ACADEMIC REVIEW</p>
+          <h1>Submitted lesson notes</h1>
+          <p className="lede">
+            Review notes only for your verified primary or secondary section.
+            Approval is not student publication.
+          </p>
+        </div>
         <LessonReviewWorkspace schoolId={schoolId} initialNotes={pending} />
       </section>
     </main>

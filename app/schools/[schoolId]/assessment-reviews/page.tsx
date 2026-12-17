@@ -15,7 +15,7 @@ export default function AssessmentReviewsPage({
   params,
 }: AssessmentReviewsPageProps) {
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <Suspense
         fallback={
           <p className="workspace-note" role="status">
@@ -46,8 +46,10 @@ async function AuthorizedAssessmentReview({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 7 / EXACT SECTION REVIEW</p>
-        <h1>Assessment configuration review</h1>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 7 / EXACT SECTION REVIEW</p>
+          <h1>Assessment configuration review</h1>
+        </div>
         <AssessmentReviewEditor schoolId={schoolId} />
       </section>
     </>

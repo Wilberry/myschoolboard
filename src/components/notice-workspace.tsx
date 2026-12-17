@@ -80,7 +80,7 @@ export function NoticeWorkspace({
         <button onClick={() => void load()}>Recheck access</button>
         <button onClick={() => void print()}>Print released notices</button>
       </div>
-      <p role="status" aria-live="polite">
+      <p className="module-status" role="status" aria-live="polite">
         {message}
       </p>
       <div ref={panel} hidden={!view}>
@@ -92,7 +92,9 @@ export function NoticeWorkspace({
               school policy and identity are shown.
             </p>
             {!released.length && (
-              <p>No school notices are currently available to you.</p>
+              <p className="module-empty">
+                No school notices are currently available to you.
+              </p>
             )}
             {released.map((n) => (
               <article

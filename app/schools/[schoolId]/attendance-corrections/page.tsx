@@ -19,7 +19,7 @@ export default async function AttendanceCorrectionsPage({
   );
   if (!access) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -29,9 +29,11 @@ export default async function AttendanceCorrectionsPage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">FORM TEACHER</p>
-        <h1>Request attendance correction</h1>
-        <p className="lede">{access.schoolName}</p>
+        <div className="module-intro">
+          <p className="eyebrow">FORM TEACHER</p>
+          <h1>Request attendance correction</h1>
+          <p className="lede">{access.schoolName}</p>
+        </div>
         <p>
           Original approved marks remain unchanged. A proposed replacement needs
           a reason and independent section approval. Only current authorized

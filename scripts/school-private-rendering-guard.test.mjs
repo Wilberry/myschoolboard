@@ -74,3 +74,53 @@ test("grading policy page retains exact school super admin authorization", () =>
   assert.match(page, /if \(!admin\) notFound\(\)/);
   assert.match(page, /AssessmentGradingPolicyEditor/);
 });
+
+test("module pages put request-bound authorization behind a page-local fallback", () => {
+  const routes = [
+    "attendance",
+    "finance",
+    "my-fees",
+    "notices",
+    "reports",
+    "setup",
+  ];
+  const fallback = read("../src/components/school-page-loading.tsx");
+  assert.match(fallback, /role="status"/);
+  assert.match(fallback, /Checking school access/);
+  assert.doesNotMatch(
+    fallback,
+    /headers\(|cookies\(|getSession|prisma|\bparams\b|\bchildren\b/,
+  );
+
+  for (const route of routes) {
+    const source = read(`../app/schools/[schoolId]/${route}/page.tsx`);
+    const offset = source.indexOf("async function AuthorizedContent(");
+    assert.ok(offset > 0, route);
+    const shell = source.slice(0, offset);
+    const secure = source.slice(offset);
+    assert.match(
+      shell,
+      /<Suspense fallback=\{<SchoolPageLoading \/>\}>/,
+      route,
+    );
+    assert.match(shell, /<AuthorizedContent params=\{params\} \/>/, route);
+    assert.doesNotMatch(
+      shell,
+      /getSession\(|headers\(|prisma\.|await params/,
+      route,
+    );
+    assert.match(
+      secure,
+      /auth\.api\.getSession\(\{ headers: await headers\(\) \}\)/,
+      route,
+    );
+    assert.match(secure, /if \(!session\) redirect\("\/"\);/, route);
+    assert.match(secure, /const \{ schoolId \} = await params;/, route);
+    assert.match(secure, /notFound\(\)/, route);
+    assert.doesNotMatch(
+      source,
+      /["']use cache["']|export const instant = false/,
+      route,
+    );
+  }
+});

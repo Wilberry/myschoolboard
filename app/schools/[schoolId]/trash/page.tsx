@@ -26,13 +26,15 @@ async function Content({ params }: PageProps) {
   )
     notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link href="/">MySchoolBoard</Link>
         <SignOutButton />
       </header>
       <div className="workspace-content">
-        <h1>Trash and recovery</h1>
+        <div className="module-intro">
+          <h1>Trash and recovery</h1>
+        </div>
         <TrashWorkspace schoolId={schoolId} />
       </div>
     </main>
@@ -43,7 +45,7 @@ export default function Page(props: PageProps) {
   return (
     <Suspense
       fallback={
-        <main>
+        <main className="workspace module-workspace module-loading">
           <h1>Trash and recovery</h1>
           <p>Checking access…</p>
         </main>

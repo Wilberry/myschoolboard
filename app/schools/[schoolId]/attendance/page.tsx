@@ -1,15 +1,23 @@
+import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/src/lib/auth";
 import { readFormTeacherAttendanceOptions } from "@/src/modules/attendance/navigation";
 import { AttendanceEntryEditor } from "@/src/components/attendance-entry-editor";
+import { SchoolPageLoading } from "@/src/components/school-page-loading";
 
-export default async function FormTeacherAttendancePage({
-  params,
-}: {
-  params: Promise<{ schoolId: string }>;
-}) {
+type SchoolPageProps = { params: Promise<{ schoolId: string }> };
+
+export default function FormTeacherAttendancePage({ params }: SchoolPageProps) {
+  return (
+    <Suspense fallback={<SchoolPageLoading />}>
+      <AuthorizedContent params={params} />
+    </Suspense>
+  );
+}
+
+async function AuthorizedContent({ params }: SchoolPageProps) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/");
   const { schoolId } = await params;
@@ -19,7 +27,7 @@ export default async function FormTeacherAttendancePage({
   );
   if (!options) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -29,9 +37,11 @@ export default async function FormTeacherAttendancePage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">FORM TEACHER</p>
-        <h1>Class attendance</h1>
-        <p className="lede">{options.schoolName}</p>
+        <div className="module-intro">
+          <p className="eyebrow">FORM TEACHER</p>
+          <h1>Class attendance</h1>
+          <p className="lede">{options.schoolName}</p>
+        </div>
         <p>
           Select a class, explicitly mark every currently enrolled student and
           submit once for the selected UTC date. Published attendance

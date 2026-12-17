@@ -33,7 +33,7 @@ export default async function MyLessonsPage({
   });
   if (!eligible) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -41,8 +41,10 @@ export default async function MyLessonsPage({
         <Link href="/">My workspace</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">STUDENT</p>
-        <h1>My released lessons</h1>
+        <div className="module-intro">
+          <p className="eyebrow">STUDENT</p>
+          <h1>My released lessons</h1>
+        </div>
         <StudentLessonsEditor schoolId={schoolId} />
       </section>
     </main>

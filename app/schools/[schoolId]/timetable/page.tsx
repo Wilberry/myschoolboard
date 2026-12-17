@@ -17,7 +17,7 @@ export default async function SchoolTimetablePage({
   if (!snapshot) notFound();
 
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           <span className="brand-mark">M</span>
@@ -28,9 +28,11 @@ export default async function SchoolTimetablePage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">SCHOOL ADMINISTRATION</p>
-        <h1>Weekly timetable</h1>
-        <p className="lede">{snapshot.school.name}</p>
+        <div className="module-intro">
+          <p className="eyebrow">SCHOOL ADMINISTRATION</p>
+          <h1>Weekly timetable</h1>
+          <p className="lede">{snapshot.school.name}</p>
+        </div>
         <TimetableEditor schoolId={schoolId} snapshot={snapshot} />
       </section>
     </main>

@@ -20,7 +20,7 @@ export default async function AttendancePolicyPage({
   );
   if (!snapshot) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -30,9 +30,11 @@ export default async function AttendancePolicyPage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">SCHOOL ADMINISTRATION</p>
-        <h1>Attendance date and correction policy</h1>
-        <p className="lede">{snapshot.school.name}</p>
+        <div className="module-intro">
+          <p className="eyebrow">SCHOOL ADMINISTRATION</p>
+          <h1>Attendance date and correction policy</h1>
+          <p className="lede">{snapshot.school.name}</p>
+        </div>
         <p>
           Changes create permanent policy revisions. Previously submitted
           attendance and approval history are not modified. Dates remain

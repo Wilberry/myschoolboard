@@ -17,7 +17,7 @@ export default async function TeacherLessonNotesPage({
   if (!options) notFound();
 
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/" aria-label="MySchoolBoard home">
           <span className="brand-mark">M</span>
@@ -28,9 +28,11 @@ export default async function TeacherLessonNotesPage({
         </Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">TEACHER / LESSON PLANNING</p>
-        <h1>My lesson notes</h1>
-        <p className="lede">{options.school.name}</p>
+        <div className="module-intro">
+          <p className="eyebrow">TEACHER / LESSON PLANNING</p>
+          <h1>My lesson notes</h1>
+          <p className="lede">{options.school.name}</p>
+        </div>
         <LessonNoteEditor schoolId={schoolId} options={options} />
       </section>
     </main>

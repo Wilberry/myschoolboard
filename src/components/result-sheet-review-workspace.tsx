@@ -108,7 +108,12 @@ export function ResultSheetReviewWorkspace({ schoolId }: { schoolId: string }) {
             <p>
               {c.studentCount} enrolled pupils. Teacher reason: {c.reason}
             </p>
-            <div style={{ overflowX: "auto" }}>
+            <div
+              className="module-table-scroll"
+              role="region"
+              aria-label="Scrollable frozen source marks"
+              tabIndex={0}
+            >
               <table>
                 <caption>
                   Private frozen source marks; not an official student report

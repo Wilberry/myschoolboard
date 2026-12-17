@@ -25,7 +25,7 @@ export default async function ResultPublicationPreflightPage({
   });
   if (!owner) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -33,8 +33,10 @@ export default async function ResultPublicationPreflightPage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 8 / PRIVATE OWNER PREFLIGHT</p>
-        <h1>Academic approval snapshot inspection</h1>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 8 / PRIVATE OWNER PREFLIGHT</p>
+          <h1>Academic approval snapshot inspection</h1>
+        </div>
         <ResultPublicationPreflightWorkspace schoolId={schoolId} />
       </section>
     </main>

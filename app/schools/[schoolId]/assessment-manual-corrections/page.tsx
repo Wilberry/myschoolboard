@@ -27,7 +27,7 @@ export default async function ManualCorrectionPage({
   });
   if (!member) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -35,8 +35,10 @@ export default async function ManualCorrectionPage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 7 / TEACHER PRIVATE AUDIT</p>
-        <h1>Manual mark correction requests</h1>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 7 / TEACHER PRIVATE AUDIT</p>
+          <h1>Manual mark correction requests</h1>
+        </div>
         <AssessmentManualCorrectionWorkspace schoolId={schoolId} />
       </section>
     </main>

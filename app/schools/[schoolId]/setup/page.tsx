@@ -1,15 +1,23 @@
+import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/src/lib/auth";
 import { readSchoolSetup } from "@/src/modules/academics/read-setup";
 import { SchoolSetupEditor } from "@/src/components/school-setup-editor";
+import { SchoolPageLoading } from "@/src/components/school-page-loading";
 
-export default async function SchoolSetupPage({
-  params,
-}: {
-  params: Promise<{ schoolId: string }>;
-}) {
+type SchoolPageProps = { params: Promise<{ schoolId: string }> };
+
+export default function SchoolSetupPage({ params }: SchoolPageProps) {
+  return (
+    <Suspense fallback={<SchoolPageLoading />}>
+      <AuthorizedContent params={params} />
+    </Suspense>
+  );
+}
+
+async function AuthorizedContent({ params }: SchoolPageProps) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/");
   const { schoolId } = await params;
@@ -17,7 +25,7 @@ export default async function SchoolSetupPage({
   if (!snapshot) notFound();
 
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           <span className="brand-mark">M</span>

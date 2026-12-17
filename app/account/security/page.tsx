@@ -10,7 +10,7 @@ export default function Page() {
   return (
     <Suspense
       fallback={
-        <main className="workspace">
+        <main className="workspace module-workspace">
           <p role="status">Checking account security access…</p>
         </main>
       }
@@ -24,13 +24,15 @@ async function AuthorizedSecurityPage() {
   if (!session) redirect("/");
   if (process.env.PHASE10_AUTH_SECURITY_ENABLED !== "true") notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link href="/">MySchoolBoard</Link>
         <SignOutButton />
       </header>
       <div className="workspace-content">
-        <h1>Your account security</h1>
+        <div className="module-intro">
+          <h1>Your account security</h1>
+        </div>
         <AccountSecurityWorkspace />
         {process.env.PHASE10_SECURITY_INAPP_ENABLED === "true" && (
           <SecurityNotificationInbox />

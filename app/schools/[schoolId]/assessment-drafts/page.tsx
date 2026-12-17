@@ -14,7 +14,7 @@ export default function AssessmentDraftPage({
   params,
 }: AssessmentDraftPageProps) {
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <Suspense
         fallback={
           <p className="workspace-note" role="status">
@@ -43,9 +43,11 @@ async function AuthorizedAssessmentDraft({ params }: AssessmentDraftPageProps) {
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 7 / TEACHER DEVELOPMENT</p>
-        <h1>Assessment draft configuration</h1>
-        <p className="lede">{options.school.name}</p>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 7 / TEACHER DEVELOPMENT</p>
+          <h1>Assessment draft configuration</h1>
+          <p className="lede">{options.school.name}</p>
+        </div>
         <AssessmentDraftEditor schoolId={schoolId} options={options} />
       </section>
     </>

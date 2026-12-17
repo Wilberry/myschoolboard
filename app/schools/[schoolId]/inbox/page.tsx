@@ -31,13 +31,15 @@ export default async function Page({
     "PRINCIPAL",
   ].includes(member.role);
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link href="/">MySchoolBoard</Link>
         <SignOutButton />
       </header>
       <div className="workspace-content">
-        <h1>In-app notifications</h1>
+        <div className="module-intro">
+          <h1>In-app notifications</h1>
+        </div>
         <p>
           Every update and destination checks your current school access.
           Reading an alert does not acknowledge a report or approve a school

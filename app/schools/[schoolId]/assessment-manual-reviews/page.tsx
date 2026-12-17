@@ -25,7 +25,7 @@ export default async function ManualReviewPage({
   });
   if (!member) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -33,8 +33,10 @@ export default async function ManualReviewPage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 7 / VERIFIED ACADEMIC REVIEW</p>
-        <h1>Manual mark approvals</h1>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 7 / VERIFIED ACADEMIC REVIEW</p>
+          <h1>Manual mark approvals</h1>
+        </div>
         <AssessmentManualReviewWorkspace schoolId={schoolId} />
       </section>
     </main>

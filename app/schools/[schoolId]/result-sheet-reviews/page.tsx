@@ -25,7 +25,7 @@ export default async function ResultSheetReviewPage({
   });
   if (!reviewer) notFound();
   return (
-    <main className="workspace">
+    <main className="workspace module-workspace">
       <header className="topbar">
         <Link className="brand" href="/">
           MySchoolBoard
@@ -33,8 +33,10 @@ export default async function ResultSheetReviewPage({
         <Link href={`/schools/${schoolId}`}>Back to school</Link>
       </header>
       <section className="workspace-content">
-        <p className="eyebrow">PHASE 8 / INDEPENDENT ACADEMIC REVIEW</p>
-        <h1>Review prepared result evidence</h1>
+        <div className="module-intro">
+          <p className="eyebrow">PHASE 8 / INDEPENDENT ACADEMIC REVIEW</p>
+          <h1>Review prepared result evidence</h1>
+        </div>
         <ResultSheetReviewWorkspace schoolId={schoolId} />
       </section>
     </main>

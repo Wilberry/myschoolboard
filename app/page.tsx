@@ -24,24 +24,38 @@ async function HomeContent() {
 
   if (!session) {
     return (
-      <main className="login-page">
+      <main className="login-page mvp-entry">
         <section className="login-panel" aria-labelledby="welcome-heading">
-          <div className="brand-mark" aria-hidden="true">
-            M
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              M
+            </span>
+            <span>MySchoolBoard</span>
           </div>
-          <p className="eyebrow">MYSCHOOLBOARD / LOCAL</p>
-          <h1 id="welcome-heading">A calmer view of school life.</h1>
+          <p className="eyebrow">SCHOOL WORKSPACE</p>
+          <h1 id="welcome-heading">Welcome back.</h1>
           <p className="lede">Sign in to continue to your school workspace.</p>
           <SignInForm />
-          <p className="login-footnote">Local development environment</p>
-        </section>
-        <aside className="login-aside" aria-label="Product identity">
-          <div className="aside-rule" />
-          <p className="aside-kicker">CONNECTED BY DESIGN</p>
-          <p className="aside-copy">
-            One considered workspace for the people who keep a school moving.
+          <p className="login-footnote">
+            Need an account? Contact your school administrator.
           </p>
-          <span className="aside-index">FOUNDATION / 01</span>
+        </section>
+        <aside className="login-aside" aria-label="About MySchoolBoard">
+          <div className="entry-editorial">
+            <p className="aside-kicker">BUILT FOR SCHOOL LIFE</p>
+            <p className="aside-copy">A clearer view of the school day.</p>
+          </div>
+          <ul className="entry-preview" aria-label="Platform areas">
+            <li>
+              <span aria-hidden="true">01</span>School operations
+            </li>
+            <li>
+              <span aria-hidden="true">02</span>Teaching and learning
+            </li>
+            <li>
+              <span aria-hidden="true">03</span>Families and students
+            </li>
+          </ul>
         </aside>
       </main>
     );
@@ -88,7 +102,7 @@ async function HomeContent() {
   });
 
   return (
-    <main className="workspace">
+    <main className="workspace workspace-home">
       <header className="topbar">
         <Link className="brand" href="/" aria-label="MySchoolBoard home">
           <span className="brand-mark">M</span>
@@ -112,11 +126,12 @@ async function HomeContent() {
             <h1 id="workspace-heading">
               Good to see you, {session.user.name.split(" ")[0]}.
             </h1>
+            <p className="workspace-intro">
+              {memberships.length
+                ? "Choose a school to continue."
+                : "Your authorized workspaces will appear here."}
+            </p>
           </div>
-          <span className="environment-tag">
-            <span />
-            LOCAL ENVIRONMENT
-          </span>
         </div>
         {platformActor?.platformRole === "SUPER_ADMIN" && (
           <p className="setup-navigation">
@@ -244,12 +259,12 @@ async function HomeContent() {
 
 function HomeFallback() {
   return (
-    <main className="login-page">
+    <main className="login-page mvp-entry">
       <section className="login-panel" aria-live="polite">
         <div className="brand-mark" aria-hidden="true">
           M
         </div>
-        <p className="eyebrow">MYSCHOOLBOARD / LOCAL</p>
+        <p className="eyebrow">MYSCHOOLBOARD</p>
         <h1>Loading your workspace…</h1>
       </section>
     </main>
