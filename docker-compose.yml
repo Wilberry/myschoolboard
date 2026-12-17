@@ -18,6 +18,7 @@ services:
   postgres-test:
     image: postgres:17-alpine
     profiles: ["test"]
+    command: ["postgres", "-c", "timezone=UTC"]
     environment:
       POSTGRES_DB: myschoolboard_test
       POSTGRES_USER: myschoolboard
