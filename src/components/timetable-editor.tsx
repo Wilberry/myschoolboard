@@ -24,6 +24,33 @@ function localClock(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
+type TimetableEndpoint = "rooms" | "slots" | `slots/${string}/cancel`;
+
+function timetableFailure(endpoint: TimetableEndpoint, status: number) {
+  if (status === 409) {
+    if (endpoint === "rooms") {
+      return "This room name is already in use, or the room list changed. Check the room list and try again.";
+    }
+    if (endpoint === "slots") {
+      return "This teacher, class or room is already booked, or the request conflicts with the timetable.";
+    }
+    return "This slot may have changed or already been cancelled. Refresh the timetable and try again if it is still active.";
+  }
+  if (status === 400) {
+    if (endpoint === "rooms") {
+      return "Check the room name and the reason for adding it.";
+    }
+    if (endpoint === "slots") {
+      return "Check the selected period, weekday and start/end times.";
+    }
+    return "Enter a valid reason for cancelling the slot.";
+  }
+  if (status === 401 || status === 404) {
+    return "The requested timetable change is unavailable, or you no longer have permission.";
+  }
+  return "The change could not be saved. Please try again.";
+}
+
 export function TimetableEditor({
   schoolId,
   snapshot,
@@ -44,7 +71,7 @@ export function TimetableEditor({
   );
 
   async function submit(
-    endpoint: string,
+    endpoint: TimetableEndpoint,
     body: Record<string, unknown>,
     successMessage: string,
     form: HTMLFormElement,
@@ -65,15 +92,7 @@ export function TimetableEditor({
         },
       );
       if (!response.ok) {
-        setError(
-          response.status === 409
-            ? "This teacher, class or room is already booked, or the request conflicts with the timetable."
-            : response.status === 400
-              ? "Check the selected period, weekday and start/end times."
-              : response.status === 401 || response.status === 404
-                ? "The school, term or assignment is unavailable, or you no longer have permission."
-                : "The change could not be saved. Please try again.",
-        );
+        setError(timetableFailure(endpoint, response.status));
         return;
       }
       form.reset();

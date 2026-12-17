@@ -83,6 +83,7 @@ test("module pages put request-bound authorization behind a page-local fallback"
     "notices",
     "reports",
     "setup",
+    "timetable",
   ];
   const fallback = read("../src/components/school-page-loading.tsx");
   assert.match(fallback, /role="status"/);
